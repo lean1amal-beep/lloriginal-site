@@ -7,7 +7,6 @@ import { FEEDBACKS } from '../data/feedbacks';
 import { PORTFOLIO } from '../data/portfolio';
 import Portfolio from '../components/Portfolio.astro';
 import { FAIXAS_ENCOMENDA, CONDICOES, brl } from '../config';
-import { waLink, MSG } from '../lib/whatsapp';
 import { HERO } from '../data/hero';
 
 const destaques = ESTAMPAS.filter((e) => e.destaque).slice(0, 8);
@@ -17,7 +16,6 @@ const tickerItens = [
   'Pedido a partir de 1 peça',
   `Produção em até ${CONDICOES.prazoDiasUteis} dias úteis`,
   `${CONDICOES.descontoPrimeiraCompra}% off na primeira compra`,
-  'Estampa em DTF',
   'Merch pra banda, DJ e artista',
   `Acima de ${brl(CONDICOES.parcelamentoCorte)}: ${CONDICOES.parcelasSemJuros}x sem juros`,
 ];
@@ -89,8 +87,8 @@ const vantagens = [
       <div class="sec-head">
         <div>
           <p class="meta label">Personalizada</p>
-          <h2>Quer uma estampa só sua?</h2>
-          <p class="lead vant-lead">Merch pra banda, DJ e artista, camisa pra festa ou fã-clube. Simples assim:</p>
+          <h2>Não encontrou a sua estampa?</h2>
+          <p class="lead vant-lead">Sem problemas! Faça o orçamento da sua estampa personalizada. Funciona assim:</p>
         </div>
         <a class="btn btn--ghost" href="/faca-sua-camisa/">Montar orçamento <Icon name="arrow" /></a>
       </div>
@@ -113,7 +111,8 @@ const vantagens = [
         <div class="sec-head">
           <div>
             <p class="meta label">Portfólio</p>
-            <h2>Feito por nós.</h2>
+            <h2>Feito por nós.<br />Vestido por quem vive a música.</h2>
+            <p class="lead port-lead">Merch de banda, DJ e artista que saiu da nossa prensa direto pro palco, pra pista e pro estúdio.</p>
           </div>
           <a class="btn btn--ghost" href="/faca-sua-camisa/">Faça a sua <Icon name="arrow" /></a>
         </div>
@@ -139,17 +138,6 @@ const vantagens = [
     </section>
   )}
 
-  <!-- CHAMADA FINAL -->
-  <section class="section">
-    <div class="wrap final">
-      <h2>Tem uma ideia de estampa?</h2>
-      <p class="lead">Conta pra gente no WhatsApp. A resposta vem com valor, frete e prazo.</p>
-      <div class="cta-linha">
-        <a class="btn" href={waLink(MSG.orcamento)} target="_blank" rel="noopener"><Icon name="whatsapp" /> Pedir orçamento</a>
-        <a class="btn btn--ghost" href="/faca-sua-camisa/">Ver preços por quantidade</a>
-      </div>
-    </div>
-  </section>
 </Base>
 
 <style>
@@ -188,6 +176,7 @@ const vantagens = [
 
   .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 40px; }
 
+  .port-lead { margin-top: 14px; max-width: 56ch; }
   .vant-lead { margin-top: 12px; }
   .vantagens { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--line-2); border: 1px solid var(--line-2); }
   .vantagens li { background: var(--bg); padding: 26px 22px; display: flex; flex-direction: column; gap: 12px; }
@@ -202,6 +191,4 @@ const vantagens = [
   .feedbacks li { border: 1px solid var(--line-2); padding: 28px 24px 22px; display: flex; flex-direction: column; gap: 20px; justify-content: space-between; }
   .feedbacks p { font-size: 1.2rem; line-height: 1.4; letter-spacing: -.01em; }
 
-  .final { display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
-  .cta-linha { display: flex; flex-wrap: wrap; gap: 12px; }
 </style>

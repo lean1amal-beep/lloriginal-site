@@ -201,6 +201,7 @@ const ano = new Date().getFullYear();
   :global(:root) { --tarja-h: 34px; --topo-h: 72px; }
   .tarja { background: #000; border-bottom: 1px solid var(--line); height: var(--tarja-h); display: flex; align-items: center; font-size: 11px; color: #cfcfcf; }
   .tarja__in { display: flex; justify-content: center; gap: 10px; white-space: nowrap; overflow: hidden; }
+  @media (max-width: 520px) { .tarja__in > :nth-child(-n+2) { display: none; } }
   @media (max-width: 420px) { .tarja { font-size: 10px; letter-spacing: .02em; } .tarja__in { gap: 6px; } }
   .topo__fixo { display: none; min-height: 42px; padding: 0 16px; font-size: 13px; }
   :global(.passou-hero) .topo__fixo { display: inline-flex; }

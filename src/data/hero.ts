@@ -16,7 +16,6 @@
  *   modo 'cheia': a arte cobre a tela inteira (bom pra arte de campanha 16:9).
  */
 import { waLink, MSG } from '../lib/whatsapp';
-import { PRECO_PROPRIA, brl } from '../config';
 
 export type Botao = { rotulo: string; href: string };
 export type Hero = {
@@ -60,8 +59,8 @@ export const CAMPANHA: Hero | null = {
   focoDesktop: '70% 50%',
   focoMobile: '50% 20%',
   etiqueta: 'Natal LL',
-  titulo: 'Presente pra quem ama a música.',
-  apoio: `Leve 2 estampas LL por ${brl(PRECO_PROPRIA.basica.combo2)}, pode misturar.`,
+  titulo: 'O presente perfeito pra quem ama música.',
+  apoio: 'Escolha suas estampas preferidas. Levando 2 peças, você tem desconto.',
   principal: { rotulo: 'Escolher presente', href: '/estampas/' },
   secundario: { rotulo: 'Faça sua camisa', href: waLink(MSG.orcamento) },
 };
