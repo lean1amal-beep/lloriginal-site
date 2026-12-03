@@ -64,7 +64,7 @@ export const FRETE = {
   /** Quantas opções mostrar (as mais baratas). */
   maxOpcoes: 3,
   /** CEPs da cidade do Rio (entrega por Uber Moto). */
-  rio: { de: 20000000, ate: 23799999, rotulo: 'Uber Moto (Rio de Janeiro)', texto: 'cerca de R$ 15, varia com a distância' },
+  rio: { de: 20000000, ate: 23799999, rotulo: 'Uber Moto (Rio)', texto: 'cerca de R$ 15', obs: 'varia com a distância' },
 };
 
 export const brl = (v: number) =>

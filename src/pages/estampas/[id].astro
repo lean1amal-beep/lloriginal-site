@@ -101,6 +101,14 @@ const jsonld = {
           </fieldset>
           <p class="meta nota" id="combo-nota"></p>
           <label class="primeira"><input type="checkbox" name="primeira" /> É minha primeira compra na LL ({CONDICOES.descontoPrimeiraCompra}% off)</label>
+          <fieldset class="frete">
+            <legend class="meta">Frete e prazo</legend>
+            <div class="frete__linha">
+              <input class="input" name="cep" inputmode="numeric" autocomplete="postal-code" placeholder="Seu CEP" maxlength="9" aria-label="CEP" />
+              <button class="btn btn--ghost" type="button" id="frete-btn">Calcular</button>
+            </div>
+            <div id="frete-res" class="frete__res" aria-live="polite"></div>
+          </fieldset>
           <button class="btn btn--block" type="submit"><Icon name="whatsapp" /> Pedir no WhatsApp</button>
         </form>
       )}
@@ -180,8 +188,57 @@ const jsonld = {
     qtdIn.addEventListener('input', atualizarPreco);
     form.querySelectorAll<HTMLButtonElement>('.qtd button').forEach((b) => b.addEventListener('click', () => {
       qtdIn.value = String(Math.max(1, (parseInt(qtdIn.value) || 1) + Number(b.dataset.d)));
+      if (ultimoCep) calcularFrete();
       atualizarPreco();
     }));
+
+    // ---------- Frete (Worker /api/frete → Melhor Envio) ----------
+    type OpFrete = { servico: string; preco: number | null; texto?: string; obs?: string; prazoDias?: number };
+    const cepIn = form.elements.namedItem('cep') as HTMLInputElement;
+    const freteRes = document.getElementById('frete-res')!;
+    const freteBtn = document.getElementById('frete-btn')!;
+    let ultimoCep = '';
+    cepIn.addEventListener('input', () => {
+      const d = cepIn.value.replace(/\D/g, '').slice(0, 8);
+      cepIn.value = d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
+    });
+    cepIn.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); calcularFrete(); } });
+    freteBtn.addEventListener('click', calcularFrete);
+
+    async function calcularFrete() {
+      const cep = cepIn.value.replace(/\D/g, '');
+      if (cep.length !== 8) { freteRes.innerHTML = '<p class="meta nota">Digite os 8 números do CEP.</p>'; return; }
+      ultimoCep = cep;
+      const q = Math.max(1, parseInt(qtdIn.value) || 1);
+      freteRes.innerHTML = '<p class="meta nota">Calculando…</p>';
+      try {
+        const r = await fetch(`/api/frete?cep=${cep}&qtd=${q}`);
+        const d = await r.json() as { opcoes?: OpFrete[]; producaoDiasUteis?: number };
+        const ops = d.opcoes ?? [];
+        const prod = d.producaoDiasUteis ?? 10;
+        if (!ops.length) { freteRes.innerHTML = '<p class="meta nota">A gente informa o frete pro seu CEP no WhatsApp.</p>'; return; }
+        freteRes.innerHTML = ops.map((o, i) => {
+          const valor = o.preco != null ? fmt(o.preco) : (o.texto ?? '');
+          const prazo = o.prazoDias ? `chega em até ${prod + o.prazoDias} dias úteis` : `${o.obs ? `${o.obs} · ` : ''}produção em até ${prod} dias úteis + entrega`;
+          return `<label class="frete__op"><input type="radio" name="frete" value="${i}" ${i === 0 ? 'checked' : ''} />
+            <span class="frete__nome">${o.servico}</span><span class="frete__valor">${valor}</span><span class="frete__prazo meta">${prazo}</span></label>`;
+        }).join('') + `<p class="meta nota">${ops.some((o) => o.prazoDias) ? 'O prazo já soma a produção. ' : ''}O valor final é confirmado no WhatsApp.</p>`;
+        (freteRes as HTMLElement & { _ops?: OpFrete[] })._ops = ops;
+      } catch {
+        freteRes.innerHTML = '<p class="meta nota">Não deu pra calcular agora. A gente informa o frete no WhatsApp.</p>';
+      }
+    }
+
+    function freteEscolhido(): string[] {
+      const ops = (freteRes as HTMLElement & { _ops?: OpFrete[] })._ops;
+      const sel = form!.querySelector('[name=frete]:checked') as HTMLInputElement | null;
+      if (!ops || !sel || !ultimoCep) return [];
+      const o = ops[Number(sel.value)];
+      const cepFmt = `${ultimoCep.slice(0, 5)}-${ultimoCep.slice(5)}`;
+      return [`Frete pro CEP ${cepFmt}: ${o.servico}${o.preco != null ? ` (${fmt(o.preco)}, cotação do site)` : ''}`];
+    }
+    // Se mudar a quantidade depois de calcular, o frete precisa ser recalculado.
+    qtdIn.addEventListener('change', () => { if (ultimoCep) calcularFrete(); });
 
     form.addEventListener('submit', (ev) => {
       ev.preventDefault();
@@ -197,6 +254,7 @@ const jsonld = {
         `Quantidade: ${q}`,
         `Valor: ${precoEl.textContent}`,
         ...((form.querySelector('[name=primeira]') as HTMLInputElement)?.checked ? [`É minha primeira compra (${form.dataset.primeira}% off)`] : []),
+        ...freteEscolhido(),
         '',
         form.dataset.url,
       ].join('\n');
@@ -231,6 +289,18 @@ const jsonld = {
   .qtd button:hover { background: var(--fg); color: var(--bg); }
   .qtd input { width: 56px; text-align: center; background: none; border: 0; border-inline: 1px solid var(--line-2); color: var(--fg); font: 500 16px var(--mono); -moz-appearance: textfield; }
   .qtd input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .frete { margin-top: 4px; }
+  .frete__linha { display: flex; gap: 8px; }
+  .frete__linha .input { flex: 1; min-width: 0; }
+  .frete__linha .btn { flex: none; }
+  .frete__res { display: grid; gap: 6px; margin-top: 10px; }
+  .frete__res :global(.nota) { text-transform: none; letter-spacing: .02em; font-size: 12px; margin: 4px 0 0; }
+  .frete__res :global(.frete__op) { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: center; border: 1px solid var(--line-2); padding: 10px 12px; cursor: pointer; }
+  .frete__res :global(.frete__op:has(input:checked)) { border-color: var(--fg); }
+  .frete__res :global(.frete__op input) { accent-color: #fff; margin: 0; }
+  .frete__res :global(.frete__nome) { font-size: 15px; }
+  .frete__res :global(.frete__valor) { font: 500 14px/1 var(--mono); }
+  .frete__res :global(.frete__prazo) { grid-column: 2 / -1; font-size: 11px; text-transform: none; letter-spacing: .02em; }
   .nota { text-transform: none; letter-spacing: .02em; font-size: 13px; min-height: 1em; }
   .infos { list-style: none; padding: 20px 0 0; margin: 0; border-top: 1px solid var(--line); display: grid; gap: 10px; text-transform: none; letter-spacing: .02em; font-size: 13px; }
   .tags .chip { min-height: 36px; padding: 8px 12px; font-size: 12px; }

@@ -21,7 +21,7 @@ type CotacaoME = {
   company?: { name?: string };
 };
 
-export type OpcaoFrete = { servico: string; preco: number | null; texto?: string; prazoDias?: number };
+export type OpcaoFrete = { servico: string; preco: number | null; texto?: string; obs?: string; prazoDias?: number };
 
 const json = (dados: unknown, status = 200) =>
   new Response(JSON.stringify(dados), {
@@ -38,7 +38,7 @@ export const cotarFrete = async (request: Request, env: Env) => {
   const opcoes: OpcaoFrete[] = [];
   const n = Number(cep);
   if (n >= FRETE.rio.de && n <= FRETE.rio.ate) {
-    opcoes.push({ servico: FRETE.rio.rotulo, preco: null, texto: FRETE.rio.texto });
+    opcoes.push({ servico: FRETE.rio.rotulo, preco: null, texto: FRETE.rio.texto, obs: FRETE.rio.obs });
   }
 
   const origem = FRETE.cepOrigem.replace(/\D/g, '');
