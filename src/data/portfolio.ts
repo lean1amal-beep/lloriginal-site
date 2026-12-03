@@ -17,6 +17,8 @@ export type Trabalho = {
   pecas?: number;
   credito?: string;
   destaque?: boolean;
+  /** Parte da foto que fica visível no card da home (CSS object-position). Padrão: 'center 30%'. */
+  foco?: string;
 };
 
 export const PORTFOLIO: Trabalho[] = [
@@ -72,6 +74,7 @@ export const PORTFOLIO: Trabalho[] = [
     imagem: '/portfolio/spell-garden-merch.webp',
     alt: 'Duas camisas pretas de merch da banda Spell Garden, com o bode estampado nas costas e o logo no peito',
     largura: 720, altura: 495,
+    foco: '0% 50%',
     destaque: true,
   },
   {

@@ -9,7 +9,7 @@ const { itens, carrossel = false } = Astro.props;
       {itens.map((t) => (
         <figure class="card">
           <div class="card__foto">
-            <img src={t.imagem} alt={t.alt} width={t.largura} height={t.altura} loading="lazy" decoding="async" />
+            <img src={t.imagem} alt={t.alt} width={t.largura} height={t.altura} loading="lazy" decoding="async" style={t.foco ? `object-position:${t.foco}` : undefined} />
           </div>
           <figcaption class="meta">
             <span>{t.cliente && <b>{t.cliente} · </b>}{t.tipo}{t.pecas ? ` · ${t.pecas} peças` : ''}</span>
