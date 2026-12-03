@@ -10,6 +10,14 @@ export const FEEDBACKS: Feedback[] = [
     contexto: 'Banda · merch pro show',
   },
   {
+    texto: 'Gratidão pela peita brabíssima e pelo trabalho insano!',
+    contexto: 'Banda · merch personalizado',
+  },
+  {
+    texto: 'Cheirosa, qualidade ótima, confortável, chegou super rápido.',
+    contexto: 'Cliente',
+  },
+  {
     texto: 'Chegou certinho. Gostei dessa camisa, malha boa, tá cheirosinha também. Valeu!',
     contexto: 'Cliente · entrega no Rio',
   },

@@ -4,6 +4,8 @@ import ProductCard from '../components/ProductCard.astro';
 import Icon from '../components/Icon.astro';
 import { ESTAMPAS, estampasDaTag } from '../data/estampas';
 import { FEEDBACKS } from '../data/feedbacks';
+import { PORTFOLIO } from '../data/portfolio';
+import Portfolio from '../components/Portfolio.astro';
 import { tagPorSlug } from '../data/taxonomia';
 import { FAIXAS_ENCOMENDA, PRECO_PROPRIA, CONDICOES, brl } from '../config';
 import { waLink, MSG } from '../lib/whatsapp';
@@ -42,7 +44,7 @@ const vantagens = [
     <div class="portas">
       <a class="porta hud" href="/faca-sua-camisa/">
         <div class="porta__img">
-          <img src="/portfolio/prensa.webp" alt="Camisas personalizadas, uma preta e uma branca, ao lado da prensa térmica da LL" width="960" height="720" loading="eager" />
+          <img src="/portfolio/avenged-porta.webp" alt="Camisa preta personalizada com estampa branca de banda, feita pela LL" width="1080" height="810" loading="eager" />
         </div>
         <div class="porta__txt">
           <span class="meta">[01] Personalizada</span>
@@ -132,7 +134,22 @@ const vantagens = [
     </section>
   )}
 
-  <!-- FEEDBACKS -->
+  <!-- TRABALHOS + FEEDBACKS -->
+  {PORTFOLIO.some((t) => t.destaque) && (
+    <section class="section">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <p class="meta label">Feito pela LL</p>
+            <h2>Saiu da prensa.</h2>
+          </div>
+          <a class="btn btn--ghost" href="/faca-sua-camisa/">Faça a sua <Icon name="arrow" /></a>
+        </div>
+        <Portfolio itens={PORTFOLIO.filter((t) => t.destaque)} />
+      </div>
+    </section>
+  )}
+
   {FEEDBACKS.length > 0 && (
     <section class="section">
       <div class="wrap">
@@ -202,7 +219,7 @@ const vantagens = [
   .equip__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   @media (max-width: 860px) { .equip { grid-template-columns: minmax(0, 1fr); } }
 
-  .feedbacks { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .feedbacks { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
   .feedbacks li { border: 1px solid var(--line-2); padding: 28px 24px 22px; display: flex; flex-direction: column; gap: 20px; justify-content: space-between; }
   .feedbacks p { font-size: 1.2rem; line-height: 1.4; letter-spacing: -.01em; }
 

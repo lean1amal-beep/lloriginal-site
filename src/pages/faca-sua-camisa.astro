@@ -4,6 +4,7 @@ import Icon from '../components/Icon.astro';
 import { FAIXAS_ENCOMENDA, CONDICOES, SITE, brl } from '../config';
 import { modelagensAtivas } from '../data/modelagens';
 import { PORTFOLIO } from '../data/portfolio';
+import Portfolio from '../components/Portfolio.astro';
 import { waLink, MSG } from '../lib/whatsapp';
 
 const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Number.isFinite(f.max) ? f.max : 99999 })));
@@ -131,14 +132,7 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
       <div class="wrap">
         <p class="meta label">Portfólio</p>
         <h2>Trabalhos feitos.</h2>
-        <div class="portfolio">
-          {PORTFOLIO.map((t) => (
-            <figure class="hud">
-              <img src={t.imagem} alt={t.alt} loading="lazy" />
-              <figcaption class="meta">{t.cliente && <><b>{t.cliente}</b> · </>}{t.tipo}{t.pecas ? ` · ${t.pecas} peças` : ''}</figcaption>
-            </figure>
-          ))}
-        </div>
+        <Portfolio itens={PORTFOLIO} />
       </div>
     </section>
   )}
@@ -224,10 +218,7 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
   @media (max-width: 640px) { .etapas li { grid-template-columns: 1fr; gap: 10px; } }
   .aviso { text-transform: none; letter-spacing: .02em; font-size: 13px; line-height: 1.6; max-width: 80ch; }
 
-  .portfolio { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); margin-top: 40px; }
-  .portfolio figure { margin: 0; border: 1px solid var(--line-2); padding: 8px; }
-  .portfolio img { aspect-ratio: 4/3; object-fit: cover; width: 100%; }
-  .portfolio figcaption { padding: 12px 4px 4px; }
+  #portfolio h2 { margin-bottom: 40px; }
 
   .final { display: flex; flex-direction: column; gap: 28px; align-items: flex-start; }
   .cta-linha { display: flex; flex-wrap: wrap; gap: 12px; }

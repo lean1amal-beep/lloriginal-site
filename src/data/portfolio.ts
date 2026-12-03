@@ -1,19 +1,57 @@
 /**
- * PORTFÓLIO DE ENCOMENDAS (bandas, coletivos, eventos)
+ * PORTFÓLIO DE ENCOMENDAS (bandas, artistas, eventos)
  *
  * Foto de cliente usando a peça é o conteúdo que mais vende.
- * Coloque a foto em public/portfolio/<arquivo>.jpg e adicione um item.
+ * Coloque a foto em public/portfolio/<arquivo>.webp (ou .jpg) e adicione um item.
+ * - destaque: aparece também na página inicial.
+ * - credito: crédito do fotógrafo, quando houver.
  * Enquanto a lista estiver vazia, a seção some do site.
- *
- * Exemplo:
- *   { tipo: 'Merch de banda', pecas: 30, imagem: '/portfolio/banda.jpg', alt: 'Descrição da foto' },
  */
-export type Trabalho = { cliente?: string; tipo: string; pecas?: number; imagem: string; alt: string };
+export type Trabalho = {
+  tipo: string;
+  imagem: string;
+  alt: string;
+  largura: number;
+  altura: number;
+  pecas?: number;
+  credito?: string;
+  destaque?: boolean;
+};
 
 export const PORTFOLIO: Trabalho[] = [
   {
+    tipo: 'Merch de banda · no palco',
+    imagem: '/portfolio/spell-garden-palco.webp',
+    alt: 'Baixista no palco vestindo a camisa da banda feita pela LL',
+    largura: 1080, altura: 1445,
+    credito: 'Foto: @_erikamarcondi',
+    destaque: true,
+  },
+  {
     tipo: 'Encomenda personalizada · saindo da prensa',
+    imagem: '/portfolio/avenged.webp',
+    alt: 'Camisa preta com estampa branca de banda recém-saída da prensa térmica',
+    largura: 1080, altura: 1310,
+    destaque: true,
+  },
+  {
+    tipo: 'Merch de banda · frente e costas',
+    imagem: '/portfolio/spell-garden-merch.webp',
+    alt: 'Duas camisas pretas de merch de banda, com estampa grande nas costas e logo no peito',
+    largura: 720, altura: 495,
+    destaque: true,
+  },
+  {
+    tipo: 'Encomenda personalizada · saindo da prensa',
+    imagem: '/portfolio/bmth.webp',
+    alt: 'Camisa preta com logo de banda em branco sobre a prensa térmica',
+    largura: 1125, altura: 1400,
+    destaque: true,
+  },
+  {
+    tipo: 'Encomenda personalizada · preta e branca',
     imagem: '/portfolio/prensa.webp',
     alt: 'Camisas personalizadas, uma preta e uma branca, ao lado da prensa térmica da LL',
+    largura: 960, altura: 720,
   },
 ];

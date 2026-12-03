@@ -1,0 +1,23 @@
+---
+import type { Trabalho } from '../data/portfolio';
+interface Props { itens: Trabalho[] }
+const { itens } = Astro.props;
+---
+<div class="portfolio">
+  {itens.map((t) => (
+    <figure class="hud">
+      <img src={t.imagem} alt={t.alt} width={t.largura} height={t.altura} loading="lazy" decoding="async" />
+      <figcaption class="meta">
+        <span>{t.tipo}{t.pecas ? ` · ${t.pecas} peças` : ''}</span>
+        {t.credito && <span class="credito">{t.credito}</span>}
+      </figcaption>
+    </figure>
+  ))}
+</div>
+<style>
+  .portfolio { columns: 3 260px; column-gap: 16px; }
+  figure { margin: 0 0 16px; border: 1px solid var(--line-2); padding: 8px; break-inside: avoid; }
+  img { width: 100%; height: auto; background: var(--bg-2); }
+  figcaption { padding: 12px 4px 4px; display: flex; flex-direction: column; gap: 4px; text-transform: none; letter-spacing: .02em; font-size: 12px; }
+  .credito { color: var(--dim); }
+</style>
