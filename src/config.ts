@@ -57,8 +57,7 @@ export const CONDICOES = {
  * em Settings → Variables and Secrets, com o nome MELHOR_ENVIO_TOKEN (tipo Secret).
  */
 export const FRETE = {
-  // TODO: CEP de onde as camisas saem (só números).
-  cepOrigem: '',
+  cepOrigem: '21221270',
   /** Pacote de UMA camiseta dobrada. Para mais peças, multiplica peso e altura. */
   pacote: { pesoKg: 0.3, larguraCm: 20, comprimentoCm: 25, alturaCm: 5 },
   /** Quantas opções mostrar (as mais baratas). */
