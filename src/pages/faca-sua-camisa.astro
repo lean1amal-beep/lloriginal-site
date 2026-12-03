@@ -134,8 +134,8 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
         <div class="portfolio">
           {PORTFOLIO.map((t) => (
             <figure class="hud">
-              <img src={t.imagem} alt={`${t.tipo} feito para ${t.cliente}`} loading="lazy" />
-              <figcaption class="meta"><b>{t.cliente}</b> · {t.tipo}{t.pecas ? ` · ${t.pecas} peças` : ''}</figcaption>
+              <img src={t.imagem} alt={t.alt} loading="lazy" />
+              <figcaption class="meta">{t.cliente && <><b>{t.cliente}</b> · </>}{t.tipo}{t.pecas ? ` · ${t.pecas} peças` : ''}</figcaption>
             </figure>
           ))}
         </div>
@@ -226,7 +226,7 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
 
   .portfolio { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); margin-top: 40px; }
   .portfolio figure { margin: 0; border: 1px solid var(--line-2); padding: 8px; }
-  .portfolio img { aspect-ratio: 4/5; object-fit: cover; width: 100%; }
+  .portfolio img { aspect-ratio: 4/3; object-fit: cover; width: 100%; }
   .portfolio figcaption { padding: 12px 4px 4px; }
 
   .final { display: flex; flex-direction: column; gap: 28px; align-items: flex-start; }

@@ -6,8 +6,14 @@
  * Enquanto a lista estiver vazia, a seção some do site.
  *
  * Exemplo:
- *   { cliente: 'Nome da Banda', tipo: 'Merch de banda', pecas: 30, imagem: '/portfolio/banda.jpg' },
+ *   { tipo: 'Merch de banda', pecas: 30, imagem: '/portfolio/banda.jpg', alt: 'Descrição da foto' },
  */
-export type Trabalho = { cliente: string; tipo: string; pecas?: number; imagem: string };
+export type Trabalho = { cliente?: string; tipo: string; pecas?: number; imagem: string; alt: string };
 
-export const PORTFOLIO: Trabalho[] = [];
+export const PORTFOLIO: Trabalho[] = [
+  {
+    tipo: 'Encomenda personalizada · saindo da prensa',
+    imagem: '/portfolio/prensa.webp',
+    alt: 'Camisas personalizadas, uma preta e uma branca, ao lado da prensa térmica da LL',
+  },
+];
