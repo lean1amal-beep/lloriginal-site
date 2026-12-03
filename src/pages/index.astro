@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import ProductCard from '../components/ProductCard.astro';
 import Icon from '../components/Icon.astro';
 import { ESTAMPAS } from '../data/estampas';
-import { FEEDBACKS } from '../data/feedbacks';
+import { PRINTS } from '../data/feedbacks';
 import { PORTFOLIO } from '../data/portfolio';
 import Portfolio from '../components/Portfolio.astro';
 import { FAIXAS_ENCOMENDA, CONDICOES, brl } from '../config';
@@ -75,6 +75,27 @@ const vantagens = [
     </div>
   </section>
 
+  <!-- PROVA SOCIAL: prints do WhatsApp -->
+  {PRINTS.length > 0 && (
+    <section class="section prova">
+      <div class="wrap">
+        <p class="meta label">Feedbacks</p>
+        <h2 class="sec-titulo">Quem já testou a qualidade.</h2>
+        <p class="lead prova__lead">Direto do nosso WhatsApp, com nome e número escondidos.</p>
+        <ul class="prints">
+          {PRINTS.map((p) => (
+            <li>
+              <figure>
+                <img src={p.img} alt={p.alt} width={p.largura} height={p.altura} loading="lazy" decoding="async" />
+                <figcaption class="meta">{p.legenda}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
   <div class="ticker meta" aria-hidden="true">
     <div class="ticker__track">
       {[0, 1].map(() => (
@@ -123,23 +144,6 @@ const vantagens = [
     </section>
   )}
 
-  {FEEDBACKS.length > 0 && (
-    <section class="section">
-      <div class="wrap">
-        <p class="meta label">Feedbacks</p>
-        <h2 class="sec-titulo">Quem já testou a qualidade.</h2>
-        <ul class="feedbacks">
-          {FEEDBACKS.map((f) => (
-            <li class="hud">
-              <p>“{f.texto}”</p>
-              <span class="meta">{f.contexto}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  )}
-
 </Base>
 
 <style>
@@ -179,6 +183,17 @@ const vantagens = [
 
   .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 40px; }
 
+  .prova .sec-titulo { margin-bottom: 16px; }
+  .prova__lead { margin: 0 0 36px; color: var(--muted); }
+  .prints { list-style: none; margin: 0; padding: 0; columns: 3 280px; column-gap: 16px; max-width: 1080px; }
+  .prints li { break-inside: avoid; margin-bottom: 16px; }
+  .prints figure { margin: 0; border: 1px solid var(--line-2); background: #0b1014; }
+  .prints img { display: block; width: 100%; height: auto; }
+  .prints figcaption { padding: 10px 12px; border-top: 1px solid var(--line-2); background: var(--bg); text-transform: none; letter-spacing: .02em; font-size: 12px; }
+  @media (max-width: 640px) {
+    .prints { columns: auto; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
+    .prints li { flex: 0 0 78%; margin: 0; scroll-snap-align: start; align-self: flex-start; }
+  }
   .port-lead { margin-top: 14px; max-width: 56ch; }
   .vant-lead { margin-top: 12px; }
   .vantagens { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--line-2); border: 1px solid var(--line-2); }
@@ -190,8 +205,5 @@ const vantagens = [
   @media (max-width: 460px) { .vantagens { grid-template-columns: 1fr; } }
 
 
-  .feedbacks { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
-  .feedbacks li { border: 1px solid var(--line-2); padding: 28px 24px 22px; display: flex; flex-direction: column; gap: 20px; justify-content: space-between; }
-  .feedbacks p { font-size: 1.2rem; line-height: 1.4; letter-spacing: -.01em; }
 
 </style>
