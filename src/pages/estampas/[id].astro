@@ -5,7 +5,7 @@ import Icon from '../../components/Icon.astro';
 import { ESTAMPAS, type Estampa } from '../../data/estampas';
 import { modelagensAtivas } from '../../data/modelagens';
 import { tagPorSlug } from '../../data/taxonomia';
-import { PRECO_PROPRIA, FAIXA_PRECO, CONDICOES, SITE, brl } from '../../config';
+import { PRECO_PROPRIA, FAIXA_PRECO, CONDICOES, SITE, PRAZO_NATAL, brl } from '../../config';
 import { waLink } from '../../lib/whatsapp';
 
 export function getStaticPaths() {
@@ -109,6 +109,7 @@ const jsonld = {
             </div>
             <div id="frete-res" class="frete__res" aria-live="polite"></div>
           </fieldset>
+          {PRAZO_NATAL && <p class="natal meta" data-ate={PRAZO_NATAL.ate}>■ {PRAZO_NATAL.longo}</p>}
           <button class="btn btn--block" type="submit"><Icon name="whatsapp" /> Pedir no WhatsApp</button>
         </form>
       )}
@@ -289,6 +290,7 @@ const jsonld = {
   .qtd button:hover { background: var(--fg); color: var(--bg); }
   .qtd input { width: 56px; text-align: center; background: none; border: 0; border-inline: 1px solid var(--line-2); color: var(--fg); font: 500 16px var(--mono); -moz-appearance: textfield; }
   .qtd input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .natal { color: var(--fg); text-transform: none; letter-spacing: .02em; font-size: 13px; border: 1px solid var(--line-2); padding: 10px 12px; margin: 0; }
   .frete { margin-top: 4px; }
   .frete__linha { display: flex; gap: 8px; }
   .frete__linha .input { flex: 1; min-width: 0; }

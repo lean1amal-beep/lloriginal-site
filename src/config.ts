@@ -68,3 +68,13 @@ export const FRETE = {
 
 export const brl = (v: number) =>
   v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 });
+
+/**
+ * PRAZO DE NATAL (estampas LL). Some sozinho do site depois da data `ate` (horário de Brasília).
+ * Pra desligar antes: `PRAZO_NATAL = null`.
+ */
+export const PRAZO_NATAL: { ate: string; curto: string; longo: string } | null = {
+  ate: '2026-12-10',
+  curto: 'Peça até 10/12 e receba antes do Natal',
+  longo: 'Estampas LL pedidas até 10/12 chegam antes do Natal. Compromisso nosso.',
+};

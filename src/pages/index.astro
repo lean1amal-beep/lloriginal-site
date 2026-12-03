@@ -7,7 +7,8 @@ import { FEEDBACKS } from '../data/feedbacks';
 import { PORTFOLIO } from '../data/portfolio';
 import Portfolio from '../components/Portfolio.astro';
 import { FAIXAS_ENCOMENDA, CONDICOES, brl } from '../config';
-import { HERO } from '../data/hero';
+import { HERO, CAMPANHA } from '../data/hero';
+import { PRAZO_NATAL } from '../config';
 
 const destaques = ESTAMPAS.filter((e) => e.destaque).slice(0, 8);
 const menorPreco = FAIXAS_ENCOMENDA.at(-1)!.basica;
@@ -52,6 +53,7 @@ const vantagens = [
             </a>
           )}
         </div>
+        {CAMPANHA && PRAZO_NATAL && <p class="meta hero__prazo" data-ate={PRAZO_NATAL.ate}>■ {PRAZO_NATAL.longo}</p>}
       </div>
     </div>
     {HERO.credito && <span class="hero__credito meta">{HERO.credito}</span>}
@@ -156,6 +158,7 @@ const vantagens = [
   .hero__txt .lead { max-width: 34ch; color: #d4d4d4; }
   .hero__botoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
   .hero__botoes .btn--ghost { background: rgba(0,0,0,.35); }
+  .hero__prazo { margin-top: 18px; color: #fff; text-transform: none; letter-spacing: .02em; font-size: 13px; }
   .hero__credito { position: absolute; right: 16px; top: 14px; font-size: 10px; color: rgba(255,255,255,.55); }
   @media (max-width: 760px) {
     .hero { align-items: flex-end; min-height: calc(100svh - var(--topo-h, 72px) - var(--tarja-h, 34px)); }
