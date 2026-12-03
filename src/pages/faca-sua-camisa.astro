@@ -225,7 +225,7 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
         const prazo = o.prazoDias ? `chega em até ${prod + o.prazoDias} dias úteis` : `${o.obs ? `${o.obs} · ` : ''}produção em até ${prod} dias úteis + entrega`;
         return `<label class="frete__op"><input type="radio" name="frete" value="${i}" ${i === 0 ? 'checked' : ''} />
           <span class="frete__nome">${o.servico}</span><span class="frete__valor">${valor}</span><span class="frete__prazo meta">${prazo}</span></label>`;
-      }).join('') + nota(`${ops.some((o) => o.prazoDias) ? 'O prazo já soma a produção. ' : ''}O valor final é confirmado no WhatsApp.`);
+      }).join('') + nota(`${ops.some((o) => o.prazoDias) ? 'O prazo já soma a produção. ' : ''}Cotação de agora. A gente confirma o frete junto com o orçamento.`);
     } catch {
       freteRes.innerHTML = nota('Não deu pra calcular agora. A gente informa o frete no WhatsApp.');
     }

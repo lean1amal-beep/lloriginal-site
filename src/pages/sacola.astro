@@ -1,0 +1,280 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
+---
+<Base titulo="Sacola" descricao="Sua sacola na LL Original. Feche o pedido numa mensagem só no WhatsApp.">
+  <section class="wrap topo-pag">
+    <p class="meta label">Sacola</p>
+    <h1>Seu pedido.</h1>
+  </section>
+
+  <section class="wrap sacola" id="sacola" data-wa={SITE.whatsapp} data-pct={CONDICOES.descontoPrimeiraCompra}>
+    <div class="vazia" id="vazia" hidden>
+      <p class="lead">Sua sacola está vazia.</p>
+      <a class="btn" href="/estampas/">Escolher estampas <Icon name="arrow" /></a>
+    </div>
+
+    <div class="cheia" id="cheia" hidden>
+      <ul class="itens" id="itens" aria-live="polite"></ul>
+
+      <aside class="resumo">
+        <p class="meta label">Resumo</p>
+        <div id="linhas" class="linhas"></div>
+        <p class="dica meta" id="dica" hidden></p>
+
+        <label class="primeira"><input type="checkbox" id="primeira" /> É minha primeira compra na LL ({CONDICOES.descontoPrimeiraCompra}% off)</label>
+
+        <fieldset class="frete">
+          <legend class="meta">Frete</legend>
+          <div class="frete__linha">
+            <input class="input" id="cep" inputmode="numeric" autocomplete="postal-code" placeholder="Seu CEP" maxlength="9" aria-label="CEP" />
+            <button class="btn btn--ghost" type="button" id="frete-btn">Calcular</button>
+          </div>
+          <div id="frete-res" class="frete__res" aria-live="polite"></div>
+        </fieldset>
+
+        <div class="total">
+          <span>Total das peças</span>
+          <strong id="total">—</strong>
+        </div>
+
+        {PRAZO_NATAL && <p class="natal meta" data-ate={PRAZO_NATAL.ate}>■ {PRAZO_NATAL.longo}</p>}
+
+        <button class="btn btn--block" type="button" id="enviar"><Icon name="whatsapp" /> Enviar pedido</button>
+        <p class="meta envio-nota">Abre o WhatsApp com o pedido escrito. É só mandar.</p>
+
+        <ul class="garantias meta">
+          <li>■ O preço das peças é esse, sem surpresa.</li>
+          <li>■ Pagamento só depois de confirmar com a gente: Pix, débito ou crédito, até {CONDICOES.parcelasSemJuros}x sem juros acima de {brl(CONDICOES.parcelamentoCorte)}.</li>
+          <li>■ Produção em até {CONDICOES.prazoDiasUteis} dias úteis. Troca de tamanho em até {CONDICOES.trocaDias} dias.</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <div class="barra" id="barra" aria-hidden="true">
+    <div class="barra__txt"><span class="meta">Total das peças</span><strong id="barra-total">—</strong></div>
+    <button class="btn" type="button" id="barra-btn" tabindex="-1"><Icon name="whatsapp" /> Enviar pedido</button>
+  </div>
+</Base>
+
+<script>
+  import { lerSacola, salvarSacola, resumir, contarPecas, fmt, pecas, type ItemSacola } from '../lib/sacola';
+
+  const raiz = document.getElementById('sacola')!;
+  const pct = Number(raiz.dataset.pct) || 0;
+  const $ = (id: string) => document.getElementById(id)!;
+  const primeiraIn = $('primeira') as HTMLInputElement;
+  const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  let itens: ItemSacola[] = lerSacola();
+
+  function render() {
+    const vazio = itens.length === 0;
+    $('vazia').hidden = !vazio;
+    $('cheia').hidden = vazio;
+    $('barra').hidden = vazio;
+    if (vazio) return;
+
+    $('itens').innerHTML = itens.map((i, n) => `
+      <li class="item">
+        <a href="/estampas/${esc(i.id)}/" class="item__img"><img src="${esc(i.imagem)}" alt="" width="96" height="96" loading="lazy" /></a>
+        <div class="item__info">
+          <a href="/estampas/${esc(i.id)}/" class="item__nome">${esc(i.nome)}</a>
+          <span class="item__op meta">${esc(i.modNome)} · Tamanho ${esc(i.tam)}</span>
+          <span class="item__preco">${i.preco != null ? `${fmt(i.preco)} cada` : 'Sob consulta'}</span>
+        </div>
+        <div class="item__acoes">
+          <div class="qtd">
+            <button type="button" data-n="${n}" data-d="-1" aria-label="Diminuir ${esc(i.nome)}">−</button>
+            <span aria-label="Quantidade">${i.qtd}</span>
+            <button type="button" data-n="${n}" data-d="1" aria-label="Aumentar ${esc(i.nome)}">+</button>
+          </div>
+          <button type="button" class="item__tirar" data-tirar="${n}" aria-label="Tirar ${esc(i.nome)} da sacola">Tirar</button>
+        </div>
+      </li>`).join('');
+
+    const r = resumir(itens, primeiraIn.checked, pct);
+    const linhas: string[] = r.faixas.map((f) => {
+      const combos = Math.floor(f.pecas / 2);
+      const det = combos ? `${combos}× combo de 2${f.pecas % 2 ? ' + 1 avulsa' : ''}` : '1 avulsa';
+      return `<div class="linha"><span>${pecas(f.pecas)} ${f.nome} <small>${det}</small></span><span>${fmt(f.valor)}</span></div>`;
+    });
+    r.consulta.forEach((i) => linhas.push(`<div class="linha"><span>${esc(i.nome)} (${esc(i.modNome)}) <small>sob consulta</small></span><span>—</span></div>`));
+    if (r.semCombo > r.bruto) linhas.push(`<div class="linha linha--eco"><span>Economia do combo</span><span>−${fmt(r.semCombo - r.bruto)}</span></div>`);
+    if (r.desconto) linhas.push(`<div class="linha linha--eco"><span>Primeira compra (${pct}% off)</span><span>−${fmt(r.desconto)}</span></div>`);
+    $('linhas').innerHTML = linhas.join('');
+    $('total').textContent = r.faixas.length ? fmt(r.total) + (r.consulta.length ? ' + itens sob consulta' : '') : 'Sob consulta';
+    $('barra-total').textContent = r.faixas.length ? fmt(r.total) : 'Sob consulta';
+    const dica = $('dica');
+    dica.textContent = r.dica ?? '';
+    dica.hidden = !r.dica;
+    if (ultimoCep && qtdCotada !== Math.min(20, contarPecas(itens))) calcularFrete();
+  }
+
+  $('itens').addEventListener('click', (ev) => {
+    const b = (ev.target as HTMLElement).closest('button');
+    if (!b) return;
+    if (b.dataset.tirar != null) itens.splice(Number(b.dataset.tirar), 1);
+    else if (b.dataset.n != null) {
+      const i = itens[Number(b.dataset.n)];
+      i.qtd = Math.min(99, i.qtd + Number(b.dataset.d));
+      if (i.qtd < 1) itens.splice(Number(b.dataset.n), 1);
+    }
+    salvarSacola(itens);
+    render();
+  });
+  primeiraIn.addEventListener('change', render);
+  window.addEventListener('storage', () => { itens = lerSacola(); render(); });
+
+  // ---------- Frete (Worker /api/frete → Melhor Envio) ----------
+  type OpFrete = { servico: string; preco: number | null; texto?: string; obs?: string; prazoDias?: number };
+  const cepIn = $('cep') as HTMLInputElement;
+  const freteRes = $('frete-res');
+  let ultimoCep = '';
+  let qtdCotada = 0;
+  let opsFrete: OpFrete[] = [];
+  cepIn.addEventListener('input', () => {
+    const d = cepIn.value.replace(/\D/g, '').slice(0, 8);
+    cepIn.value = d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
+  });
+  cepIn.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); calcularFrete(); } });
+  $('frete-btn').addEventListener('click', calcularFrete);
+
+  async function calcularFrete() {
+    const cep = cepIn.value.replace(/\D/g, '');
+    if (cep.length !== 8) { freteRes.innerHTML = '<p class="meta nota">Digite os 8 números do CEP.</p>'; return; }
+    ultimoCep = cep;
+    qtdCotada = Math.min(20, contarPecas(itens));
+    opsFrete = [];
+    freteRes.innerHTML = '<p class="meta nota">Calculando…</p>';
+    try {
+      const r = await fetch(`/api/frete?cep=${cep}&qtd=${qtdCotada}&v=2`, { cache: 'no-store' });
+      const d = (await r.json()) as { opcoes?: OpFrete[]; producaoDiasUteis?: number };
+      opsFrete = d.opcoes ?? [];
+      const prod = d.producaoDiasUteis ?? 10;
+      if (!opsFrete.length) { freteRes.innerHTML = '<p class="meta nota">A gente informa o frete pro seu CEP no WhatsApp.</p>'; return; }
+      freteRes.innerHTML = opsFrete.map((o, i) => {
+        const valor = o.preco != null ? fmt(o.preco) : (o.texto ?? '');
+        const prazo = o.prazoDias ? `chega em até ${prod + o.prazoDias} dias úteis` : `${o.obs ? `${o.obs} · ` : ''}produção em até ${prod} dias úteis + entrega`;
+        return `<label class="frete__op"><input type="radio" name="frete" value="${i}" ${i === 0 ? 'checked' : ''} />
+          <span class="frete__nome">${esc(o.servico)}</span><span class="frete__valor">${esc(valor)}</span><span class="frete__prazo meta">${prazo}</span></label>`;
+      }).join('') + `<p class="meta nota">${opsFrete.some((o) => o.prazoDias) ? 'O prazo já soma a produção. ' : ''}Cotação de agora. A gente confirma o frete junto com o pagamento.</p>`;
+    } catch {
+      freteRes.innerHTML = '<p class="meta nota">Não deu pra calcular agora. A gente informa o frete no WhatsApp.</p>';
+    }
+  }
+
+  function freteEscolhido(): string[] {
+    const sel = document.querySelector('[name=frete]:checked') as HTMLInputElement | null;
+    if (!opsFrete.length || !sel || !ultimoCep) return [];
+    const o = opsFrete[Number(sel.value)];
+    return [`Frete pro CEP ${ultimoCep.slice(0, 5)}-${ultimoCep.slice(5)}: ${o.servico}${o.preco != null ? ` (${fmt(o.preco)}, cotação do site)` : ''}`];
+  }
+
+  // ---------- Enviar ----------
+  $('enviar').addEventListener('click', () => {
+    if (!itens.length) return;
+    const r = resumir(itens, primeiraIn.checked, pct);
+    const base = location.origin;
+    const msg = [
+      'Oi, LL! Quero fazer esse pedido:',
+      '',
+      ...itens.map((i, n) => `${n + 1}. *${i.nome}*: ${i.modNome}, tamanho ${i.tam}, ${i.qtd} ${i.qtd > 1 ? 'peças' : 'peça'}\n${base}/estampas/${i.id}/`),
+      '',
+      ...r.faixas.map((f) => `${pecas(f.pecas)} ${f.nome}: ${fmt(f.valor)}${f.pecas > 1 ? ' (com combo)' : ''}`),
+      ...(r.consulta.length ? [`Sob consulta: ${r.consulta.map((i) => `${i.nome} (${i.modNome})`).join(', ')}`] : []),
+      ...(r.desconto ? [`Primeira compra (${pct}% off): −${fmt(r.desconto)}`] : []),
+      ...(r.faixas.length ? [`*Total das peças: ${fmt(r.total)}*`] : []),
+      ...freteEscolhido(),
+    ].join('\n');
+    window.open(`https://wa.me/${raiz.dataset.wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  });
+
+  // Barra fixa no celular: mostra o total e o botão até o botão principal aparecer na tela
+  const barra = $('barra');
+  const barraBtn = $('barra-btn') as HTMLButtonElement;
+  barraBtn.addEventListener('click', () => $('enviar').click());
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([en]) => {
+      const mostrar = !en.isIntersecting && en.boundingClientRect.top > 0;
+      barra.classList.toggle('is-on', mostrar);
+      barra.setAttribute('aria-hidden', String(!mostrar));
+      barraBtn.tabIndex = mostrar ? 0 : -1;
+    }).observe($('enviar'));
+  }
+
+  render();
+</script>
+
+<style>
+  .topo-pag { padding-block: clamp(32px, 6vw, 72px) clamp(20px, 3vw, 32px); display: flex; flex-direction: column; gap: 16px; }
+  .topo-pag .label { margin: 0; }
+  .sacola { padding-bottom: 96px; }
+  .vazia { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; border: 1px dashed var(--line-2); padding: 32px; }
+  .cheia { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+  .cheia[hidden], .vazia[hidden] { display: none; }
+  @media (max-width: 860px) { .cheia { grid-template-columns: 1fr; } }
+
+  .itens { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .itens :global(.item) { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .itens :global(.item__img img) { width: 88px; height: 88px; object-fit: cover; display: block; background: #e9e9e9; }
+  .itens :global(.item__info) { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .itens :global(.item__nome) { font-weight: 600; text-decoration: none; color: var(--fg); }
+  .itens :global(.item__op) { text-transform: none; letter-spacing: .02em; font-size: 13px; }
+  .itens :global(.item__preco) { font: 500 13px/1 var(--mono); color: var(--muted); }
+  .itens :global(.item__acoes) { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .itens :global(.qtd) { display: inline-flex; align-items: center; border: 1px solid var(--line-2); }
+  .itens :global(.qtd button) { width: 40px; height: 40px; background: none; border: 0; color: var(--fg); font-size: 18px; cursor: pointer; }
+  .itens :global(.qtd span) { min-width: 28px; text-align: center; font: 500 15px var(--mono); }
+  .itens :global(.item__tirar) { background: none; border: 0; color: var(--muted); font: 500 12px var(--mono); text-transform: uppercase; letter-spacing: .06em; text-decoration: underline; cursor: pointer; padding: 4px 0; }
+  @media (max-width: 480px) {
+    .itens :global(.item) { grid-template-columns: 72px minmax(0, 1fr); }
+    .itens :global(.item__img img) { width: 72px; height: 72px; }
+    .itens :global(.item__acoes) { grid-column: 2; flex-direction: row; justify-content: space-between; align-items: center; }
+  }
+
+  .resumo { border: 1px solid var(--line-2); padding: clamp(18px, 3vw, 28px); display: flex; flex-direction: column; gap: 18px; position: sticky; top: 96px; }
+  @media (max-width: 860px) { .resumo { position: static; } }
+  .resumo .label { margin: 0; }
+  .linhas { display: grid; gap: 10px; }
+  .linhas :global(.linha) { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; }
+  .linhas :global(.linha small) { display: block; color: var(--muted); font: 400 12px var(--mono); margin-top: 2px; }
+  .linhas :global(.linha > span:last-child) { font-family: var(--mono); white-space: nowrap; }
+  .linhas :global(.linha--eco) { color: #8fe3a2; }
+  .dica { text-transform: none; letter-spacing: .02em; font-size: 13px; color: var(--fg); border: 1px solid var(--line-2); padding: 10px 12px; margin: 0; }
+  .primeira { display: flex; gap: 10px; align-items: center; font-size: 15px; cursor: pointer; }
+  .primeira input { width: 18px; height: 18px; accent-color: #fff; }
+  fieldset { border: 0; margin: 0; padding: 0; }
+  legend { padding: 0; margin-bottom: 10px; }
+  .frete__linha { display: flex; gap: 8px; }
+  .frete__linha .input { flex: 1; min-width: 0; }
+  .frete__linha .btn { flex: none; }
+  .frete__res { display: grid; gap: 6px; margin-top: 10px; }
+  .frete__res :global(.nota) { text-transform: none; letter-spacing: .02em; font-size: 12px; margin: 4px 0 0; }
+  .frete__res :global(.frete__op) { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: center; border: 1px solid var(--line-2); padding: 10px 12px; cursor: pointer; }
+  .frete__res :global(.frete__op:has(input:checked)) { border-color: var(--fg); }
+  .frete__res :global(.frete__op input) { accent-color: #fff; margin: 0; }
+  .frete__res :global(.frete__nome) { font-size: 15px; }
+  .frete__res :global(.frete__valor) { font: 500 14px/1 var(--mono); }
+  .frete__res :global(.frete__prazo) { grid-column: 2 / -1; font-size: 11px; text-transform: none; letter-spacing: .02em; }
+  .total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-top: 1px solid var(--line-2); padding-top: 16px; }
+  .total strong { font: 600 22px/1.2 var(--mono); text-align: right; }
+  .natal { color: var(--fg); text-transform: none; letter-spacing: .02em; font-size: 13px; border: 1px solid var(--line-2); padding: 10px 12px; margin: 0; }
+  .envio-nota { text-transform: none; letter-spacing: .02em; font-size: 12px; margin-top: -8px; text-align: center; }
+  :global(body:has(#sacola) .flutuante) { display: none; }
+  .barra { display: none; }
+  @media (max-width: 860px) {
+    .barra { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; gap: 12px; align-items: center; justify-content: space-between;
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(0,0,0,.94); backdrop-filter: blur(10px); border-top: 1px solid var(--line-2);
+      transform: translateY(110%); transition: transform .2s; }
+    .barra.is-on { transform: none; }
+    .barra[hidden] { display: none; }
+  }
+  .barra__txt { display: flex; flex-direction: column; gap: 4px; }
+  .barra__txt .meta { font-size: 10px; }
+  .barra__txt strong { font: 600 17px/1 var(--mono); }
+  .barra .btn { flex: none; min-height: 48px; padding: 0 18px; }
+  .garantias { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; text-transform: none; letter-spacing: .02em; font-size: 12px; }
+</style>

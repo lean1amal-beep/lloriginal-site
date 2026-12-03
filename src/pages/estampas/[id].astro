@@ -30,6 +30,7 @@ const opcoes = modelagensAtivas.map((m) => ({
   grade: m.grade,
   preco: FAIXA_PRECO[m.id] ? PRECO_PROPRIA[FAIXA_PRECO[m.id]!].unidade : null,
   combo: FAIXA_PRECO[m.id] ? PRECO_PROPRIA[FAIXA_PRECO[m.id]!].combo2 : null,
+  faixa: FAIXA_PRECO[m.id] ?? null,
 }));
 const padrao = e.fotoModelagem ?? 'basica';
 const precoBase = ehMacacao ? e.preco! : PRECO_PROPRIA.basica.unidade;
@@ -75,7 +76,7 @@ const jsonld = {
           <a class="btn btn--block" href={waLink(msgMacacao)} target="_blank" rel="noopener"><Icon name="whatsapp" /> Encomendar no WhatsApp</a>
         </>
       ) : (
-        <form id="compra" data-wa={SITE.whatsapp} data-primeira={CONDICOES.descontoPrimeiraCompra} data-nome={e.nome} data-url={url} data-opcoes={JSON.stringify(opcoes)}>
+        <form id="compra" novalidate data-id={e.id} data-nome={e.nome} data-imagem={e.imagem} data-opcoes={JSON.stringify(opcoes)}>
           <fieldset>
             <legend class="meta">Modelagem</legend>
             <div class="chips">
@@ -90,6 +91,7 @@ const jsonld = {
           <fieldset>
             <legend class="meta">Tamanho · <a href="/medidas/" target="_blank">ver medidas</a></legend>
             <div class="chips" id="tamanhos"></div>
+            <p class="erro-tam" id="erro-tam" role="alert" hidden>Escolha o tamanho antes de adicionar.</p>
           </fieldset>
           <fieldset>
             <legend class="meta">Quantidade</legend>
@@ -100,23 +102,15 @@ const jsonld = {
             </div>
           </fieldset>
           <p class="meta nota" id="combo-nota"></p>
-          <label class="primeira"><input type="checkbox" name="primeira" /> É minha primeira compra na LL ({CONDICOES.descontoPrimeiraCompra}% off)</label>
-          <fieldset class="frete">
-            <legend class="meta">Frete e prazo</legend>
-            <div class="frete__linha">
-              <input class="input" name="cep" inputmode="numeric" autocomplete="postal-code" placeholder="Seu CEP" maxlength="9" aria-label="CEP" />
-              <button class="btn btn--ghost" type="button" id="frete-btn">Calcular</button>
-            </div>
-            <div id="frete-res" class="frete__res" aria-live="polite"></div>
-          </fieldset>
           {PRAZO_NATAL && <p class="natal meta" data-ate={PRAZO_NATAL.ate}>■ {PRAZO_NATAL.longo}</p>}
-          <button class="btn btn--block" type="submit"><Icon name="whatsapp" /> Pedir no WhatsApp</button>
+          <button class="btn btn--block" type="submit" id="add-btn"><Icon name="bag" /> Adicionar à sacola</button>
+          <p class="meta nota">Frete, combo e {CONDICOES.descontoPrimeiraCompra}% off de primeira compra são calculados na sacola. Você fecha tudo numa mensagem só no WhatsApp.</p>
         </form>
       )}
 
       <ul class="infos meta">
         <li>■ {CONDICOES.descontoPrimeiraCompra}% de desconto na primeira compra</li>
-        <li>■ Pix ou cartão pelo Mercado Pago</li>
+        <li>■ Pix, débito ou crédito · até {CONDICOES.parcelasSemJuros}x sem juros acima de {brl(CONDICOES.parcelamentoCorte)}</li>
         <li>■ Produção em até {CONDICOES.prazoDiasUteis} dias úteis</li>
         <li>■ Entrega no Rio ou envio pelos Correios</li>
         {!ehMacacao && <li>■ Troca de tamanho em até {CONDICOES.trocaDias} dias</li>}
@@ -131,6 +125,24 @@ const jsonld = {
     </div>
   </section>
 
+  {!ehMacacao && (
+    <>
+      <div class="barra" id="barra" aria-hidden="true">
+        <div class="barra__txt"><span class="barra__nome">{e.nome}</span><span class="barra__preco" id="barra-preco">{brl(precoBase)}</span></div>
+        <button class="btn" type="button" id="barra-btn" tabindex="-1"><Icon name="bag" /> Adicionar</button>
+      </div>
+      <dialog class="aviso" id="aviso" aria-labelledby="aviso-tit">
+        <p class="aviso__tit" id="aviso-tit"><Icon name="check" /> Adicionado à sacola</p>
+        <p class="aviso__item" id="aviso-item"></p>
+        <p class="aviso__dica meta" id="aviso-dica" hidden></p>
+        <div class="aviso__botoes">
+          <a class="btn" href="/sacola/">Ver sacola e fechar pedido <Icon name="arrow" /></a>
+          <button class="btn btn--ghost" type="button" id="aviso-fechar">Continuar escolhendo</button>
+        </div>
+      </dialog>
+    </>
+  )}
+
   {relacionadas.length > 0 && (
     <section class="section">
       <div class="wrap">
@@ -143,124 +155,101 @@ const jsonld = {
 </Base>
 
 <script>
-  type Op = { id: string; nome: string; grade: string[]; preco: number | null; combo: number | null };
+  import { adicionarItem, resumir, fmt, NOME_FAIXA } from '../../lib/sacola';
+  type Op = { id: string; nome: string; grade: string[]; preco: number | null; combo: number | null; faixa: string | null };
   const form = document.getElementById('compra') as HTMLFormElement | null;
   if (form) {
     const ops = JSON.parse(form.dataset.opcoes!) as Op[];
-    const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     const precoEl = document.getElementById('preco')!;
+    const barraPreco = document.getElementById('barra-preco')!;
     const tamEl = document.getElementById('tamanhos')!;
+    const erroTam = document.getElementById('erro-tam')!;
     const nota = document.getElementById('combo-nota')!;
     const qtdIn = form.elements.namedItem('qtd') as HTMLInputElement;
+    const qtd = () => Math.min(99, Math.max(1, parseInt(qtdIn.value) || 1));
 
     const atual = () => ops.find((o) => o.id === (form.querySelector('[name=mod]:checked') as HTMLInputElement).value)!;
+    const tamanho = () => (form.querySelector('[name=tam]:checked') as HTMLInputElement | null)?.value;
+    const marcar = () => form.querySelectorAll('.opt').forEach((l) => l.classList.toggle('is-on', (l.querySelector('input') as HTMLInputElement).checked));
 
+    // Tamanho começa SEM marcar: o cliente escolhe antes de adicionar.
     function render() {
       const op = atual();
-      const sel = (form!.querySelector('[name=tam]:checked') as HTMLInputElement | null)?.value;
-      tamEl.innerHTML = op.grade.map((t, i) =>
-        `<label class="chip opt"><input type="radio" name="tam" value="${t}" class="sr-only" ${(sel ? sel === t : i === 1) ? 'checked' : ''}/>${t}</label>`
+      const sel = tamanho();
+      tamEl.innerHTML = op.grade.map((t) =>
+        `<label class="chip opt"><input type="radio" name="tam" value="${t}" class="sr-only" ${sel === t ? 'checked' : ''}/>${t}</label>`
       ).join('');
-      if (!tamEl.querySelector(':checked')) (tamEl.querySelector('input') as HTMLInputElement).checked = true;
-      form!.querySelectorAll('.opt').forEach((l) => l.classList.toggle('is-on', (l.querySelector('input') as HTMLInputElement).checked));
+      marcar();
       atualizarPreco();
     }
 
     function atualizarPreco() {
       const op = atual();
-      const q = Math.max(1, parseInt(qtdIn.value) || 1);
-      if (op.preco == null) { precoEl.textContent = 'Sob consulta'; nota.textContent = `${op.nome}: preço sob consulta no WhatsApp.`; return; }
+      const q = qtd();
+      if (op.preco == null) {
+        precoEl.textContent = barraPreco.textContent = 'Sob consulta';
+        nota.textContent = `${op.nome}: preço sob consulta no WhatsApp.`;
+        return;
+      }
       const combo = op.combo;
-      const bruto = combo ? Math.floor(q / 2) * combo + (q % 2) * op.preco : q * op.preco;
-      const pct = Number(form!.dataset.primeira) || 0;
-      const primeira = (form!.querySelector('[name=primeira]') as HTMLInputElement | null)?.checked;
-      const total = primeira ? Math.round(bruto * (100 - pct)) / 100 : bruto;
-      precoEl.textContent = q > 1 ? `${fmt(total)} (${q} peças)` : fmt(total);
-      const partes = [];
-      if (combo) partes.push(q >= 2 ? `Combo aplicado: 2 por ${fmt(combo)}.` : `Leve 2 por ${fmt(combo)}, pode misturar estampas.`);
-      if (primeira) partes.push(`Com ${pct}% off de primeira compra (sem desconto: ${fmt(bruto)}).`);
-      nota.textContent = partes.join(' ');
+      const total = combo ? Math.floor(q / 2) * combo + (q % 2) * op.preco : q * op.preco;
+      precoEl.textContent = barraPreco.textContent = q > 1 ? `${fmt(total)} (${q} peças)` : fmt(total);
+      nota.textContent = combo ? (q >= 2 ? `Combo aplicado: 2 por ${fmt(combo)}.` : `Leve 2 por ${fmt(combo)}${op.faixa ? ` (${NOME_FAIXA[op.faixa]})` : ''}. Pode misturar estampas.`) : '';
     }
 
     form.addEventListener('change', (ev) => {
-      if ((ev.target as HTMLInputElement).name === 'mod') render();
-      else { form.querySelectorAll('.opt').forEach((l) => l.classList.toggle('is-on', (l.querySelector('input') as HTMLInputElement).checked)); atualizarPreco(); }
+      const t = ev.target as HTMLInputElement;
+      if (t.name === 'mod') render();
+      else { marcar(); atualizarPreco(); }
+      if (t.name === 'tam') { erroTam.hidden = true; tamEl.classList.remove('is-erro'); }
     });
     qtdIn.addEventListener('input', atualizarPreco);
     form.querySelectorAll<HTMLButtonElement>('.qtd button').forEach((b) => b.addEventListener('click', () => {
-      qtdIn.value = String(Math.max(1, (parseInt(qtdIn.value) || 1) + Number(b.dataset.d)));
-      if (ultimoCep) calcularFrete();
+      qtdIn.value = String(Math.min(99, Math.max(1, qtd() + Number(b.dataset.d))));
       atualizarPreco();
     }));
 
-    // ---------- Frete (Worker /api/frete → Melhor Envio) ----------
-    type OpFrete = { servico: string; preco: number | null; texto?: string; obs?: string; prazoDias?: number };
-    const cepIn = form.elements.namedItem('cep') as HTMLInputElement;
-    const freteRes = document.getElementById('frete-res')!;
-    const freteBtn = document.getElementById('frete-btn')!;
-    let ultimoCep = '';
-    cepIn.addEventListener('input', () => {
-      const d = cepIn.value.replace(/\D/g, '').slice(0, 8);
-      cepIn.value = d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
-    });
-    cepIn.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); calcularFrete(); } });
-    freteBtn.addEventListener('click', calcularFrete);
-
-    async function calcularFrete() {
-      const cep = cepIn.value.replace(/\D/g, '');
-      if (cep.length !== 8) { freteRes.innerHTML = '<p class="meta nota">Digite os 8 números do CEP.</p>'; return; }
-      ultimoCep = cep;
-      const q = Math.max(1, parseInt(qtdIn.value) || 1);
-      freteRes.innerHTML = '<p class="meta nota">Calculando…</p>';
-      try {
-        const r = await fetch(`/api/frete?cep=${cep}&qtd=${q}&v=2`, { cache: 'no-store' });
-        const d = await r.json() as { opcoes?: OpFrete[]; producaoDiasUteis?: number };
-        const ops = d.opcoes ?? [];
-        const prod = d.producaoDiasUteis ?? 10;
-        if (!ops.length) { freteRes.innerHTML = '<p class="meta nota">A gente informa o frete pro seu CEP no WhatsApp.</p>'; return; }
-        freteRes.innerHTML = ops.map((o, i) => {
-          const valor = o.preco != null ? fmt(o.preco) : (o.texto ?? '');
-          const prazo = o.prazoDias ? `chega em até ${prod + o.prazoDias} dias úteis` : `${o.obs ? `${o.obs} · ` : ''}produção em até ${prod} dias úteis + entrega`;
-          return `<label class="frete__op"><input type="radio" name="frete" value="${i}" ${i === 0 ? 'checked' : ''} />
-            <span class="frete__nome">${o.servico}</span><span class="frete__valor">${valor}</span><span class="frete__prazo meta">${prazo}</span></label>`;
-        }).join('') + `<p class="meta nota">${ops.some((o) => o.prazoDias) ? 'O prazo já soma a produção. ' : ''}O valor final é confirmado no WhatsApp.</p>`;
-        (freteRes as HTMLElement & { _ops?: OpFrete[] })._ops = ops;
-      } catch {
-        freteRes.innerHTML = '<p class="meta nota">Não deu pra calcular agora. A gente informa o frete no WhatsApp.</p>';
-      }
-    }
-
-    function freteEscolhido(): string[] {
-      const ops = (freteRes as HTMLElement & { _ops?: OpFrete[] })._ops;
-      const sel = form!.querySelector('[name=frete]:checked') as HTMLInputElement | null;
-      if (!ops || !sel || !ultimoCep) return [];
-      const o = ops[Number(sel.value)];
-      const cepFmt = `${ultimoCep.slice(0, 5)}-${ultimoCep.slice(5)}`;
-      return [`Frete pro CEP ${cepFmt}: ${o.servico}${o.preco != null ? ` (${fmt(o.preco)}, cotação do site)` : ''}`];
-    }
-    // Se mudar a quantidade depois de calcular, o frete precisa ser recalculado.
-    qtdIn.addEventListener('change', () => { if (ultimoCep) calcularFrete(); });
-
+    // ---------- Adicionar à sacola ----------
+    const aviso = document.getElementById('aviso') as HTMLDialogElement;
     form.addEventListener('submit', (ev) => {
       ev.preventDefault();
+      const tam = tamanho();
+      if (!tam) {
+        erroTam.hidden = false;
+        tamEl.classList.remove('is-erro'); void tamEl.offsetWidth; tamEl.classList.add('is-erro');
+        tamEl.closest('fieldset')!.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
       const op = atual();
-      const tam = (form.querySelector('[name=tam]:checked') as HTMLInputElement).value;
-      const q = Math.max(1, parseInt(qtdIn.value) || 1);
-      const msg = [
-        'Oi, LL! Quero essa estampa:',
-        '',
-        `*${form.dataset.nome}*`,
-        `Modelagem: ${op.nome}`,
-        `Tamanho: ${tam}`,
-        `Quantidade: ${q}`,
-        `Valor: ${precoEl.textContent}`,
-        ...((form.querySelector('[name=primeira]') as HTMLInputElement)?.checked ? [`É minha primeira compra (${form.dataset.primeira}% off)`] : []),
-        ...freteEscolhido(),
-        '',
-        form.dataset.url,
-      ].join('\n');
-      window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+      const itens = adicionarItem({
+        id: form.dataset.id!, nome: form.dataset.nome!, imagem: form.dataset.imagem!,
+        mod: op.id, modNome: op.nome, tam, qtd: qtd(), preco: op.preco, combo: op.combo, faixa: op.faixa,
+      });
+      document.getElementById('aviso-item')!.textContent = `${form.dataset.nome} · ${op.nome} · ${tam}${qtd() > 1 ? ` · ${qtd()} peças` : ''}`;
+      const dica = resumir(itens, false, 0).dica;
+      const dicaEl = document.getElementById('aviso-dica')!;
+      dicaEl.textContent = dica ?? 'Combo aplicado: o desconto já está na sacola.';
+      dicaEl.hidden = false;
+      qtdIn.value = '1';
+      atualizarPreco();
+      aviso.showModal();
     });
+    document.getElementById('aviso-fechar')!.addEventListener('click', () => aviso.close());
+    aviso.addEventListener('click', (ev) => { if (ev.target === aviso) aviso.close(); });
+
+    // ---------- Barra fixa no celular: aparece quando o botão principal sai da tela ----------
+    const barra = document.getElementById('barra')!;
+    const addBtn = document.getElementById('add-btn')!;
+    const barraBtn = document.getElementById('barra-btn') as HTMLButtonElement;
+    barraBtn.addEventListener('click', () => form.requestSubmit());
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([en]) => {
+        const mostrar = !en.isIntersecting && en.boundingClientRect.top > 0;
+        barra.classList.toggle('is-on', mostrar);
+        barra.setAttribute('aria-hidden', String(!mostrar));
+        barraBtn.tabIndex = mostrar ? 0 : -1;
+      }).observe(addBtn);
+    }
 
     render();
   }
@@ -271,10 +260,10 @@ const jsonld = {
   .migalha a { color: var(--muted); text-decoration: none; }
   .migalha a:hover { color: var(--fg); }
   .produto { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(28px, 5vw, 72px); padding-bottom: 80px; align-items: start; }
-  @media (max-width: 860px) { .produto { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) { .produto { grid-template-columns: 1fr; gap: 20px; } .migalha { padding-block: 14px; } .produto__img { padding: 6px; } .produto__foto { padding-top: 8px; } .produto__info { gap: 18px; } }
   .produto__img { border: 1px solid var(--line-2); padding: 10px; position: relative; }
   @media (min-width: 861px) { .produto__img { position: sticky; top: 96px; } }
-  .produto__img img { width: 100%; aspect-ratio: 1; object-fit: cover; background: #e9e9e9; }
+  .produto__img img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: #e9e9e9; display: block; }
   .produto__foto { display: block; padding: 12px 2px 2px; }
   .produto__info { display: flex; flex-direction: column; gap: 24px; }
   .produto__info h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); }
@@ -291,19 +280,37 @@ const jsonld = {
   .qtd input { width: 56px; text-align: center; background: none; border: 0; border-inline: 1px solid var(--line-2); color: var(--fg); font: 500 16px var(--mono); -moz-appearance: textfield; }
   .qtd input::-webkit-inner-spin-button { -webkit-appearance: none; }
   .natal { color: var(--fg); text-transform: none; letter-spacing: .02em; font-size: 13px; border: 1px solid var(--line-2); padding: 10px 12px; margin: 0; }
-  .frete { margin-top: 4px; }
-  .frete__linha { display: flex; gap: 8px; }
-  .frete__linha .input { flex: 1; min-width: 0; }
-  .frete__linha .btn { flex: none; }
-  .frete__res { display: grid; gap: 6px; margin-top: 10px; }
-  .frete__res :global(.nota) { text-transform: none; letter-spacing: .02em; font-size: 12px; margin: 4px 0 0; }
-  .frete__res :global(.frete__op) { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: center; border: 1px solid var(--line-2); padding: 10px 12px; cursor: pointer; }
-  .frete__res :global(.frete__op:has(input:checked)) { border-color: var(--fg); }
-  .frete__res :global(.frete__op input) { accent-color: #fff; margin: 0; }
-  .frete__res :global(.frete__nome) { font-size: 15px; }
-  .frete__res :global(.frete__valor) { font: 500 14px/1 var(--mono); }
-  .frete__res :global(.frete__prazo) { grid-column: 2 / -1; font-size: 11px; text-transform: none; letter-spacing: .02em; }
   .nota { text-transform: none; letter-spacing: .02em; font-size: 13px; min-height: 1em; }
   .infos { list-style: none; padding: 20px 0 0; margin: 0; border-top: 1px solid var(--line); display: grid; gap: 10px; text-transform: none; letter-spacing: .02em; font-size: 13px; }
+  .erro-tam { color: #ff6b6b; font-size: 14px; margin: 0; }
+  #tamanhos.is-erro :global(.chip) { border-color: #ff6b6b; }
+  #tamanhos.is-erro { animation: tremer .35s; }
+  @keyframes tremer { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+  /* Barra fixa (celular) */
+  .barra { display: none; }
+  @media (max-width: 860px) {
+    .barra { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; gap: 12px; align-items: center; justify-content: space-between;
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(0,0,0,.94); backdrop-filter: blur(10px); border-top: 1px solid var(--line-2);
+      transform: translateY(110%); transition: transform .2s; }
+    .barra.is-on { transform: none; }
+    :global(body:has(.barra.is-on) .flutuante) { display: none; }
+  }
+  .barra__txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .barra__nome { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barra__preco { font: 500 15px/1 var(--mono); }
+  .barra .btn { flex: none; min-height: 48px; padding: 0 18px; }
+
+  /* Aviso "adicionado" */
+  .aviso { border: 1px solid var(--line-2); background: var(--bg); color: var(--fg); padding: 24px; width: min(440px, calc(100% - 32px)); }
+  .aviso::backdrop { background: rgba(0,0,0,.7); }
+  .aviso__tit { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 600; margin: 0 0 10px; }
+  .aviso__tit :global(svg) { width: 22px; height: 22px; }
+  .aviso__item { color: var(--muted); margin: 0 0 14px; }
+  .aviso__dica { text-transform: none; letter-spacing: .02em; font-size: 13px; color: var(--fg); border: 1px solid var(--line-2); padding: 10px 12px; margin: 0 0 18px; }
+  .aviso__botoes { display: grid; gap: 10px; }
+  .aviso__botoes .btn { justify-content: center; }
+  @media (max-width: 560px) { .aviso { margin: auto auto 0; width: 100%; max-width: none; border-width: 1px 0 0; padding-bottom: calc(24px + env(safe-area-inset-bottom)); } }
+
   .tags .chip { min-height: 36px; padding: 8px 12px; font-size: 12px; }
 </style>

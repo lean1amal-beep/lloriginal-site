@@ -1,0 +1,104 @@
+/**
+ * SACOLA (lado do navegador)
+ * Guarda as estampas escolhidas no próprio navegador do cliente (localStorage)
+ * e monta UMA mensagem de WhatsApp com tudo. Não tem pagamento no site:
+ * o atendimento continua humano, no WhatsApp.
+ *
+ * Combo: 2 peças da mesma faixa de preço (ex.: 2 Básicas) saem pelo preço de combo,
+ * mesmo com estampas diferentes.
+ */
+export type ItemSacola = {
+  id: string; // id da estampa
+  nome: string;
+  imagem: string;
+  mod: string; // id da modelagem
+  modNome: string;
+  tam: string;
+  qtd: number;
+  preco: number | null; // unidade (null = sob consulta)
+  combo: number | null; // preço de 2 peças da mesma faixa
+  faixa: string | null; // 'basica' | 'oversized' | null
+};
+
+const CHAVE = 'll-sacola-v1';
+
+export function lerSacola(): ItemSacola[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(CHAVE) || '[]');
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
+
+export function salvarSacola(itens: ItemSacola[]) {
+  try {
+    localStorage.setItem(CHAVE, JSON.stringify(itens));
+  } catch {
+    /* navegador sem armazenamento: a sacola vale só nesta página */
+  }
+  document.dispatchEvent(new CustomEvent('sacola', { detail: itens }));
+  atualizarContador(itens);
+}
+
+export function adicionarItem(novo: ItemSacola): ItemSacola[] {
+  const itens = lerSacola();
+  const igual = itens.find((i) => i.id === novo.id && i.mod === novo.mod && i.tam === novo.tam);
+  if (igual) igual.qtd = Math.min(99, igual.qtd + novo.qtd);
+  else itens.push(novo);
+  salvarSacola(itens);
+  return itens;
+}
+
+export const contarPecas = (itens: ItemSacola[]) => itens.reduce((n, i) => n + i.qtd, 0);
+
+export function atualizarContador(itens = lerSacola()) {
+  const n = contarPecas(itens);
+  document.querySelectorAll<HTMLElement>('[data-sacola-n]').forEach((el) => {
+    el.textContent = String(n);
+    el.hidden = n === 0;
+  });
+  document.querySelectorAll<HTMLElement>('[data-sacola-link]').forEach((el) => {
+    el.setAttribute('aria-label', n ? `Sacola, ${n} ${n === 1 ? 'peça' : 'peças'}` : 'Sacola vazia');
+  });
+}
+
+export type Resumo = {
+  faixas: { faixa: string; nome: string; pecas: number; unidade: number; combo: number; valor: number; semCombo: number }[];
+  consulta: ItemSacola[];
+  bruto: number; // já com combo
+  semCombo: number; // tudo no preço de unidade
+  desconto: number; // primeira compra
+  total: number;
+  /** Dica pra fechar combo, ex.: "Adicione mais 1 Básica e leve 2 por R$ 150,00". */
+  dica: string | null;
+};
+
+/** Nome de cada faixa de preço (ver FAIXA_PRECO em config.ts). */
+export const NOME_FAIXA: Record<string, string> = { basica: 'Básica, Baby look ou Infantil', oversized: 'Oversized' };
+export const pecas = (n: number) => `${n} ${n > 1 ? 'peças' : 'peça'}`;
+export const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+export function resumir(itens: ItemSacola[], primeira: boolean, pct: number): Resumo {
+  const mapa = new Map<string, { pecas: number; unidade: number; combo: number }>();
+  const consulta: ItemSacola[] = [];
+  for (const i of itens) {
+    if (i.preco == null || !i.faixa) { consulta.push(i); continue; }
+    const f = mapa.get(i.faixa) ?? { pecas: 0, unidade: i.preco, combo: i.combo ?? i.preco * 2 };
+    f.pecas += i.qtd;
+    mapa.set(i.faixa, f);
+  }
+  const faixas = [...mapa].map(([faixa, f]) => ({
+    faixa,
+    nome: NOME_FAIXA[faixa] ?? faixa,
+    ...f,
+    valor: Math.floor(f.pecas / 2) * f.combo + (f.pecas % 2) * f.unidade,
+    semCombo: f.pecas * f.unidade,
+  }));
+  const bruto = faixas.reduce((s, f) => s + f.valor, 0);
+  const semCombo = faixas.reduce((s, f) => s + f.semCombo, 0);
+  const desconto = primeira ? Math.round(bruto * pct) / 100 : 0;
+  const impar = faixas.find((f) => f.pecas % 2 === 1);
+  const dica = impar ? `Adicione mais 1 peça ${impar.nome}, de qualquer estampa, e leve as 2 por ${fmt(impar.combo)}.` : null;
+  return { faixas, consulta, bruto, semCombo, desconto, total: bruto - desconto, dica };
+}

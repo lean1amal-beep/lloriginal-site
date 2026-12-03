@@ -112,12 +112,17 @@ const ano = new Date().getFullYear();
             <Icon name="whatsapp" /> WhatsApp
           </a>
         </nav>
-        <a class="btn topo__fixo" href="/faca-sua-camisa/" tabindex="-1" aria-hidden="true">
-          Faça sua camisa <Icon name="arrow" />
-        </a>
-        <button class="topo__burger" aria-controls="menu" aria-expanded="false" aria-label="Abrir menu">
-          <Icon name="menu" />
-        </button>
+        <div class="topo__acoes">
+          <a class="btn topo__fixo" href="/faca-sua-camisa/" tabindex="-1" aria-hidden="true">
+            Faça sua camisa <Icon name="arrow" />
+          </a>
+          <a class="topo__sacola" href="/sacola/" data-sacola-link aria-label="Sacola" aria-current={path === '/sacola/' ? 'page' : undefined}>
+            <Icon name="bag" /><span class="topo__sacola-n" data-sacola-n hidden>0</span>
+          </a>
+          <button class="topo__burger" aria-controls="menu" aria-expanded="false" aria-label="Abrir menu">
+            <Icon name="menu" />
+          </button>
+        </div>
       </div>
     </header>
 
@@ -173,6 +178,9 @@ const ano = new Date().getFullYear();
       });
     </script>
     <script>
+      import { atualizarContador } from '../lib/sacola';
+      atualizarContador();
+      window.addEventListener('storage', () => atualizarContador());
       const b = document.querySelector<HTMLButtonElement>('.topo__burger');
       const m = document.getElementById('menu');
       b?.addEventListener('click', () => {
@@ -216,7 +224,13 @@ const ano = new Date().getFullYear();
   .topo { position: sticky; top: 0; z-index: 50; background: rgba(0,0,0,.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
   .topo__in { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 24px; }
   .topo__logo img { height: 44px; width: auto; }
-  .topo__nav { display: flex; align-items: center; gap: 28px; }
+  .topo__nav { display: flex; align-items: center; gap: 28px; margin-left: auto; }
+  .topo__acoes { display: flex; align-items: center; gap: 12px; }
+  .topo__sacola { position: relative; width: 44px; height: 44px; display: grid; place-items: center; color: var(--fg); }
+  .topo__sacola :global(svg) { width: 24px; height: 24px; }
+  .topo__sacola-n { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 4px; display: grid; place-items: center;
+    background: var(--fg); color: var(--bg); font: 600 11px/1 var(--mono); border-radius: 9px; }
+  .topo__sacola-n[hidden] { display: none; }
   .topo__nav a:not(.btn) {
     font: 500 13px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; color: var(--muted);
     padding-block: 8px; border-bottom: 1px solid transparent;
@@ -242,7 +256,8 @@ const ano = new Date().getFullYear();
   @media (max-width: 920px) {
     .topo__burger { display: block; }
     .topo__in { gap: 12px; }
-    .topo__fixo { min-height: 38px; padding: 0 12px; font-size: 12px; margin-left: auto; }
+    .topo__fixo { min-height: 38px; padding: 0 12px; font-size: 12px; }
+    .topo__acoes { margin-left: auto; gap: 4px; }
     :global(.passou-hero) .topo__cta { display: inline-flex; }
     .topo__nav {
       position: fixed; top: 72px; left: 0; right: 0; height: calc(100dvh - 72px); background: var(--bg); flex-direction: column; align-items: stretch;
