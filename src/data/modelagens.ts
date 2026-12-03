@@ -61,7 +61,7 @@ export const MODELAGENS: Modelagem[] = [
   {
     id: 'babylook',
     nome: 'Baby look',
-    grade: ['P', 'M', 'G', 'GG', 'G1', 'G2', 'G3'],
+    grade: ['P', 'M', 'G', 'GG'],
     composicao: '100% algodão, fio 30.1',
     preco: 80,
     ativa: true,
@@ -70,10 +70,7 @@ export const MODELAGENS: Modelagem[] = [
       { tamanho: 'M', largura: 48, comprimento: 62, manga: 14 },
       { tamanho: 'G', largura: 52, comprimento: 64, manga: 15 },
       { tamanho: 'GG', largura: 53, comprimento: 66, manga: 16 },
-      { tamanho: 'G1' },
-      { tamanho: 'G2' },
-      { tamanho: 'G3' },
-    ], // Camiseta Feminina Zimm (catálogo não traz G1–G3)
+    ], // Camiseta Feminina Zimm
   },
   {
     id: 'infantil',
