@@ -1,0 +1,134 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { ESTAMPAS, estampasDaTag } from '../../data/estampas';
+import { TAXONOMIA, type Eixo } from '../../data/taxonomia';
+import { PRECO_PROPRIA, CONDICOES, brl } from '../../config';
+
+const camisas = ESTAMPAS.filter((e) => e.linha === 'estampa');
+const macacoes = ESTAMPAS.filter((e) => e.linha === 'macacao');
+const eixos = (Object.keys(TAXONOMIA) as Eixo[]).map((k) => ({
+  k,
+  nome: TAXONOMIA[k].nome,
+  tags: TAXONOMIA[k].tags.map((t) => ({ ...t, n: estampasDaTag(t.slug).length })).filter((t) => t.n > 0),
+}));
+---
+<Base
+  titulo="Estampas LL: camisetas de rock, metal, eletrônica e pra DJ"
+  descricao={`Catálogo de estampas autorais da LL Original, organizado por cena, tema e público. ${brl(PRECO_PROPRIA.basica.unidade)} na Básica, ${brl(PRECO_PROPRIA.oversized.unidade)} na Oversized.`}
+>
+  <section class="wrap topo-pag">
+    <p class="meta label">[02] Arte autoral</p>
+    <h1>Estampas LL.</h1>
+    <p class="lead">Organizado do jeito que você pensa: por música. Cada estampa sai na modelagem que você escolher.</p>
+    <div class="precos-linha meta">
+      <span>Básica <b>{brl(PRECO_PROPRIA.basica.unidade)}</b> · 2 por <b>{brl(PRECO_PROPRIA.basica.combo2)}</b></span>
+      <span>Oversized <b>{brl(PRECO_PROPRIA.oversized.unidade)}</b> · 2 por <b>{brl(PRECO_PROPRIA.oversized.combo2)}</b></span>
+      <span>Pix <b>{CONDICOES.descontoPix}% off</b></span>
+    </div>
+  </section>
+
+  <section class="wrap filtros" aria-label="Filtrar estampas">
+    {eixos.map((ex) => (
+      <div class="filtro">
+        <span class="meta">{ex.nome}</span>
+        <div class="chips">
+          {ex.tags.map((t) => (
+            <button class="chip" type="button" data-tag={t.slug} data-eixo={ex.k} aria-pressed="false">
+              {t.rotulo} <small>{t.n}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+    ))}
+    <div class="filtros__status meta" aria-live="polite">
+      <span id="contagem">{camisas.length} estampas</span>
+      <button type="button" class="limpar" id="limpar" hidden>Limpar filtros ×</button>
+    </div>
+  </section>
+
+  <section class="wrap" style="padding-bottom: 80px">
+    <div class="grid" id="lista">
+      {camisas.map((e) => <ProductCard e={e} />)}
+    </div>
+    <p class="vazio meta" id="vazio" hidden>Nenhuma estampa com essa combinação ainda. <a href="/faca-sua-camisa/">Que tal encomendar a sua?</a></p>
+  </section>
+
+  {macacoes.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <p class="meta label">Peças especiais</p>
+        <h2 style="margin-bottom:40px">Macacões.</h2>
+        <div class="grid">{macacoes.map((e) => <ProductCard e={e} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="wrap colecoes">
+      <p class="meta label">Coleções</p>
+      <div class="chips">
+        {eixos.flatMap((ex) => ex.tags).map((t) => <a class="chip" href={`/camisetas/${t.slug}/`}>{t.titulo}</a>)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.filtros .chip')];
+  const cards = [...document.querySelectorAll<HTMLElement>('#lista .card')];
+  const cont = document.getElementById('contagem')!;
+  const vazio = document.getElementById('vazio')!;
+  const limpar = document.getElementById('limpar')!;
+
+  function aplicar() {
+    // dentro do mesmo eixo: OU; entre eixos: E
+    const ativos: Record<string, string[]> = {};
+    chips.filter((c) => c.getAttribute('aria-pressed') === 'true').forEach((c) => {
+      (ativos[c.dataset.eixo!] ||= []).push(c.dataset.tag!);
+    });
+    let n = 0;
+    cards.forEach((card) => {
+      const tags = (card.dataset.tags || '').split(' ');
+      const ok = Object.values(ativos).every((lista) => lista.some((t) => tags.includes(t)));
+      card.hidden = !ok;
+      if (ok) n++;
+    });
+    cont.textContent = `${n} estampa${n === 1 ? '' : 's'}`;
+    vazio.hidden = n > 0;
+    limpar.hidden = Object.keys(ativos).length === 0;
+    const sel = Object.values(ativos).flat();
+    const url = new URL(location.href);
+    sel.length ? url.searchParams.set('f', sel.join(',')) : url.searchParams.delete('f');
+    history.replaceState(null, '', url);
+  }
+
+  chips.forEach((c) => c.addEventListener('click', () => {
+    c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true'));
+    aplicar();
+  }));
+  limpar.addEventListener('click', () => { chips.forEach((c) => c.setAttribute('aria-pressed', 'false')); aplicar(); });
+
+  const inicial = new URLSearchParams(location.search).get('f')?.split(',') ?? [];
+  chips.forEach((c) => inicial.includes(c.dataset.tag!) && c.setAttribute('aria-pressed', 'true'));
+  if (inicial.length) aplicar();
+</script>
+
+<style>
+  .topo-pag { padding-block: clamp(56px, 9vw, 112px) 40px; display: flex; flex-direction: column; gap: 24px; }
+  .precos-linha { display: flex; flex-wrap: wrap; gap: 12px 28px; padding-top: 8px; }
+  .filtros { display: grid; gap: 22px; padding-block: 32px; border-top: 1px solid var(--line); }
+  .filtro { display: grid; grid-template-columns: 150px 1fr; gap: 16px; align-items: start; }
+  .filtro > .meta { padding-top: 14px; }
+  @media (max-width: 700px) {
+    .filtro { grid-template-columns: 1fr; gap: 10px; }
+    .filtro > .meta { padding-top: 0; }
+    .filtro .chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scrollbar-width: none; }
+    .filtro .chip { flex: none; }
+  }
+  .filtros__status { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 18px; }
+  .limpar { background: none; border: 0; color: var(--fg); font: inherit; cursor: pointer; text-transform: uppercase; letter-spacing: .08em; padding: 8px 0; }
+  .vazio { padding: 48px 0; text-transform: none; font-size: 14px; }
+  .card[hidden] { display: none; }
+  .colecoes .chips { margin-top: 8px; }
+</style>

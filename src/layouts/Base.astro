@@ -1,0 +1,180 @@
+---
+import '../styles/global.css';
+import { SITE, CONDICOES } from '../config';
+import { waLink, MSG } from '../lib/whatsapp';
+import Icon from '../components/Icon.astro';
+
+interface Props {
+  titulo?: string;
+  descricao?: string;
+  imagem?: string;
+  jsonld?: object | object[];
+}
+const { titulo, descricao = SITE.descricao, imagem = '/og.jpg', jsonld } = Astro.props;
+const tituloFinal = titulo ? `${titulo} · ${SITE.nome}` : `${SITE.nome} · Camiseta pra quem vive música`;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const ogImg = new URL(imagem, SITE.url).href;
+const path = Astro.url.pathname;
+
+const nav = [
+  { href: '/faca-sua-camisa/', rotulo: 'Faça sua camisa' },
+  { href: '/estampas/', rotulo: 'Estampas LL' },
+  { href: '/medidas/', rotulo: 'Medidas' },
+  { href: '/como-comprar/', rotulo: 'Como comprar' },
+  { href: '/sobre/', rotulo: 'Sobre' },
+];
+
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: SITE.nome,
+  url: SITE.url,
+  logo: `${SITE.url}/icon-512.png`,
+  email: SITE.email,
+  sameAs: [`https://instagram.com/${SITE.instagram}`],
+  contactPoint: { '@type': 'ContactPoint', telephone: `+${SITE.whatsapp}`, contactType: 'sales', availableLanguage: 'Portuguese' },
+};
+const schemas = [org, ...(jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : [])];
+const ano = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloFinal}</title>
+    <meta name="description" content={descricao} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={SITE.nome} />
+    <meta property="og:title" content={tituloFinal} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImg} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+  </head>
+  <body>
+    <a class="sr-only" href="#conteudo">Pular para o conteúdo</a>
+
+    <header class="topo">
+      <div class="wrap topo__in">
+        <a href="/" class="topo__logo" aria-label="LL Original, página inicial">
+          <img src="/logo-branco.png" alt="LL Original" width="74" height="54" />
+        </a>
+        <nav class="topo__nav" id="menu" aria-label="Principal">
+          {nav.map((i) => (
+            <a href={i.href} aria-current={path.startsWith(i.href) ? 'page' : undefined}>{i.rotulo}</a>
+          ))}
+          <a class="btn topo__cta" href={waLink(MSG.geral)} target="_blank" rel="noopener">
+            <Icon name="whatsapp" /> WhatsApp
+          </a>
+        </nav>
+        <button class="topo__burger" aria-controls="menu" aria-expanded="false" aria-label="Abrir menu">
+          <Icon name="menu" />
+        </button>
+      </div>
+    </header>
+
+    <main id="conteudo">
+      <slot />
+    </main>
+
+    <footer class="rodape">
+      <div class="wrap rodape__grid">
+        <div class="rodape__marca">
+          <img src="/logo-branco.png" alt="LL Original" width="120" height="87" loading="lazy" />
+          <p class="meta" style="margin-top:20px">Feita por quem está dentro da cena.<br />{SITE.cidade} · Brasil</p>
+        </div>
+        <div>
+          <p class="meta label">Loja</p>
+          <ul>
+            <li><a href="/faca-sua-camisa/">Faça sua camisa</a></li>
+            <li><a href="/estampas/">Estampas LL</a></li>
+            <li><a href="/medidas/">Guia de medidas</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="meta label">Ajuda</p>
+          <ul>
+            <li><a href="/como-comprar/">Pagamento e entrega</a></li>
+            <li><a href="/como-comprar/#trocas">Trocas</a></li>
+            <li><a href="/sobre/">Sobre a LL</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="meta label">Contato</p>
+          <ul>
+            <li><a href={waLink(MSG.geral)} target="_blank" rel="noopener">WhatsApp {SITE.whatsappExibicao}</a></li>
+            <li><a href={`https://instagram.com/${SITE.instagram}`} target="_blank" rel="noopener">@{SITE.instagram}</a></li>
+            <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="wrap rodape__base meta">
+        <span>© {ano} LL Original</span>
+        <span>Pix com {CONDICOES.descontoPix}% off · Produção em até {CONDICOES.prazoDiasUteis} dias úteis</span>
+      </div>
+    </footer>
+
+    <a class="flutuante" href={waLink(MSG.geral)} target="_blank" rel="noopener" aria-label="Falar com a LL no WhatsApp">
+      <Icon name="whatsapp" />
+    </a>
+
+    <script>
+      const b = document.querySelector<HTMLButtonElement>('.topo__burger');
+      const m = document.getElementById('menu');
+      b?.addEventListener('click', () => {
+        const open = b.getAttribute('aria-expanded') === 'true';
+        b.setAttribute('aria-expanded', String(!open));
+        b.setAttribute('aria-label', open ? 'Abrir menu' : 'Fechar menu');
+        m?.classList.toggle('is-open', !open);
+        document.body.style.overflow = open ? '' : 'hidden';
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .topo { position: sticky; top: 0; z-index: 50; background: rgba(0,0,0,.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .topo__in { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 24px; }
+  .topo__logo img { height: 44px; width: auto; }
+  .topo__nav { display: flex; align-items: center; gap: 28px; }
+  .topo__nav a:not(.btn) {
+    font: 500 13px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; color: var(--muted);
+    padding-block: 8px; border-bottom: 1px solid transparent;
+  }
+  .topo__nav a:not(.btn):hover, .topo__nav a[aria-current='page'] { color: var(--fg); border-color: var(--fg); }
+  .topo__cta { min-height: 42px; padding: 0 16px; font-size: 13px; }
+  .topo__burger { display: none; background: none; border: 0; color: var(--fg); width: 44px; height: 44px; padding: 10px; cursor: pointer; }
+
+  @media (max-width: 920px) {
+    .topo__burger { display: block; }
+    .topo__nav {
+      position: fixed; top: 72px; left: 0; right: 0; height: calc(100dvh - 72px); background: var(--bg); flex-direction: column; align-items: stretch;
+      gap: 0; padding: 24px var(--gutter); display: none; overflow-y: auto;
+    }
+    .topo__nav.is-open { display: flex; }
+    .topo__nav a:not(.btn) { font-size: 22px; font-family: var(--sans); text-transform: none; letter-spacing: -.01em; color: var(--fg); padding: 20px 0; border-bottom: 1px solid var(--line); }
+    .topo__cta { margin-top: 24px; min-height: 56px; font-size: 15px; }
+  }
+
+  .rodape { border-top: 1px solid var(--line); margin-top: 0; padding-top: 64px; }
+  .rodape__grid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 40px; padding-bottom: 56px; }
+  .rodape ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .rodape li a { text-decoration: none; color: var(--muted); word-break: break-word; }
+  .rodape li a:hover { color: var(--fg); }
+  .rodape__base { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-top: 1px solid var(--line); padding-block: 24px 96px; }
+  @media (max-width: 760px) { .rodape__grid { grid-template-columns: 1fr 1fr; } .rodape__marca { grid-column: 1 / -1; } }
+
+  .flutuante {
+    position: fixed; right: 18px; bottom: 18px; z-index: 40; width: 58px; height: 58px; display: grid; place-items: center;
+    background: var(--fg); color: var(--bg); border: 1px solid var(--fg); transition: transform .15s;
+  }
+  .flutuante:hover { transform: translateY(-3px); }
+  .flutuante :global(svg) { width: 28px; height: 28px; }
+</style>

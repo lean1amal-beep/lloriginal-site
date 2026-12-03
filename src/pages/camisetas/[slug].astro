@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Icon from '../../components/Icon.astro';
+import { todasTags, type Tag } from '../../data/taxonomia';
+import { estampasDaTag } from '../../data/estampas';
+import { PRECO_PROPRIA, brl } from '../../config';
+
+export function getStaticPaths() {
+  return todasTags()
+    .filter((t) => estampasDaTag(t.slug).length > 0)
+    .map((t) => ({ params: { slug: t.slug }, props: { t } }));
+}
+const { t } = Astro.props as { t: Tag & { eixo: string } };
+const itens = estampasDaTag(t.slug);
+const outras = todasTags().filter((x) => x.slug !== t.slug && estampasDaTag(x.slug).length > 0);
+---
+<Base titulo={t.titulo} descricao={`${t.titulo} da LL Original. ${t.intro} A partir de ${brl(PRECO_PROPRIA.basica.unidade)}, Pix com desconto.`}>
+  <section class="wrap topo-pag">
+    <nav class="meta" aria-label="Você está em"><a href="/estampas/">Estampas</a> / {t.rotulo}</nav>
+    <h1>{t.titulo}.</h1>
+    <p class="lead">{t.intro}</p>
+  </section>
+  <section class="wrap" style="padding-bottom: 80px">
+    <div class="grid">{itens.map((e) => <ProductCard e={e} />)}</div>
+  </section>
+  <section class="section">
+    <div class="wrap fim">
+      <h2>Não achou a sua?</h2>
+      <p class="lead">A LL faz sob encomenda. Manda a ideia que a gente estampa.</p>
+      <a class="btn" href="/faca-sua-camisa/">Faça sua camisa <Icon name="arrow" /></a>
+      <div class="chips" style="margin-top:32px">
+        {outras.map((x) => <a class="chip" href={`/camisetas/${x.slug}/`}>{x.titulo}</a>)}
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .topo-pag { padding-block: clamp(48px, 8vw, 96px) 40px; display: flex; flex-direction: column; gap: 22px; }
+  .topo-pag nav a { color: var(--muted); text-decoration: none; }
+  .fim { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
+</style>

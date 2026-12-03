@@ -1,0 +1,228 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Icon from '../../components/Icon.astro';
+import { ESTAMPAS, type Estampa } from '../../data/estampas';
+import { modelagensAtivas } from '../../data/modelagens';
+import { tagPorSlug } from '../../data/taxonomia';
+import { PRECO_PROPRIA, CONDICOES, SITE, brl } from '../../config';
+import { waLink } from '../../lib/whatsapp';
+
+export function getStaticPaths() {
+  return ESTAMPAS.map((e) => ({ params: { id: e.id }, props: { e } }));
+}
+const { e } = Astro.props as { e: Estampa };
+const url = `${SITE.url}/estampas/${e.id}/`;
+const ehMacacao = e.linha === 'macacao';
+
+const tags = [...e.generos, ...e.temas, ...e.publicos].map(tagPorSlug).filter(Boolean);
+const relacionadas = ESTAMPAS
+  .filter((o) => o.id !== e.id && o.linha === e.linha)
+  .map((o) => ({ o, s: [...o.generos, ...o.temas, ...o.publicos].filter((t) => tags.some((x) => x!.slug === t)).length }))
+  .sort((a, b) => b.s - a.s)
+  .slice(0, 4)
+  .map((x) => x.o);
+
+// opções de modelagem (preço null = sob consulta)
+const opcoes = modelagensAtivas.map((m) => ({
+  id: m.id,
+  nome: m.nome,
+  grade: m.grade,
+  preco: m.id === 'basica' || m.id === 'oversized' ? PRECO_PROPRIA[m.id].unidade : null,
+  combo: m.id === 'basica' || m.id === 'oversized' ? PRECO_PROPRIA[m.id].combo2 : null,
+}));
+const padrao = e.fotoModelagem ?? 'basica';
+const precoBase = ehMacacao ? e.preco! : PRECO_PROPRIA.basica.unidade;
+
+const msgMacacao = `Oi, LL! Tenho interesse no *${e.nome}* (${brl(e.preco ?? 0)}). Como funciona a encomenda e os tamanhos?\n${url}`;
+
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: e.nome,
+  image: `${SITE.url}${e.imagem}`,
+  description: e.descricao,
+  brand: { '@type': 'Brand', name: SITE.nome },
+  offers: {
+    '@type': 'Offer',
+    url,
+    priceCurrency: 'BRL',
+    price: precoBase.toFixed(2),
+    availability: 'https://schema.org/PreOrder',
+    seller: { '@type': 'Organization', name: SITE.nome },
+  },
+};
+---
+<Base titulo={ehMacacao ? e.nome : `Camiseta ${e.nome}`} descricao={`${e.descricao} ${ehMacacao ? brl(e.preco!) : `A partir de ${brl(precoBase)}`}. LL Original.`} imagem={e.imagem} jsonld={jsonld}>
+  <nav class="wrap migalha meta" aria-label="Você está em">
+    <a href="/estampas/">Estampas</a> / <span>{e.nome}</span>
+  </nav>
+
+  <section class="wrap produto">
+    <div class="produto__img hud">
+      <img src={e.imagem} alt={`${e.nome}: camiseta ${e.cor} da LL Original`} width="1024" height="1024" />
+      {e.fotoModelagem && <span class="meta produto__foto">Na foto: {e.fotoModelagem === 'oversized' ? 'Oversized' : 'Básica'} · {e.cor}</span>}
+    </div>
+
+    <div class="produto__info">
+      <h1>{e.nome}</h1>
+      <p class="produto__preco" id="preco">{brl(precoBase)}</p>
+      <p class="lead">{e.descricao}</p>
+
+      {ehMacacao ? (
+        <>
+          <p class="meta nota">Peça feita sob encomenda. Tamanho e prazo combinados no WhatsApp.</p>
+          <a class="btn btn--block" href={waLink(msgMacacao)} target="_blank" rel="noopener"><Icon name="whatsapp" /> Encomendar no WhatsApp</a>
+        </>
+      ) : (
+        <form id="compra" data-wa={SITE.whatsapp} data-nome={e.nome} data-url={url} data-opcoes={JSON.stringify(opcoes)}>
+          <fieldset>
+            <legend class="meta">Modelagem</legend>
+            <div class="chips">
+              {opcoes.map((o) => (
+                <label class="chip opt">
+                  <input type="radio" name="mod" value={o.id} checked={o.id === padrao} class="sr-only" />
+                  {o.nome} <small>{o.preco ? brl(o.preco) : 'consulte'}</small>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend class="meta">Tamanho · <a href="/medidas/" target="_blank">ver medidas</a></legend>
+            <div class="chips" id="tamanhos"></div>
+          </fieldset>
+          <fieldset>
+            <legend class="meta">Quantidade</legend>
+            <div class="qtd">
+              <button type="button" data-d="-1" aria-label="Diminuir">−</button>
+              <input name="qtd" type="number" min="1" value="1" inputmode="numeric" aria-label="Quantidade" />
+              <button type="button" data-d="1" aria-label="Aumentar">+</button>
+            </div>
+          </fieldset>
+          <p class="meta nota" id="combo-nota"></p>
+          <button class="btn btn--block" type="submit"><Icon name="whatsapp" /> Pedir no WhatsApp</button>
+        </form>
+      )}
+
+      <ul class="infos meta">
+        <li>■ Pix com {CONDICOES.descontoPix}% de desconto, ou cartão pelo Mercado Pago</li>
+        <li>■ Produção em até {CONDICOES.prazoDiasUteis} dias úteis</li>
+        <li>■ Entrega no Rio ou envio pelos Correios</li>
+        {!ehMacacao && <li>■ Troca de tamanho em até {CONDICOES.trocaDias} dias</li>}
+        {!ehMacacao && <li>■ Estampa em DTF · algodão pode encolher até 3% na 1ª lavagem</li>}
+      </ul>
+
+      {tags.length > 0 && (
+        <div class="chips tags">
+          {tags.map((t) => <a class="chip" href={`/camisetas/${t!.slug}/`}>{t!.rotulo}</a>)}
+        </div>
+      )}
+    </div>
+  </section>
+
+  {relacionadas.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <p class="meta label">Combina com</p>
+        <h2 style="margin-bottom:40px">Leva duas, paga menos.</h2>
+        <div class="grid">{relacionadas.map((o) => <ProductCard e={o} />)}</div>
+      </div>
+    </section>
+  )}
+</Base>
+
+<script>
+  type Op = { id: string; nome: string; grade: string[]; preco: number | null; combo: number | null };
+  const form = document.getElementById('compra') as HTMLFormElement | null;
+  if (form) {
+    const ops = JSON.parse(form.dataset.opcoes!) as Op[];
+    const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const precoEl = document.getElementById('preco')!;
+    const tamEl = document.getElementById('tamanhos')!;
+    const nota = document.getElementById('combo-nota')!;
+    const qtdIn = form.elements.namedItem('qtd') as HTMLInputElement;
+
+    const atual = () => ops.find((o) => o.id === (form.querySelector('[name=mod]:checked') as HTMLInputElement).value)!;
+
+    function render() {
+      const op = atual();
+      const sel = (form!.querySelector('[name=tam]:checked') as HTMLInputElement | null)?.value;
+      tamEl.innerHTML = op.grade.map((t, i) =>
+        `<label class="chip opt"><input type="radio" name="tam" value="${t}" class="sr-only" ${(sel ? sel === t : i === 1) ? 'checked' : ''}/>${t}</label>`
+      ).join('');
+      if (!tamEl.querySelector(':checked')) (tamEl.querySelector('input') as HTMLInputElement).checked = true;
+      form!.querySelectorAll('.opt').forEach((l) => l.classList.toggle('is-on', (l.querySelector('input') as HTMLInputElement).checked));
+      atualizarPreco();
+    }
+
+    function atualizarPreco() {
+      const op = atual();
+      const q = Math.max(1, parseInt(qtdIn.value) || 1);
+      if (op.preco == null) { precoEl.textContent = 'Sob consulta'; nota.textContent = `${op.nome}: preço sob consulta no WhatsApp.`; return; }
+      const combo = op.combo;
+      const total = combo ? Math.floor(q / 2) * combo + (q % 2) * op.preco : q * op.preco;
+      precoEl.textContent = q > 1 ? `${fmt(total)} (${q} peças)` : fmt(op.preco);
+      nota.textContent = combo ? (q >= 2 ? `Combo aplicado: 2 por ${fmt(combo)}. Pode misturar estampas.` : `Leve 2 por ${fmt(combo)}, pode misturar estampas.`) : '';
+    }
+
+    form.addEventListener('change', (ev) => {
+      if ((ev.target as HTMLInputElement).name === 'mod') render();
+      else { form.querySelectorAll('.opt').forEach((l) => l.classList.toggle('is-on', (l.querySelector('input') as HTMLInputElement).checked)); atualizarPreco(); }
+    });
+    qtdIn.addEventListener('input', atualizarPreco);
+    form.querySelectorAll<HTMLButtonElement>('.qtd button').forEach((b) => b.addEventListener('click', () => {
+      qtdIn.value = String(Math.max(1, (parseInt(qtdIn.value) || 1) + Number(b.dataset.d)));
+      atualizarPreco();
+    }));
+
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const op = atual();
+      const tam = (form.querySelector('[name=tam]:checked') as HTMLInputElement).value;
+      const q = Math.max(1, parseInt(qtdIn.value) || 1);
+      const msg = [
+        'Oi, LL! Quero essa estampa:',
+        '',
+        `*${form.dataset.nome}*`,
+        `Modelagem: ${op.nome}`,
+        `Tamanho: ${tam}`,
+        `Quantidade: ${q}`,
+        `Valor: ${precoEl.textContent}`,
+        '',
+        form.dataset.url,
+      ].join('\n');
+      window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    });
+
+    render();
+  }
+</script>
+
+<style>
+  .migalha { padding-block: 28px; }
+  .migalha a { color: var(--muted); text-decoration: none; }
+  .migalha a:hover { color: var(--fg); }
+  .produto { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(28px, 5vw, 72px); padding-bottom: 80px; align-items: start; }
+  @media (max-width: 860px) { .produto { grid-template-columns: 1fr; } }
+  .produto__img { border: 1px solid var(--line-2); padding: 10px; position: relative; }
+  @media (min-width: 861px) { .produto__img { position: sticky; top: 96px; } }
+  .produto__img img { width: 100%; aspect-ratio: 1; object-fit: cover; background: #e9e9e9; }
+  .produto__foto { display: block; padding: 12px 2px 2px; }
+  .produto__info { display: flex; flex-direction: column; gap: 24px; }
+  .produto__info h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); }
+  .produto__preco { font: 500 clamp(1.4rem, 2.4vw, 1.8rem)/1 var(--mono); }
+  form { display: flex; flex-direction: column; gap: 22px; border-top: 1px solid var(--line); padding-top: 24px; }
+  fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 12px; }
+  legend { padding: 0; margin-bottom: 12px; }
+  legend a { color: var(--fg); }
+  .opt { cursor: pointer; }
+  .opt:has(input:focus-visible) { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .qtd { display: inline-flex; border: 1px solid var(--line-2); width: max-content; }
+  .qtd button { width: 48px; height: 48px; background: none; border: 0; color: var(--fg); font-size: 20px; cursor: pointer; }
+  .qtd button:hover { background: var(--fg); color: var(--bg); }
+  .qtd input { width: 56px; text-align: center; background: none; border: 0; border-inline: 1px solid var(--line-2); color: var(--fg); font: 500 16px var(--mono); -moz-appearance: textfield; }
+  .qtd input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .nota { text-transform: none; letter-spacing: .02em; font-size: 13px; min-height: 1em; }
+  .infos { list-style: none; padding: 20px 0 0; margin: 0; border-top: 1px solid var(--line); display: grid; gap: 10px; text-transform: none; letter-spacing: .02em; font-size: 13px; }
+  .tags .chip { min-height: 36px; padding: 8px 12px; font-size: 12px; }
+</style>

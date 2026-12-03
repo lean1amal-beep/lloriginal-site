@@ -1,0 +1,21 @@
+---
+import type { Estampa } from '../data/estampas';
+import { PRECO_PROPRIA, brl } from '../config';
+
+interface Props { e: Estampa; lazy?: boolean }
+const { e, lazy = true } = Astro.props;
+const preco = e.linha === 'macacao' ? brl(e.preco!) : `a partir de ${brl(PRECO_PROPRIA.basica.unidade)}`;
+const tags = [...e.generos, ...e.temas, ...e.publicos].join(' ');
+---
+<a class="card" href={`/estampas/${e.id}/`} data-tags={tags}>
+  <div class="card__img">
+    <img src={e.imagem} alt={`${e.nome}: camiseta ${e.cor} da LL Original`} width="600" height="600"
+      loading={lazy ? 'lazy' : 'eager'} decoding="async" />
+    {e.novidade && <span class="card__tag">Novo</span>}
+    {e.linha === 'macacao' && <span class="card__tag">Sob encomenda</span>}
+  </div>
+  <div class="card__body">
+    <span class="card__name">{e.nome}</span>
+    <span class="card__price">{preco}</span>
+  </div>
+</a>

@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { CONDICOES, SITE, brl } from '../config';
+import { waLink, MSG } from '../lib/whatsapp';
+
+const faq = [
+  {
+    p: 'Como eu compro?',
+    r: `Tudo pelo WhatsApp. Escolha a estampa no site (ou monte seu orçamento) e clique no botão: a mensagem já vai pronta. A gente confirma valor, frete e prazo e manda o link de pagamento.`,
+  },
+  {
+    p: 'Quais as formas de pagamento?',
+    r: `Pix (com ${CONDICOES.descontoPix}% de desconto), débito, crédito e crédito parcelado, pelo Mercado Pago. Até ${brl(CONDICOES.parcelamentoCorte)}, o parcelamento tem juros do cartão. Acima de ${brl(CONDICOES.parcelamentoCorte)}, sai em ${CONDICOES.parcelasSemJuros}x sem juros.`,
+  },
+  {
+    p: 'Precisa pagar sinal?',
+    r: 'No Pix, sim: metade do valor pra começar a produção e o restante na entrega. No cartão, o valor é cobrado inteiro no link, sem sinal.',
+  },
+  {
+    p: 'Qual o prazo?',
+    r: `Até ${CONDICOES.prazoDiasUteis} dias úteis de produção, contados a partir do pagamento confirmado e da arte aprovada. O prazo de entrega é somado a isso.`,
+  },
+  {
+    p: 'Como funciona a entrega?',
+    r: `No Rio de Janeiro: ${CONDICOES.entregaRio}. Fora do Rio: ${CONDICOES.entregaFora}. O frete é pago pelo cliente e informado junto com o orçamento.`,
+  },
+  {
+    p: 'Como é feita a estampa?',
+    r: 'Em DTF, aplicado com prensa térmica. A cor fica viva, aceita degradê e detalhe fino, e não tem pedido mínimo. Lave do avesso, em água fria, e não passe ferro sobre a estampa.',
+  },
+];
+---
+<Base titulo="Como comprar: pagamento, entrega e trocas" descricao={`Pagamento por Pix com ${CONDICOES.descontoPix}% de desconto ou cartão, produção em até ${CONDICOES.prazoDiasUteis} dias úteis, entrega no Rio ou Correios. Política de trocas da LL Original.`}>
+  <section class="wrap topo-pag">
+    <p class="meta label">Como comprar</p>
+    <h1>Sem carrinho.<br />Direto com quem faz.</h1>
+    <p class="lead">Toda compra na LL é fechada no WhatsApp, com gente de verdade do outro lado.</p>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="resumo">
+        <div class="hud"><span class="meta">Pix</span><strong>{CONDICOES.descontoPix}% off</strong></div>
+        <div class="hud"><span class="meta">Acima de {brl(CONDICOES.parcelamentoCorte)}</span><strong>{CONDICOES.parcelasSemJuros}x sem juros</strong></div>
+        <div class="hud"><span class="meta">Produção</span><strong>até {CONDICOES.prazoDiasUteis} dias úteis</strong></div>
+        <div class="hud"><span class="meta">Troca (estampa LL)</span><strong>{CONDICOES.trocaDias} dias</strong></div>
+      </div>
+
+      <div class="faq">
+        {faq.map((f) => (
+          <details>
+            <summary>{f.p}</summary>
+            <p>{f.r}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="trocas">
+    <div class="wrap duas">
+      <div>
+        <p class="meta label">Política de trocas</p>
+        <h2>Trocas.</h2>
+      </div>
+      <div class="politica">
+        <div>
+          <h3>Estampas LL (catálogo)</h3>
+          <p>Troca de tamanho em até {CONDICOES.trocaDias} dias corridos a partir do recebimento. A peça precisa voltar sem uso, sem lavagem e com a estampa intacta. Também vale o direito de desistência de {CONDICOES.trocaDias} dias do Código de Defesa do Consumidor (art. 49) para compras feitas fora de loja física.</p>
+        </div>
+        <div>
+          <h3>Encomenda personalizada</h3>
+          <p>Como a arte é exclusiva e a peça não pode ser revendida, não há troca por tamanho nem por arrependimento. A troca acontece apenas em caso de defeito de produção, avisado em até {CONDICOES.trocaDias} dias do recebimento. Por isso, confira a <a href="/medidas/">tabela de medidas</a> e o mockup com calma antes de aprovar.</p>
+        </div>
+        <div>
+          <h3>Como solicitar</h3>
+          <p>Chame no WhatsApp com o número do pedido e fotos da peça. A gente combina a devolução e o envio da nova.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap fim">
+      <h2>Ficou alguma dúvida?</h2>
+      <a class="btn" href={waLink(MSG.geral)} target="_blank" rel="noopener"><Icon name="whatsapp" /> {SITE.whatsappExibicao}</a>
+    </div>
+  </section>
+</Base>
+<style>
+  .topo-pag { padding-block: clamp(56px, 9vw, 112px) clamp(40px, 6vw, 72px); display: flex; flex-direction: column; gap: 24px; }
+  .resumo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 56px; }
+  .resumo > div { border: 1px solid var(--line-2); padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .resumo strong { font-size: clamp(1.3rem, 2.2vw, 1.7rem); letter-spacing: -.02em; line-height: 1.1; }
+  @media (max-width: 860px) { .resumo { grid-template-columns: 1fr 1fr; } }
+  .faq { border-top: 1px solid var(--line-2); }
+  details { border-bottom: 1px solid var(--line); }
+  summary { cursor: pointer; list-style: none; padding: 24px 40px 24px 0; font-size: 1.2rem; font-weight: 500; position: relative; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font: 400 24px var(--mono); }
+  details[open] summary::after { content: '−'; }
+  details p { color: var(--muted); padding-bottom: 24px; max-width: 70ch; }
+  .duas { display: grid; grid-template-columns: 1fr 1.6fr; gap: clamp(28px, 5vw, 80px); align-items: start; }
+  @media (max-width: 760px) { .duas { grid-template-columns: 1fr; } }
+  .politica { display: grid; gap: 32px; }
+  .politica > div { display: grid; gap: 10px; padding-bottom: 32px; border-bottom: 1px solid var(--line); }
+  .politica p { color: var(--muted); }
+  .fim { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
+</style>

@@ -1,0 +1,234 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { FAIXAS_ENCOMENDA, CONDICOES, SITE, brl } from '../config';
+import { modelagensAtivas } from '../data/modelagens';
+import { PORTFOLIO } from '../data/portfolio';
+import { waLink, MSG } from '../lib/whatsapp';
+
+const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Number.isFinite(f.max) ? f.max : 99999 })));
+---
+<Base
+  titulo="Faça sua camisa: merch pra banda e camisa personalizada"
+  descricao={`Camisa personalizada e merch pra banda no Rio de Janeiro. A partir de 1 peça, ${brl(FAIXAS_ENCOMENDA.at(-1)!.basica)} por peça em pedidos de 10+. Estampa em DTF, produção em até ${CONDICOES.prazoDiasUteis} dias úteis.`}
+>
+  <section class="wrap topo-pag">
+    <p class="meta label">[01] Encomenda personalizada</p>
+    <h1>Faça sua camisa.</h1>
+    <p class="lead">Merch pra banda, camisa de coletivo, evento, presente. A partir de 1 peça, e quanto mais peças, menor o preço de cada uma.</p>
+  </section>
+
+  <!-- PREÇOS -->
+  <section class="section" id="precos">
+    <div class="wrap duas">
+      <div>
+        <p class="meta label">Preço por peça</p>
+        <h2>Volume é a alavanca.</h2>
+        <p class="lead" style="margin-top:20px">O preço de 10 peças ou mais vale também pra banda que revende o merch nos próprios shows.</p>
+      </div>
+      <div>
+        <div class="table-wrap hud precos">
+          <table class="table">
+            <thead><tr><th>Quantidade</th><th>Básica</th><th>Oversized</th></tr></thead>
+            <tbody>
+              {FAIXAS_ENCOMENDA.map((f) => (
+                <tr><td>{f.rotulo}</td><td>{brl(f.basica)}</td><td>{brl(f.oversized)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <ul class="notas meta">
+          <li>■ Baby look, Plus Size e Infantil: preço sob consulta</li>
+          <li>■ Frete por conta do cliente, informado junto com o orçamento</li>
+          <li>■ Arte que precisa de tratamento ou criação: valor combinado no orçamento</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ORÇAMENTO -->
+  <section class="section gridlines" id="orcamento">
+    <div class="wrap duas">
+      <div>
+        <p class="meta label">Orçamento</p>
+        <h2>Monte seu pedido.</h2>
+        <p class="lead" style="margin-top:20px">Preencha o básico e o WhatsApp abre com a mensagem pronta. A gente responde com o valor final, frete e prazo.</p>
+        <div class="estimativa hud" aria-live="polite">
+          <span class="meta">Estimativa</span>
+          <strong id="est-total">—</strong>
+          <span class="meta" id="est-detalhe">Escolha modelagem e quantidade</span>
+        </div>
+      </div>
+
+      <form class="form" id="form-orc" data-faixas={faixasJson} data-wa={SITE.whatsapp}>
+        <label class="field"><span>Seu nome</span><input class="input" name="nome" required autocomplete="name" /></label>
+        <label class="field"><span>Banda, coletivo ou evento</span><input class="input" name="grupo" placeholder="Opcional" /></label>
+        <div class="linha2">
+          <label class="field"><span>Modelagem</span>
+            <select class="input" name="modelagem" required>
+              {modelagensAtivas.map((m) => <option value={m.id}>{m.nome}</option>)}
+              <option value="nao-sei">Ainda não sei</option>
+            </select>
+          </label>
+          <label class="field"><span>Quantidade</span><input class="input" name="qtd" type="number" min="1" value="10" inputmode="numeric" required /></label>
+        </div>
+        <label class="field"><span>Arte</span>
+          <select class="input" name="arte">
+            <option>Tenho a arte pronta (vetor ou PNG em alta)</option>
+            <option>Tenho a arte, mas precisa de ajuste</option>
+            <option>Quero que a LL crie a arte</option>
+          </select>
+        </label>
+        <div class="linha2">
+          <label class="field"><span>Pra quando?</span><input class="input" name="prazo" type="date" /></label>
+          <label class="field"><span>Entrega</span>
+            <select class="input" name="entrega">
+              <option>No Rio de Janeiro</option>
+              <option>Fora do Rio (Correios)</option>
+            </select>
+          </label>
+        </div>
+        <label class="field"><span>Algo mais?</span><textarea class="input" name="obs" rows="3" placeholder="Cores, tamanhos, posição da estampa..."></textarea></label>
+        <button class="btn btn--block" type="submit"><Icon name="whatsapp" /> Enviar no WhatsApp</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- COMO FUNCIONA -->
+  <section class="section" id="como-funciona">
+    <div class="wrap">
+      <p class="meta label">Como funciona</p>
+      <h2>Passo a passo.</h2>
+      <ol class="etapas">
+        <li>
+          <span class="meta">01 · Briefing</span>
+          <div><h3>Você conta o que precisa</h3><p>Modelagem, quantidade, cores, prazo e onde entregar. Se tiver a arte, manda em vetor ou PNG em alta.</p></div>
+        </li>
+        <li>
+          <span class="meta">02 · Mockup</span>
+          <div><h3>A gente mostra antes de fazer</h3><p>Você recebe a prévia da estampa na camisa e aprova (ou pede ajuste) antes de qualquer produção.</p></div>
+        </li>
+        <li>
+          <span class="meta">03 · Pagamento</span>
+          <div><h3>Pix ou cartão pelo Mercado Pago</h3><p>No Pix ({CONDICOES.descontoPix}% de desconto), metade de sinal pra começar e o resto na entrega. No cartão, o valor integral no link, sem sinal. Pedidos acima de {brl(CONDICOES.parcelamentoCorte)} saem em {CONDICOES.parcelasSemJuros}x sem juros.</p></div>
+        </li>
+        <li>
+          <span class="meta">04 · Produção</span>
+          <div><h3>Até {CONDICOES.prazoDiasUteis} dias úteis</h3><p>Contados a partir do pagamento confirmado e da arte aprovada. Estampa em DTF aplicada na prensa térmica.</p></div>
+        </li>
+        <li>
+          <span class="meta">05 · Entrega</span>
+          <div><h3>Rio ou Brasil</h3><p>No Rio: {CONDICOES.entregaRio}. Fora do Rio: {CONDICOES.entregaFora}. O frete é por conta do cliente.</p></div>
+        </li>
+      </ol>
+      <p class="aviso meta">■ Peça personalizada é exclusiva e não pode ser revendida. Por isso não tem troca por tamanho ou arrependimento, só em caso de defeito de produção. Confira a <a href="/medidas/">tabela de medidas</a> antes de fechar. <a href="/como-comprar/#trocas">Política completa</a>.</p>
+    </div>
+  </section>
+
+  <!-- PORTFÓLIO -->
+  {PORTFOLIO.length > 0 && (
+    <section class="section" id="portfolio">
+      <div class="wrap">
+        <p class="meta label">Portfólio</p>
+        <h2>Feito pra quem toca.</h2>
+        <div class="portfolio">
+          {PORTFOLIO.map((t) => (
+            <figure class="hud">
+              <img src={t.imagem} alt={`${t.tipo} feito para ${t.cliente}`} loading="lazy" />
+              <figcaption class="meta"><b>{t.cliente}</b> · {t.tipo}{t.pecas ? ` · ${t.pecas} peças` : ''}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="wrap final">
+      <h2>Prefere conversar direto?</h2>
+      <div class="cta-linha">
+        <a class="btn" href={waLink(MSG.orcamento)} target="_blank" rel="noopener"><Icon name="whatsapp" /> Chamar no WhatsApp</a>
+        <a class="btn btn--ghost" href={`https://instagram.com/${SITE.instagram}`} target="_blank" rel="noopener"><Icon name="instagram" /> Ver trabalhos no Instagram</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.getElementById('form-orc') as HTMLFormElement;
+  const faixas = JSON.parse(form.dataset.faixas!) as { min: number; max: number; basica: number; oversized: number }[];
+  const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const total = document.getElementById('est-total')!;
+  const det = document.getElementById('est-detalhe')!;
+  const nomes: Record<string, string> = {};
+  form.querySelectorAll<HTMLOptionElement>('[name=modelagem] option').forEach((o) => (nomes[o.value] = o.text));
+
+  function estimar() {
+    const mod = (form.elements.namedItem('modelagem') as HTMLSelectElement).value;
+    const qtd = Math.max(0, parseInt((form.elements.namedItem('qtd') as HTMLInputElement).value) || 0);
+    const f = faixas.find((x) => qtd >= x.min && qtd <= x.max);
+    if (!qtd || !f) { total.textContent = '—'; det.textContent = 'Informe a quantidade'; return; }
+    if (mod !== 'basica' && mod !== 'oversized') {
+      total.textContent = 'Sob consulta';
+      det.textContent = `${qtd} peça${qtd > 1 ? 's' : ''} · ${nomes[mod]}`;
+      return;
+    }
+    const unit = f[mod];
+    total.textContent = fmt(unit * qtd);
+    det.textContent = `${qtd} × ${fmt(unit)} · ${nomes[mod]} · sem frete`;
+  }
+  form.addEventListener('input', estimar);
+  estimar();
+
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const d = new FormData(form);
+    const g = (k: string) => String(d.get(k) || '').trim();
+    const prazo = g('prazo') ? new Date(g('prazo') + 'T12:00').toLocaleDateString('pt-BR') : 'sem data definida';
+    const linhas = [
+      'Oi, LL! Quero um orçamento de camisa personalizada.',
+      '',
+      `*Nome:* ${g('nome')}`,
+      g('grupo') && `*Banda/coletivo:* ${g('grupo')}`,
+      `*Modelagem:* ${nomes[g('modelagem')]}`,
+      `*Quantidade:* ${g('qtd')}`,
+      `*Arte:* ${g('arte')}`,
+      `*Prazo:* ${prazo}`,
+      `*Entrega:* ${g('entrega')}`,
+      g('obs') && `*Obs:* ${g('obs')}`,
+    ].filter((l) => l !== '' && l !== undefined && l !== false) as string[];
+    linhas.splice(1, 0, '');
+    const url = `https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(linhas.join('\n'))}`;
+    window.open(url, '_blank', 'noopener');
+  });
+</script>
+
+<style>
+  .topo-pag { padding-block: clamp(56px, 9vw, 112px) clamp(40px, 6vw, 72px); display: flex; flex-direction: column; gap: 24px; }
+  .duas { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(32px, 6vw, 88px); align-items: start; }
+  @media (max-width: 860px) { .duas { grid-template-columns: 1fr; } }
+  .precos { border: 1px solid var(--line-2); padding: 8px 16px; }
+  .precos td { font-size: 16px; }
+  .notas { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 10px; text-transform: none; letter-spacing: .02em; font-size: 13px; }
+
+  .estimativa { margin-top: 36px; border: 1px solid var(--line-2); padding: 24px; display: flex; flex-direction: column; gap: 8px; background: var(--bg); }
+  .estimativa strong { font-size: clamp(2rem, 4vw, 2.8rem); letter-spacing: -.03em; line-height: 1; }
+  .form { display: grid; gap: 18px; background: var(--bg); border: 1px solid var(--line-2); padding: clamp(20px, 3vw, 32px); }
+  .linha2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 420px) { .linha2 { grid-template-columns: 1fr; } }
+
+  .etapas { list-style: none; padding: 0; margin: 48px 0 32px; border-top: 1px solid var(--line-2); }
+  .etapas li { display: grid; grid-template-columns: 220px 1fr; gap: 24px; padding: 28px 0; border-bottom: 1px solid var(--line); }
+  .etapas li > div { display: flex; flex-direction: column; gap: 8px; }
+  .etapas p { color: var(--muted); max-width: 62ch; }
+  @media (max-width: 640px) { .etapas li { grid-template-columns: 1fr; gap: 10px; } }
+  .aviso { text-transform: none; letter-spacing: .02em; font-size: 13px; line-height: 1.6; max-width: 80ch; }
+
+  .portfolio { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); margin-top: 40px; }
+  .portfolio figure { margin: 0; border: 1px solid var(--line-2); padding: 8px; }
+  .portfolio img { aspect-ratio: 4/5; object-fit: cover; width: 100%; }
+  .portfolio figcaption { padding: 12px 4px 4px; }
+
+  .final { display: flex; flex-direction: column; gap: 28px; align-items: flex-start; }
+  .cta-linha { display: flex; flex-wrap: wrap; gap: 12px; }
+</style>

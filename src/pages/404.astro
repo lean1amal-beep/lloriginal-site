@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base titulo="Página não encontrada">
+  <section class="wrap erro">
+    <p class="meta label">ERR/404 · Sinal perdido</p>
+    <h1>Essa faixa não está no disco.</h1>
+    <p class="lead">A página que você procurou mudou de lugar ou não existe mais.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <a class="btn" href="/">Voltar ao início</a>
+      <a class="btn btn--ghost" href="/estampas/">Ver estampas</a>
+    </div>
+  </section>
+</Base>
+<style>
+  .erro { padding-block: clamp(80px, 14vw, 180px); display: flex; flex-direction: column; gap: 24px; }
+</style>

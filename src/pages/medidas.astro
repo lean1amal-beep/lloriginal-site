@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { modelagensAtivas } from '../data/modelagens';
+import { waLink, MSG } from '../lib/whatsapp';
+---
+<Base titulo="Guia de medidas" descricao="Tabela de medidas das modelagens da LL Original: Básica, Oversized, Baby look, Plus Size e Infantil.">
+  <section class="wrap topo-pag">
+    <p class="meta label">Guia de medidas</p>
+    <h1>Acerte o tamanho.</h1>
+    <p class="lead">Medidas em centímetros, com a camisa esticada sobre uma mesa. Compare com uma camisa sua que veste bem. O algodão pode encolher até 3% na primeira lavagem.</p>
+    <div class="como hud">
+      <svg viewBox="0 0 200 180" aria-hidden="true">
+        <path d="M60 20 L40 28 L10 60 L32 82 L50 66 L50 170 L150 170 L150 66 L168 82 L190 60 L160 28 L140 20 Q100 44 60 20 Z" fill="none" stroke="currentColor" stroke-width="2"/>
+        <line x1="50" y1="100" x2="150" y2="100" stroke="currentColor" stroke-dasharray="4 4"/>
+        <text x="100" y="94" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="currentColor">LARGURA</text>
+        <line x1="166" y1="24" x2="166" y2="170" stroke="currentColor" stroke-dasharray="4 4" transform="translate(16 0)"/>
+        <text x="190" y="110" font-family="IBM Plex Mono" font-size="10" fill="currentColor" transform="rotate(90 190 110)" text-anchor="middle">COMPRIMENTO</text>
+      </svg>
+      <ul class="meta">
+        <li><b>Largura</b> · de uma axila à outra</li>
+        <li><b>Comprimento</b> · do ponto mais alto do ombro até a barra</li>
+      </ul>
+    </div>
+  </section>
+
+  {modelagensAtivas.map((m) => {
+    const temComp = m.medidas.some((x) => x.comprimento);
+    return (
+      <section class="section modelagem" id={m.id}>
+        <div class="wrap duas">
+          <div>
+            <h2>{m.nome}</h2>
+            <p class="meta" style="margin-top:16px">{m.composicao} · {m.grade[0]} ao {m.grade.at(-1)}{m.id === 'infantil' ? ' anos' : ''}</p>
+            {m.nota && <p class="nota">{m.nota}</p>}
+          </div>
+          <div>
+            {m.medidas.length > 0 ? (
+              <div class="table-wrap">
+                <table class="table">
+                  <thead><tr><th>Tamanho</th><th>Largura</th>{temComp && <th>Comprimento</th>}</tr></thead>
+                  <tbody>
+                    {m.medidas.map((x) => (
+                      <tr><td>{x.tamanho}</td><td>{x.largura ?? '—'} cm</td>{temComp && <td>{x.comprimento ?? '—'} cm</td>}</tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div class="pendente">
+                <p>A tabela da {m.nome} sai direto no WhatsApp, com as medidas da peça que vai ser produzida.</p>
+                <a class="btn btn--ghost" href={waLink(MSG.medidas + m.nome + '?')} target="_blank" rel="noopener"><Icon name="whatsapp" /> Pedir tabela</a>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    );
+  })}
+</Base>
+<style>
+  .topo-pag { padding-block: clamp(56px, 9vw, 112px) clamp(40px, 6vw, 72px); display: flex; flex-direction: column; gap: 24px; }
+  .como { display: flex; gap: 32px; align-items: center; border: 1px solid var(--line-2); padding: 24px; max-width: 640px; flex-wrap: wrap; }
+  .como svg { width: 160px; color: var(--fg); flex: none; }
+  .como ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; text-transform: none; letter-spacing: .02em; font-size: 13px; }
+  .duas { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(28px, 5vw, 80px); align-items: start; }
+  @media (max-width: 760px) { .duas { grid-template-columns: 1fr; } }
+  .modelagem { padding-block: clamp(48px, 7vw, 88px); }
+  .nota { color: var(--muted); margin-top: 16px; }
+  .pendente { border: 1px dashed var(--line-2); padding: 24px; display: flex; flex-direction: column; gap: 18px; align-items: flex-start; color: var(--muted); }
+</style>

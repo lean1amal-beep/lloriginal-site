@@ -1,0 +1,184 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductCard from '../components/ProductCard.astro';
+import Icon from '../components/Icon.astro';
+import { ESTAMPAS } from '../data/estampas';
+import { FAIXAS_ENCOMENDA, PRECO_PROPRIA, CONDICOES, brl } from '../config';
+import { waLink, MSG } from '../lib/whatsapp';
+
+const destaques = ESTAMPAS.filter((e) => e.destaque).slice(0, 8);
+const heroFotos = ['the-devil-in-i', 'camisa-stereo-sound', 'my-music-gives-life', 'camisa-cada-disco-conta-uma-historia']
+  .map((id) => ESTAMPAS.find((e) => e.id === id)!);
+const menorPreco = FAIXAS_ENCOMENDA.at(-1)!.basica;
+
+const tickerItens = [
+  'Pedido a partir de 1 peça',
+  `Produção em até ${CONDICOES.prazoDiasUteis} dias úteis`,
+  `Pix com ${CONDICOES.descontoPix}% de desconto`,
+  'Estampa em DTF',
+  'Merch pra banda e coletivo',
+  `Acima de ${brl(CONDICOES.parcelamentoCorte)}: ${CONDICOES.parcelasSemJuros}x sem juros`,
+];
+---
+<Base>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__txt">
+        <p class="meta label">Rio de Janeiro · Desde a cena</p>
+        <h1>Camiseta pra quem vive música de verdade.</h1>
+        <p class="lead">Estampas autorais e merch personalizado pra bandas e coletivos. Feito por músico e DJ, não por quem imita.</p>
+        <div class="hero__ctas">
+          <a class="btn" href="/faca-sua-camisa/">Faça sua camisa <Icon name="arrow" /></a>
+          <a class="btn btn--ghost" href="/estampas/">Ver estampas</a>
+        </div>
+      </div>
+      <div class="hero__mosaico" aria-hidden="true">
+        {heroFotos.map((e, i) => (
+          <figure class="hud">
+            <img src={e.imagem} alt="" width="400" height="400" loading="eager" />
+            <figcaption class="meta">[{String(i + 1).padStart(2, '0')}] {e.nome}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker meta" aria-hidden="true">
+    <div class="ticker__track">
+      {[0, 1].map(() => (
+        <span>{tickerItens.map((t) => <span>■ {t}</span>)}</span>
+      ))}
+    </div>
+  </div>
+
+  <!-- AS DUAS PORTAS -->
+  <section class="portas wrap" aria-label="Escolha o seu caminho">
+    <a class="porta hud" href="/faca-sua-camisa/">
+      <span class="meta">[01] Encomenda personalizada</span>
+      <h2>Faça sua camisa</h2>
+      <p>Merch pra sua banda, camisa do coletivo, uniforme do rolê. Você manda a arte (ou a ideia), a gente estampa.</p>
+      <span class="porta__preco meta">A partir de <b>{brl(menorPreco)}</b> / peça em 10+</span>
+      <span class="porta__go">Montar orçamento <Icon name="arrow" /></span>
+    </a>
+    <a class="porta hud" href="/estampas/">
+      <span class="meta">[02] Arte autoral</span>
+      <h2>Estampas LL</h2>
+      <p>Capa de disco, equipamento, frase de música. Catálogo organizado por cena, do metal à eletrônica.</p>
+      <span class="porta__preco meta"><b>{brl(PRECO_PROPRIA.basica.unidade)}</b> · 2 por <b>{brl(PRECO_PROPRIA.basica.combo2)}</b></span>
+      <span class="porta__go">Ver catálogo <Icon name="arrow" /></span>
+    </a>
+  </section>
+
+  <!-- PROVAS -->
+  <section class="section">
+    <div class="wrap">
+      <p class="meta label">Por que a LL</p>
+      <h2 class="provas__h">A gente não imita a cena.<br />A gente toca nela.</h2>
+      <div class="provas">
+        <div class="prova">
+          <span class="meta">SYS/01</span>
+          <h3>Músico em atividade</h3>
+          <p>Quem desenha as estampas é baixista, toca em banda e sobe no palco em casa de show do Rio.</p>
+        </div>
+        <div class="prova">
+          <span class="meta">SYS/02</span>
+          <h3>DJ na pista</h3>
+          <p>Discoteca de verdade. A linha de equipamentos e capas de disco nasce de quem mexe nisso toda semana.</p>
+        </div>
+        <div class="prova">
+          <span class="meta">SYS/03</span>
+          <h3>Merch de banda</h3>
+          <p>A LL já produz camisa pra bandas que revendem nos próprios shows. Preço de volume pensado pra isso.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DESTAQUES -->
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="meta label">Estampas LL</p>
+          <h2>Em destaque</h2>
+        </div>
+        <a class="btn btn--ghost" href="/estampas/">Catálogo completo <Icon name="arrow" /></a>
+      </div>
+      <div class="grid">
+        {destaques.map((e) => <ProductCard e={e} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- COMO FUNCIONA (resumo) -->
+  <section class="section gridlines">
+    <div class="wrap">
+      <p class="meta label">Encomenda personalizada</p>
+      <h2>Do arquivo à camisa<br />em 4 passos.</h2>
+      <ol class="passos">
+        <li><span class="meta">01</span><h3>Orçamento</h3><p>Você conta modelagem, quantidade e prazo no WhatsApp.</p></li>
+        <li><span class="meta">02</span><h3>Mockup</h3><p>A gente monta a prévia da arte na camisa pra você aprovar.</p></li>
+        <li><span class="meta">03</span><h3>Pagamento</h3><p>Pix com {CONDICOES.descontoPix}% off (metade de sinal) ou cartão.</p></li>
+        <li><span class="meta">04</span><h3>Produção</h3><p>Até {CONDICOES.prazoDiasUteis} dias úteis e entrega no Rio ou envio pelos Correios.</p></li>
+      </ol>
+      <div class="cta-linha">
+        <a class="btn" href={waLink(MSG.orcamento)} target="_blank" rel="noopener"><Icon name="whatsapp" /> Pedir orçamento</a>
+        <a class="btn btn--ghost" href="/faca-sua-camisa/">Ver preços por quantidade</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: clamp(48px, 8vw, 104px); }
+  .hero__grid > * { min-width: 0; }
+  .hero__grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .hero__txt { display: flex; flex-direction: column; gap: 28px; }
+  .hero__txt .label { margin-bottom: 0; }
+  .hero__ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .hero__mosaico { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; }
+  .hero__mosaico figure { margin: 0; border: 1px solid var(--line-2); padding: 8px; }
+  .hero__mosaico img { aspect-ratio: 1; object-fit: cover; width: 100%; background: #e9e9e9; }
+  .hero__mosaico figcaption { padding: 10px 2px 2px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hero__mosaico figure:nth-child(2) { transform: translateY(28px); }
+  .hero__mosaico figure:nth-child(4) { transform: translateY(28px); }
+  @media (max-width: 860px) {
+    .hero__grid { grid-template-columns: minmax(0,1fr); }
+    .hero__mosaico figure:nth-child(n) { transform: none; }
+  }
+
+  .portas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-block: clamp(48px, 7vw, 88px); }
+  .porta {
+    display: flex; flex-direction: column; gap: 18px; text-decoration: none; padding: clamp(28px, 4vw, 48px);
+    border: 1px solid var(--line-2); min-height: 380px; transition: background .2s, color .2s;
+  }
+  .porta p { color: var(--muted); max-width: 44ch; }
+  .porta__preco { margin-top: auto; }
+  .porta__go { display: inline-flex; gap: 10px; align-items: center; font: 500 14px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+  .porta__go :global(svg) { width: 18px; transition: transform .2s; }
+  .porta:hover { background: var(--fg); color: var(--bg); }
+  .porta:hover p, .porta:hover .meta, .porta:hover .meta b { color: var(--bg); }
+  .porta:hover .porta__go :global(svg) { transform: translateX(6px); }
+  .porta:hover::before, .porta:hover::after { border-color: var(--bg); }
+  @media (max-width: 760px) { .portas { grid-template-columns: 1fr; } .porta { min-height: 0; } }
+
+  .provas__h { margin-bottom: 48px; }
+  .provas { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line-2); }
+  .prova { padding: 28px 28px 8px 0; display: flex; flex-direction: column; gap: 12px; }
+  .prova + .prova { padding-left: 28px; border-left: 1px solid var(--line); }
+  .prova p { color: var(--muted); }
+  @media (max-width: 760px) {
+    .provas { grid-template-columns: 1fr; }
+    .prova, .prova + .prova { padding: 24px 0; border-left: 0; border-bottom: 1px solid var(--line); }
+  }
+
+  .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 40px; }
+
+  .passos { list-style: none; padding: 0; margin: 48px 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line-2); border: 1px solid var(--line-2); }
+  .passos li { background: var(--bg); padding: 28px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .passos p { color: var(--muted); font-size: 15px; }
+  @media (max-width: 860px) { .passos { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .passos { grid-template-columns: 1fr; } }
+  .cta-linha { display: flex; flex-wrap: wrap; gap: 12px; }
+</style>

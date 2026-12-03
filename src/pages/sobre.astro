@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../config';
+---
+<Base titulo="Sobre a LL Original" descricao="A LL Original é uma marca de camiseta pra quem vive música de verdade, criada por um músico e DJ da cena do Rio de Janeiro.">
+  <section class="wrap topo-pag">
+    <p class="meta label">Sobre</p>
+    <h1>Feita por quem está dentro da cena.</h1>
+  </section>
+
+  <section class="section">
+    <div class="wrap duas">
+      <img src="/logo-branco.png" alt="LL Original" width="640" height="462" class="logo" loading="lazy" />
+      <div class="texto">
+        <p class="lead">A LL Original é uma marca de camiseta pra quem vive música de verdade.</p>
+        <p>Não é marca de quem olha a cena de fora e copia a estética. Quem desenha as estampas é baixista em atividade, toca em banda e em casa de show do Rio, e discoteca como DJ. Cada capa de disco, cada equipamento e cada frase que vira estampa vem de quem usa isso na vida real.</p>
+        <p>Além do catálogo autoral, a LL produz merch pra bandas e coletivos. Tem banda que revende nossas camisas nos próprios shows, e foi pensando nelas que montamos o preço por volume.</p>
+        <p>O catálogo é largo, porque música é larga: rock, metal, eletrônica, pop e o que mais vier. O que não muda é o discurso: camiseta pra quem toca, pra quem discoteca, pra quem produz e pra quem só curte, mas curte de verdade.</p>
+        <div class="links">
+          <a class="btn" href={`https://instagram.com/${SITE.instagram}`} target="_blank" rel="noopener"><Icon name="instagram" /> @{SITE.instagram}</a>
+          <a class="btn btn--ghost" href={`https://instagram.com/${SITE.instagramFundador}`} target="_blank" rel="noopener"><Icon name="instagram" /> @{SITE.instagramFundador}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .topo-pag { padding-block: clamp(56px, 9vw, 112px) clamp(40px, 6vw, 72px); display: flex; flex-direction: column; gap: 24px; }
+  .duas { display: grid; grid-template-columns: 1fr 1.4fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
+  @media (max-width: 760px) { .duas { grid-template-columns: 1fr; } .logo { max-width: 240px; } }
+  .texto { display: grid; gap: 22px; }
+  .texto p:not(.lead) { color: var(--muted); }
+  .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+</style>
