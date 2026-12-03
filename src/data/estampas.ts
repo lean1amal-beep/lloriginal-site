@@ -11,6 +11,7 @@
  * - fotoModelagem: qual modelagem aparece na foto (o cliente pode pedir em outra).
  * - destaque: aparece na página inicial.
  * - novidade: ganha selo "novo".
+ * - fotoLegenda: use quando a imagem for foto real em vez de mockup.
  */
 
 export type Estampa = {
@@ -19,7 +20,9 @@ export type Estampa = {
   descricao: string;
   imagem: string;
   linha: 'estampa' | 'macacao';
-  cor: 'preta' | 'branca' | 'vermelha' | 'cinza';
+  cor: 'preta' | 'branca' | 'vermelha' | 'cinza' | 'marrom';
+  /** Legenda da foto quando não é mockup (ex.: foto real de cliente). */
+  fotoLegenda?: string;
   fotoModelagem?: 'basica' | 'oversized';
   preco?: number;
   generos: string[];
@@ -32,6 +35,17 @@ export type Estampa = {
 const img = (id: string) => `/produtos/${id}.webp`;
 
 export const ESTAMPAS: Estampa[] = [
+  {
+    id: 'camisa-technics',
+    nome: 'Technics',
+    descricao: 'O logo dos toca-discos que fizeram a história do DJ, em branco sobre camisa marrom. A mesma que o DJ Brinquinho usa no Baile do Brinquinho.',
+    // TODO: trocar pela foto do mockup quando estiver pronta (e remover fotoLegenda)
+    imagem: img('camisa-technics'),
+    fotoLegenda: 'Foto real: DJ Brinquinho usando a estampa',
+    linha: 'estampa', cor: 'marrom', fotoModelagem: 'basica',
+    generos: ['eletronica'], temas: ['equipamentos'], publicos: ['pra-dj'],
+    novidade: true,
+  },
   {
     id: 'the-devil-in-i',
     nome: 'The Devil in I',

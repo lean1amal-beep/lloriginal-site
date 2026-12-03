@@ -61,7 +61,7 @@ const jsonld = {
   <section class="wrap produto">
     <div class="produto__img hud">
       <img src={e.imagem} alt={`${e.nome}: camiseta ${e.cor} da LL Original`} width="1024" height="1024" />
-      {e.fotoModelagem && <span class="meta produto__foto">Na foto: {e.fotoModelagem === 'oversized' ? 'Oversized' : 'Básica'} · {e.cor}</span>}
+      {e.fotoLegenda ? <span class="meta produto__foto">{e.fotoLegenda}</span> : e.fotoModelagem && <span class="meta produto__foto">Na foto: {e.fotoModelagem === 'oversized' ? 'Oversized' : 'Básica'} · {e.cor}</span>}
     </div>
 
     <div class="produto__info">
