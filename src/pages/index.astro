@@ -20,7 +20,7 @@ const menorPreco = FAIXAS_ENCOMENDA.at(-1)!.basica;
 const tickerItens = [
   'Pedido a partir de 1 peça',
   `Produção em até ${CONDICOES.prazoDiasUteis} dias úteis`,
-  `Pix com ${CONDICOES.descontoPix}% de desconto`,
+  `${CONDICOES.descontoPrimeiraCompra}% off na primeira compra`,
   'Estampa em DTF',
   'Merch pra banda, DJ e artista',
   `Acima de ${brl(CONDICOES.parcelamentoCorte)}: ${CONDICOES.parcelasSemJuros}x sem juros`,
@@ -31,7 +31,7 @@ const vantagens = [
   { t: 'Prévia antes de produzir', d: 'Você vê o mockup da estampa na camisa e aprova antes de qualquer coisa.' },
   { t: 'Preço cai com a quantidade', d: `De ${brl(FAIXAS_ENCOMENDA[0].basica)} por peça até ${brl(menorPreco)} em pedidos de 10 ou mais.` },
   { t: `Pronta em até ${CONDICOES.prazoDiasUteis} dias úteis`, d: 'Contados a partir do pagamento e da arte aprovada.' },
-  { t: `Pix com ${CONDICOES.descontoPix}% off`, d: `Ou cartão. Acima de ${brl(CONDICOES.parcelamentoCorte)}, ${CONDICOES.parcelasSemJuros}x sem juros.` },
+  { t: `${CONDICOES.descontoPrimeiraCompra}% off na primeira compra`, d: `Pix ou cartão. Acima de ${brl(CONDICOES.parcelamentoCorte)}, ${CONDICOES.parcelasSemJuros}x sem juros.` },
 ];
 ---
 <Base>

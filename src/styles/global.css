@@ -154,3 +154,7 @@ select.input {
   background-size: 64px 64px;
   background-position: -1px -1px;
 }
+
+/* Caixinha "primeira compra" nos formulários que abrem o WhatsApp */
+.primeira { display: flex; align-items: center; gap: 10px; font: 500 13px/1.3 var(--mono); color: var(--fg); cursor: pointer; margin: 4px 0 12px; }
+.primeira input { width: 18px; height: 18px; accent-color: #fff; flex: none; margin: 0; }

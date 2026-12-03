@@ -4,7 +4,7 @@ import ProductCard from '../../components/ProductCard.astro';
 import Icon from '../../components/Icon.astro';
 import { todasTags, type Tag } from '../../data/taxonomia';
 import { estampasDaTag } from '../../data/estampas';
-import { PRECO_PROPRIA, brl } from '../../config';
+import { PRECO_PROPRIA, CONDICOES, brl } from '../../config';
 
 export function getStaticPaths() {
   return todasTags()
@@ -15,7 +15,7 @@ const { t } = Astro.props as { t: Tag & { eixo: string } };
 const itens = estampasDaTag(t.slug);
 const outras = todasTags().filter((x) => x.slug !== t.slug && estampasDaTag(x.slug).length > 0);
 ---
-<Base titulo={t.titulo} descricao={`${t.titulo} da LL Original. ${t.intro} A partir de ${brl(PRECO_PROPRIA.basica.unidade)}, Pix com desconto.`}>
+<Base titulo={t.titulo} descricao={`${t.titulo} da LL Original. ${t.intro} A partir de ${brl(PRECO_PROPRIA.basica.unidade)}, ${CONDICOES.descontoPrimeiraCompra}% off na primeira compra.`}>
   <section class="wrap topo-pag">
     <nav class="meta" aria-label="Você está em"><a href="/estampas/">Estampas</a> / {t.rotulo}</nav>
     <h1>{t.titulo}.</h1>

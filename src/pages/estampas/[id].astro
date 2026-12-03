@@ -75,7 +75,7 @@ const jsonld = {
           <a class="btn btn--block" href={waLink(msgMacacao)} target="_blank" rel="noopener"><Icon name="whatsapp" /> Encomendar no WhatsApp</a>
         </>
       ) : (
-        <form id="compra" data-wa={SITE.whatsapp} data-nome={e.nome} data-url={url} data-opcoes={JSON.stringify(opcoes)}>
+        <form id="compra" data-wa={SITE.whatsapp} data-primeira={CONDICOES.descontoPrimeiraCompra} data-nome={e.nome} data-url={url} data-opcoes={JSON.stringify(opcoes)}>
           <fieldset>
             <legend class="meta">Modelagem</legend>
             <div class="chips">
@@ -100,12 +100,14 @@ const jsonld = {
             </div>
           </fieldset>
           <p class="meta nota" id="combo-nota"></p>
+          <label class="primeira"><input type="checkbox" name="primeira" /> É minha primeira compra na LL ({CONDICOES.descontoPrimeiraCompra}% off)</label>
           <button class="btn btn--block" type="submit"><Icon name="whatsapp" /> Pedir no WhatsApp</button>
         </form>
       )}
 
       <ul class="infos meta">
-        <li>■ Pix com {CONDICOES.descontoPix}% de desconto, ou cartão pelo Mercado Pago</li>
+        <li>■ {CONDICOES.descontoPrimeiraCompra}% de desconto na primeira compra</li>
+        <li>■ Pix ou cartão pelo Mercado Pago</li>
         <li>■ Produção em até {CONDICOES.prazoDiasUteis} dias úteis</li>
         <li>■ Entrega no Rio ou envio pelos Correios</li>
         {!ehMacacao && <li>■ Troca de tamanho em até {CONDICOES.trocaDias} dias</li>}
@@ -188,6 +190,7 @@ const jsonld = {
         `Tamanho: ${tam}`,
         `Quantidade: ${q}`,
         `Valor: ${precoEl.textContent}`,
+        ...((form.querySelector('[name=primeira]') as HTMLInputElement)?.checked ? [`É minha primeira compra (${form.dataset.primeira}% off)`] : []),
         '',
         form.dataset.url,
       ].join('\n');

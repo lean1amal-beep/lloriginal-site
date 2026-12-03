@@ -17,7 +17,7 @@ Abre em http://localhost:4321
 | --- | --- |
 | Número do WhatsApp, e-mail, Instagram | `src/config.ts` → `SITE` |
 | Preços (peça própria, combo, faixas de encomenda) | `src/config.ts` |
-| Prazo, desconto Pix, corte do parcelamento, troca | `src/config.ts` → `CONDICOES` |
+| Prazo, desconto de primeira compra, corte do parcelamento, troca | `src/config.ts` → `CONDICOES` |
 | Estampas do catálogo | `src/data/estampas.ts` + foto em `public/produtos/` |
 | Modelagens, preço sob consulta, tabelas de medidas | `src/data/modelagens.ts` |
 | Gêneros, temas e públicos (filtros e páginas /camisetas/) | `src/data/taxonomia.ts` |

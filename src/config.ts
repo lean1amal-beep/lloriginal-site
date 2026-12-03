@@ -34,7 +34,8 @@ export const FAIXAS_ENCOMENDA = [
 
 export const CONDICOES = {
   prazoDiasUteis: 10,
-  descontoPix: 5, // %
+  /** Desconto na primeira compra (%), avisado no WhatsApp. */
+  descontoPrimeiraCompra: 10,
   parcelamentoCorte: 150, // acima disso: 3x sem juros
   parcelasSemJuros: 3,
   trocaDias: 7,

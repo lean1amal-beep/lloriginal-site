@@ -11,7 +11,11 @@ const faq = [
   },
   {
     p: 'Quais as formas de pagamento?',
-    r: `Pix (com ${CONDICOES.descontoPix}% de desconto), débito, crédito e crédito parcelado, pelo Mercado Pago. Até ${brl(CONDICOES.parcelamentoCorte)}, o parcelamento tem juros do cartão. Acima de ${brl(CONDICOES.parcelamentoCorte)}, sai em ${CONDICOES.parcelasSemJuros}x sem juros.`,
+    r: `Pix, débito, crédito e crédito parcelado, pelo Mercado Pago. Até ${brl(CONDICOES.parcelamentoCorte)}, o parcelamento tem juros do cartão. Acima de ${brl(CONDICOES.parcelamentoCorte)}, sai em ${CONDICOES.parcelasSemJuros}x sem juros.`,
+  },
+  {
+    p: 'Tem desconto na primeira compra?',
+    r: `Tem: ${CONDICOES.descontoPrimeiraCompra}% de desconto no seu primeiro pedido na LL. É só avisar na conversa do WhatsApp que é a primeira vez (no site, tem uma caixinha pra marcar antes de enviar a mensagem).`,
   },
   {
     p: 'Precisa pagar sinal?',
@@ -31,7 +35,7 @@ const faq = [
   },
 ];
 ---
-<Base titulo="Como comprar: pagamento, entrega e trocas" descricao={`Pagamento por Pix com ${CONDICOES.descontoPix}% de desconto ou cartão, produção em até ${CONDICOES.prazoDiasUteis} dias úteis, entrega no Rio ou Correios. Política de trocas da LL Original.`}>
+<Base titulo="Como comprar: pagamento, entrega e trocas" descricao={`${CONDICOES.descontoPrimeiraCompra}% off na primeira compra, pagamento por Pix ou cartão, produção em até ${CONDICOES.prazoDiasUteis} dias úteis, entrega no Rio ou Correios. Política de trocas da LL Original.`}>
   <section class="wrap topo-pag">
     <p class="meta label">Como comprar</p>
     <h1>Sem carrinho.<br />Direto com quem faz.</h1>
@@ -41,7 +45,7 @@ const faq = [
   <section class="section">
     <div class="wrap">
       <div class="resumo">
-        <div class="hud"><span class="meta">Pix</span><strong>{CONDICOES.descontoPix}% off</strong></div>
+        <div class="hud"><span class="meta">1ª compra</span><strong>{CONDICOES.descontoPrimeiraCompra}% off</strong></div>
         <div class="hud"><span class="meta">Acima de {brl(CONDICOES.parcelamentoCorte)}</span><strong>{CONDICOES.parcelasSemJuros}x sem juros</strong></div>
         <div class="hud"><span class="meta">Produção</span><strong>até {CONDICOES.prazoDiasUteis} dias úteis</strong></div>
         <div class="hud"><span class="meta">Troca (estampa LL)</span><strong>{CONDICOES.trocaDias} dias</strong></div>
