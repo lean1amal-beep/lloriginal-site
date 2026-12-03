@@ -11,7 +11,7 @@
 export type Medida = { tamanho: string; largura?: number; comprimento?: number };
 
 export type Modelagem = {
-  id: 'basica' | 'oversized' | 'babylook' | 'plussize' | 'infantil';
+  id: 'basica' | 'oversized' | 'babylook' | 'infantil';
   nome: string;
   grade: string[];
   composicao: string;
@@ -25,7 +25,7 @@ export const MODELAGENS: Modelagem[] = [
   {
     id: 'basica',
     nome: 'Básica',
-    grade: ['P', 'M', 'G', 'GG'],
+    grade: ['P', 'M', 'G', 'GG', 'G1', 'G2', 'G3'],
     composicao: '100% algodão, fio 30.1, 150 g',
     preco: 80,
     ativa: true,
@@ -34,29 +34,20 @@ export const MODELAGENS: Modelagem[] = [
   {
     id: 'oversized',
     nome: 'Oversized',
-    grade: ['P', 'M', 'G', 'GG'],
+    grade: ['P', 'M', 'G', 'GG', 'G1', 'G2', 'G3'],
     composicao: 'Suedine, 240 g',
     preco: 90,
     ativa: true,
     medidas: [], // TODO: tabela da linha SUEDINE (não usar a da Over Americana)
-    nota: 'Caimento largo e ombro caído. Linha Suedine, sem G1.',
+    nota: 'Caimento largo e ombro caído. Linha Suedine.',
   },
   {
     id: 'babylook',
     nome: 'Baby look',
-    grade: ['P', 'M', 'G', 'GG'],
+    grade: ['P', 'M', 'G', 'GG', 'G1', 'G2', 'G3'],
     composicao: '100% algodão, fio 30.1',
     preco: 80,
     ativa: true,
-    medidas: [],
-  },
-  {
-    id: 'plussize',
-    nome: 'Plus Size',
-    grade: ['G1', 'G2', 'G3'],
-    composicao: '100% algodão, fio 30.1',
-    preco: null,
-    ativa: true, // pendente: confirmar se fica na linha
     medidas: [],
   },
   {
