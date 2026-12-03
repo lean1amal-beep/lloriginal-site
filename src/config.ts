@@ -36,8 +36,8 @@ export const FAIXA_PRECO: Partial<Record<string, keyof typeof PRECO_PROPRIA>> = 
 /** Encomenda personalizada: preço por peça, por faixa de quantidade. */
 export const FAIXAS_ENCOMENDA = [
   { min: 1, max: 4, rotulo: '1 a 4 peças', basica: 80, oversized: 90 },
-  { min: 5, max: 9, rotulo: '5 a 9 peças', basica: 55, oversized: 75 },
-  { min: 10, max: Infinity, rotulo: '10 peças ou mais', basica: 45, oversized: 65 },
+  { min: 5, max: 9, rotulo: '5 a 9 peças', basica: 65, oversized: 85 },
+  { min: 10, max: Infinity, rotulo: '10 peças ou mais', basica: 55, oversized: 75 },
 ];
 
 export const CONDICOES = {
