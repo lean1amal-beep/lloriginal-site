@@ -81,7 +81,8 @@ export const cotarFrete = async (request: Request, env: Env) => {
     const cotacoes = lista
       .filter((c) => !c.error && (c.custom_price ?? c.price))
       .map((c) => ({
-        servico: [c.company?.name, c.name].filter(Boolean).join(' '),
+        // Evita "Loggi Loggi Ponto": só junta a transportadora se o nome do serviço não começar com ela.
+        servico: c.company?.name && !c.name.toLowerCase().startsWith(c.company.name.toLowerCase()) ? `${c.company.name} ${c.name}` : c.name,
         preco: Number(c.custom_price ?? c.price),
         prazoDias: c.custom_delivery_time ?? c.delivery_time,
       }))
