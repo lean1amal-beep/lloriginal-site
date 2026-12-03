@@ -47,12 +47,12 @@ export const FEEDBACKS: Feedback[] = [
 export type Print = { img: string; largura: number; altura: number; alt: string; legenda: string };
 
 export const PRINTS: Print[] = [
-  { img: '/feedbacks/banda-show.webp', largura: 720, altura: 880, legenda: 'Banda · camisas pro show',
+  { img: '/feedbacks/banda-show.webp', largura: 720, altura: 900, legenda: 'Banda · camisas pro show',
     alt: 'Print do WhatsApp: "Galera usou no show. Trabalho ficou absurdo. Geral elogiou a qualidade, tanto do tecido, do corte da camisa, da estampa. Tudo 100%."' },
-  { img: '/feedbacks/banda-vendeu.webp', largura: 720, altura: 955, legenda: 'Banda · merch vendido no show',
+  { img: '/feedbacks/banda-vendeu.webp', largura: 720, altura: 900, legenda: 'Banda · merch vendido no show',
     alt: 'Print do WhatsApp: "Nem montamos a banca pra vender e mesmo assim vendemos 5 camisas. Geral curtiu. Galera pagou de boa, ninguém reclamou."' },
-  { img: '/feedbacks/audio-malha.webp', largura: 720, altura: 320, legenda: 'Cliente · recebeu em casa',
+  { img: '/feedbacks/audio-malha.webp', largura: 720, altura: 900, legenda: 'Cliente · recebeu em casa',
     alt: 'Print de áudio transcrito no WhatsApp: "Chegou certinho? Pô, gostei dessa camisa, malha boa, está cheirosinha também. Valeu."' },
-  { img: '/feedbacks/chegou-cheirosa.webp', largura: 720, altura: 700, legenda: 'Cliente · entrega no Rio',
+  { img: '/feedbacks/chegou-cheirosa.webp', largura: 720, altura: 900, legenda: 'Cliente · entrega no Rio',
     alt: 'Print do WhatsApp: a cliente avisa que chegou, manda uma figurinha feliz e diz que a camisa está cheirosíssima.' },
 ];
