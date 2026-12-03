@@ -75,6 +75,14 @@ export const PORTFOLIO: Trabalho[] = [
     destaque: true,
   },
   {
+    cliente: 'The Nameless',
+    tipo: 'Merch da banda · Slipknot Tribute RJ',
+    imagem: '/portfolio/the-nameless.webp',
+    alt: 'Camisa preta de merch da banda The Nameless, tributo ao Slipknot do Rio de Janeiro, com logo branco e pentagrama estampados',
+    largura: 720, altura: 900,
+    destaque: true,
+  },
+  {
     tipo: 'Encomenda personalizada · saindo da prensa',
     imagem: '/portfolio/bmth.webp',
     alt: 'Camisa preta com logo de banda em branco sobre a prensa térmica',
