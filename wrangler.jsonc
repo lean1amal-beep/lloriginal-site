@@ -8,6 +8,9 @@
   // Mantém o endereço provisório lloriginal-site.<conta>.workers.dev ligado
   "workers_dev": true,
   "preview_urls": true,
+  // Não apaga variáveis criadas no painel do Cloudflare a cada deploy (ex.: MELHOR_ENVIO_TOKEN).
+  // Mesmo assim, guarde o token como tipo "Secret".
+  "keep_vars": true,
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
