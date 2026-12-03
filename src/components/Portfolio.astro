@@ -8,7 +8,7 @@ const { itens } = Astro.props;
     <figure class="hud">
       <img src={t.imagem} alt={t.alt} width={t.largura} height={t.altura} loading="lazy" decoding="async" />
       <figcaption class="meta">
-        <span>{t.tipo}{t.pecas ? ` · ${t.pecas} peças` : ''}</span>
+        <span>{t.cliente && <b>{t.cliente} · </b>}{t.tipo}{t.pecas ? ` · ${t.pecas} peças` : ''}</span>
         {t.credito && <span class="credito">{t.credito}</span>}
       </figcaption>
     </figure>

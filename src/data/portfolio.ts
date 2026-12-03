@@ -8,6 +8,7 @@
  * Enquanto a lista estiver vazia, a seção some do site.
  */
 export type Trabalho = {
+  cliente?: string;
   tipo: string;
   imagem: string;
   alt: string;
@@ -19,6 +20,13 @@ export type Trabalho = {
 };
 
 export const PORTFOLIO: Trabalho[] = [
+  {
+    cliente: 'DJ Brinquinho',
+    tipo: 'Estampa Technics · Baile do Brinquinho',
+    imagem: '/portfolio/dj-brinquinho.webp',
+    alt: 'DJ Brinquinho sorrindo atrás da controladora, vestindo camisa marrom com estampa Technics feita pela LL',
+    largura: 628, altura: 820,
+  },
   {
     tipo: 'Merch de banda · no palco',
     imagem: '/portfolio/spell-garden-palco.webp',

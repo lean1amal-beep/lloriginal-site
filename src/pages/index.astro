@@ -14,6 +14,7 @@ const destaques = ESTAMPAS.filter((e) => e.destaque).slice(0, 8);
 const fotoEstampas = ESTAMPAS.find((e) => e.id === 'camisa-stereo-sound')!;
 const equipamentos = estampasDaTag('equipamentos').slice(0, 4);
 const equipTag = tagPorSlug('equipamentos')!;
+const quemUsa = PORTFOLIO.find((t) => t.cliente === 'DJ Brinquinho');
 const menorPreco = FAIXAS_ENCOMENDA.at(-1)!.basica;
 
 const tickerItens = [
@@ -126,6 +127,12 @@ const vantagens = [
             <li>■ DJ</li><li>■ Guitarra e baixo</li><li>■ Bateria</li><li>■ Estúdio e produção</li><li>■ Técnico de som</li>
           </ul>
           <a class="btn" href="/camisetas/equipamentos/">Ver a linha <Icon name="arrow" /></a>
+          {quemUsa && (
+            <figure class="quem-usa hud">
+              <img src={quemUsa.imagem} alt={quemUsa.alt} width={quemUsa.largura} height={quemUsa.altura} loading="lazy" />
+              <figcaption class="meta">Quem usa · <b>{quemUsa.cliente}</b></figcaption>
+            </figure>
+          )}
         </div>
         <div class="grid equip__grid">
           {equipamentos.map((e) => <ProductCard e={e} />)}
@@ -217,6 +224,9 @@ const vantagens = [
   .equip__txt .label { margin-bottom: 0; }
   .equip__lista { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
   .equip__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quem-usa { margin: 12px 0 0; border: 1px solid var(--line-2); padding: 8px; width: 100%; max-width: 420px; background: var(--bg); }
+  .quem-usa img { width: 100%; height: auto; }
+  .quem-usa figcaption { padding: 12px 4px 4px; }
   @media (max-width: 860px) { .equip { grid-template-columns: minmax(0, 1fr); } }
 
   .feedbacks { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
