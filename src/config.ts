@@ -51,5 +51,21 @@ export const CONDICOES = {
   entregaFora: 'Correios',
 };
 
+/**
+ * FRETE (calculadora de CEP na página da estampa)
+ * A cotação vem do Melhor Envio. O token NÃO fica aqui: vai no Cloudflare Pages,
+ * em Settings → Variables and Secrets, com o nome MELHOR_ENVIO_TOKEN (tipo Secret).
+ */
+export const FRETE = {
+  // TODO: CEP de onde as camisas saem (só números).
+  cepOrigem: '',
+  /** Pacote de UMA camiseta dobrada. Para mais peças, multiplica peso e altura. */
+  pacote: { pesoKg: 0.3, larguraCm: 20, comprimentoCm: 25, alturaCm: 5 },
+  /** Quantas opções mostrar (as mais baratas). */
+  maxOpcoes: 3,
+  /** CEPs da cidade do Rio (entrega por Uber Moto). */
+  rio: { de: 20000000, ate: 23799999, rotulo: 'Uber Moto (Rio de Janeiro)', texto: 'cerca de R$ 15, varia com a distância' },
+};
+
 export const brl = (v: number) =>
   v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 });
