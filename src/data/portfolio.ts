@@ -29,6 +29,13 @@ export const PORTFOLIO: Trabalho[] = [
     destaque: true,
   },
   {
+    tipo: 'Infantil · camisa de fã (Katseye)',
+    imagem: '/portfolio/katseye-infantil.webp',
+    alt: 'Criança fazendo sinal de paz e amor, vestindo camisa infantil preta com estampa vermelha da Daniela, do Katseye, feita pela LL. Rosto desfocado.',
+    largura: 960, altura: 1280,
+    destaque: true,
+  },
+  {
     tipo: 'Merch de banda · no palco',
     imagem: '/portfolio/spell-garden-palco.webp',
     alt: 'Baixista no palco vestindo a camisa da banda feita pela LL',
