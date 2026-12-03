@@ -69,6 +69,12 @@ const ano = new Date().getFullYear();
   <body>
     <a class="sr-only" href="#conteudo">Pular para o conteúdo</a>
 
+    <div class="tarja meta">
+      <div class="wrap tarja__in">
+        <span>A partir de 1 peça</span><span aria-hidden="true">·</span><span>Pronta em {CONDICOES.prazoDiasUteis} dias úteis</span><span aria-hidden="true">·</span><span>Pix {CONDICOES.descontoPix}% off</span>
+      </div>
+    </div>
+
     <header class="topo">
       <div class="wrap topo__in">
         <a href="/" class="topo__logo" aria-label="LL Original, página inicial">
@@ -106,6 +112,9 @@ const ano = new Date().getFullYear();
             <Icon name="whatsapp" /> WhatsApp
           </a>
         </nav>
+        <a class="btn topo__fixo" href={waLink(MSG.orcamento)} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+          <Icon name="whatsapp" /> Faça sua camisa
+        </a>
         <button class="topo__burger" aria-controls="menu" aria-expanded="false" aria-label="Abrir menu">
           <Icon name="menu" />
         </button>
@@ -167,6 +176,17 @@ const ano = new Date().getFullYear();
         m?.classList.toggle('is-open', !open);
         document.body.style.overflow = open ? '' : 'hidden';
       });
+      // Home: quando a hero sai da tela, o botão principal ("Faça sua camisa") aparece fixo no cabeçalho
+      const hero = document.querySelector('[data-hero]');
+      const fixo = document.querySelector<HTMLAnchorElement>('.topo__fixo');
+      if (hero && fixo && 'IntersectionObserver' in window) {
+        new IntersectionObserver(([e]) => {
+          const passou = !e.isIntersecting;
+          document.documentElement.classList.toggle('passou-hero', passou);
+          fixo.tabIndex = passou ? 0 : -1;
+          fixo.setAttribute('aria-hidden', String(!passou));
+        }, { rootMargin: '-72px 0px 0px 0px' }).observe(hero);
+      }
       // Categorias: fecha ao clicar fora ou apertar Esc (no desktop é um painel suspenso)
       const cat = document.querySelector<HTMLDetailsElement>('.cat');
       document.addEventListener('click', (ev) => {
@@ -178,6 +198,13 @@ const ano = new Date().getFullYear();
 </html>
 
 <style>
+  :global(:root) { --tarja-h: 34px; --topo-h: 72px; }
+  .tarja { background: #000; border-bottom: 1px solid var(--line); height: var(--tarja-h); display: flex; align-items: center; font-size: 11px; color: #cfcfcf; }
+  .tarja__in { display: flex; justify-content: center; gap: 10px; white-space: nowrap; overflow: hidden; }
+  @media (max-width: 420px) { .tarja { font-size: 10px; letter-spacing: .02em; } .tarja__in { gap: 6px; } }
+  .topo__fixo { display: none; min-height: 42px; padding: 0 16px; font-size: 13px; }
+  :global(.passou-hero) .topo__fixo { display: inline-flex; }
+  :global(.passou-hero) .topo__cta { display: none; }
   .topo { position: sticky; top: 0; z-index: 50; background: rgba(0,0,0,.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
   .topo__in { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 24px; }
   .topo__logo img { height: 44px; width: auto; }
@@ -206,6 +233,9 @@ const ano = new Date().getFullYear();
 
   @media (max-width: 920px) {
     .topo__burger { display: block; }
+    .topo__in { gap: 12px; }
+    .topo__fixo { min-height: 38px; padding: 0 12px; font-size: 12px; margin-left: auto; }
+    :global(.passou-hero) .topo__cta { display: inline-flex; }
     .topo__nav {
       position: fixed; top: 72px; left: 0; right: 0; height: calc(100dvh - 72px); background: var(--bg); flex-direction: column; align-items: stretch;
       gap: 0; padding: 24px var(--gutter); display: none; overflow-y: auto;
