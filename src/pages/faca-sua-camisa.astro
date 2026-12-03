@@ -184,7 +184,7 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
     }
     const unit = f[mod];
     total.textContent = fmt(unit * qtd);
-    det.textContent = `${qtd} × ${fmt(unit)} · ${nomes[mod]} · sem frete`;
+    det.textContent = `${qtd} × ${fmt(unit)} · ${nomes[mod]} · frete à parte`;
   }
   form.addEventListener('input', estimar);
   estimar();
