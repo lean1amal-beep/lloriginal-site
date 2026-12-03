@@ -23,10 +23,11 @@ type CotacaoME = {
 
 export type OpcaoFrete = { servico: string; preco: number | null; texto?: string; obs?: string; prazoDias?: number };
 
-const json = (dados: unknown, status = 200, cache = status === 200) =>
+// Sem cache: cotação muda e uma resposta antiga (ex.: antes do token) não pode ficar presa no navegador.
+const json = (dados: unknown, status = 200, _cache = false) =>
   new Response(JSON.stringify(dados), {
     status,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': cache ? 'public, max-age=600' : 'no-store' },
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
   });
 
 export const cotarFrete = async (request: Request, env: Env) => {

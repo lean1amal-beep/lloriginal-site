@@ -212,7 +212,7 @@ const jsonld = {
       const q = Math.max(1, parseInt(qtdIn.value) || 1);
       freteRes.innerHTML = '<p class="meta nota">Calculando…</p>';
       try {
-        const r = await fetch(`/api/frete?cep=${cep}&qtd=${q}`);
+        const r = await fetch(`/api/frete?cep=${cep}&qtd=${q}&v=2`, { cache: 'no-store' });
         const d = await r.json() as { opcoes?: OpFrete[]; producaoDiasUteis?: number };
         const ops = d.opcoes ?? [];
         const prod = d.producaoDiasUteis ?? 10;
