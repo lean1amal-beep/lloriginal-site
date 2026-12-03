@@ -9,7 +9,7 @@ export const SITE = {
   nome: 'LL Original',
   url: 'https://lloriginal.com.br',
   descricao:
-    'Camiseta pra quem vive música de verdade, feita por quem está dentro da cena. Estampas autorais e merch personalizado pra bandas e coletivos, no Rio de Janeiro.',
+    'Camiseta pra quem ama a música. Estampas prontas ou personalizadas, do jeito que você imaginou. Merch pra banda, DJ e artista, a partir de 1 peça, no Rio de Janeiro.',
   // ATENÇÃO: trocar pelo número novo da Nio quando estiver ativo (só dígitos, com 55 + DDD).
   whatsapp: '5521967152172',
   whatsappExibicao: '(21) 96715-2172',

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="Camiseta preta com a área da estampa marcada: sua arte aqui">
+  <rect width="800" height="800" fill="#e9e9e9"/>
+  <!-- cabide -->
+  <path d="M400 92 q0 -22 16 -22 q16 0 16 16 q0 12 -14 18 l-18 10" fill="none" stroke="#9a9a9a" stroke-width="4" stroke-linecap="round"/>
+  <!-- camiseta -->
+  <path d="M290 132 L196 168 L104 286 L190 352 L232 304 L232 708 L568 708 L568 304 L610 352 L696 286 L604 168 L510 132 Q400 190 290 132 Z" fill="#0d0d0d"/>
+  <path d="M290 132 Q400 190 510 132" fill="none" stroke="#262626" stroke-width="6"/>
+  <!-- área da estampa -->
+  <rect x="290" y="262" width="220" height="250" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="10 8"/>
+  <g stroke="#ffffff" stroke-width="3" fill="none">
+    <path d="M280 276 V252 H304"/><path d="M496 252 H520 V276"/>
+    <path d="M280 498 V522 H304"/><path d="M496 522 H520 V498"/>
+  </g>
+  <line x1="400" y1="352" x2="400" y2="372" stroke="#fff" stroke-width="2"/>
+  <line x1="390" y1="362" x2="410" y2="362" stroke="#fff" stroke-width="2"/>
+  <text x="400" y="410" text-anchor="middle" fill="#ffffff" font-family="IBM Plex Mono, monospace" font-size="20" letter-spacing="3">SUA ARTE</text>
+  <text x="400" y="438" text-anchor="middle" fill="#ffffff" font-family="IBM Plex Mono, monospace" font-size="20" letter-spacing="3">AQUI</text>
+</svg>

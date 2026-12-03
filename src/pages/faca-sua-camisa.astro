@@ -9,13 +9,13 @@ import { waLink, MSG } from '../lib/whatsapp';
 const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Number.isFinite(f.max) ? f.max : 99999 })));
 ---
 <Base
-  titulo="Faça sua camisa: merch pra banda e camisa personalizada"
+  titulo="Faça sua camisa: camisa personalizada e merch pra banda"
   descricao={`Camisa personalizada e merch pra banda no Rio de Janeiro. A partir de 1 peça, ${brl(FAIXAS_ENCOMENDA.at(-1)!.basica)} por peça em pedidos de 10+. Estampa em DTF, produção em até ${CONDICOES.prazoDiasUteis} dias úteis.`}
 >
   <section class="wrap topo-pag">
     <p class="meta label">[01] Encomenda personalizada</p>
     <h1>Faça sua camisa.</h1>
-    <p class="lead">Merch pra banda, camisa de coletivo, evento, presente. A partir de 1 peça, e quanto mais peças, menor o preço de cada uma.</p>
+    <p class="lead">Merch pra banda, DJ, artista, festa, fã-clube ou escola de música. Do jeito que você imaginou, a partir de 1 peça.</p>
   </section>
 
   <!-- PREÇOS -->
@@ -23,7 +23,7 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
     <div class="wrap duas">
       <div>
         <p class="meta label">Preço por peça</p>
-        <h2>Volume é a alavanca.</h2>
+        <h2>Quanto mais peças,<br />menor o preço.</h2>
         <p class="lead" style="margin-top:20px">O preço de 10 peças ou mais vale também pra banda que revende o merch nos próprios shows.</p>
       </div>
       <div>
@@ -130,7 +130,7 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
     <section class="section" id="portfolio">
       <div class="wrap">
         <p class="meta label">Portfólio</p>
-        <h2>Feito pra quem toca.</h2>
+        <h2>Trabalhos feitos.</h2>
         <div class="portfolio">
           {PORTFOLIO.map((t) => (
             <figure class="hud">

@@ -11,7 +11,7 @@ interface Props {
   jsonld?: object | object[];
 }
 const { titulo, descricao = SITE.descricao, imagem = '/og.jpg', jsonld } = Astro.props;
-const tituloFinal = titulo ? `${titulo} · ${SITE.nome}` : `${SITE.nome} · Camiseta pra quem vive música`;
+const tituloFinal = titulo ? `${titulo} · ${SITE.nome}` : `${SITE.nome} · Camiseta pra quem ama a música`;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const ogImg = new URL(imagem, SITE.url).href;
 const path = Astro.url.pathname;
@@ -88,7 +88,7 @@ const ano = new Date().getFullYear();
       <div class="wrap rodape__grid">
         <div class="rodape__marca">
           <img src="/logo-branco.png" alt="LL Original" width="120" height="87" loading="lazy" />
-          <p class="meta" style="margin-top:20px">Feita por quem está dentro da cena.<br />{SITE.cidade} · Brasil</p>
+          <p class="meta" style="margin-top:20px">Camiseta pra quem ama a música.<br />{SITE.cidade} · Brasil</p>
         </div>
         <div>
           <p class="meta label">Loja</p>

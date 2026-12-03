@@ -167,7 +167,7 @@ export const ESTAMPAS: Estampa[] = [
     descricao: 'Esqueleto alado empunhando a guitarra, em traço preto sobre camisa branca.',
     imagem: img('camisa-guitar-hero-angel-branca'),
     linha: 'estampa', cor: 'branca', fotoModelagem: 'basica',
-    generos: ['rock'], temas: ['games'], publicos: ['pra-musico'],
+    generos: ['rock'], temas: ['games', 'equipamentos'], publicos: ['pra-musico'],
   },
   {
     id: 'camisa-eyes',
