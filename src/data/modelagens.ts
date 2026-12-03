@@ -53,9 +53,9 @@ export const MODELAGENS: Modelagem[] = [
       { tamanho: 'G', largura: 58, comprimento: 75, manga: 26 },
       { tamanho: 'GG', largura: 61, comprimento: 77, manga: 27 },
       { tamanho: 'G1', largura: 64, comprimento: 80, manga: 28 },
-      { tamanho: 'G2' },
-      { tamanho: 'G3' },
-    ], // P–GG: Over Suedine; G1: Over Americana (catálogo não traz G2/G3)
+      { tamanho: 'G2', largura: 67, comprimento: 82, manga: 29 },
+      { tamanho: 'G3', largura: 70, comprimento: 84, manga: 30 },
+    ], // P–GG: Over Suedine; G1: Over Americana; G2/G3: estimados pela progressão (+3 largura, +2 comprimento, +1 manga)
     nota: 'Caimento largo e ombro caído. Linha Suedine.',
   },
   {
