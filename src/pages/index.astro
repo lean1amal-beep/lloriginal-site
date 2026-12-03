@@ -2,18 +2,15 @@
 import Base from '../layouts/Base.astro';
 import ProductCard from '../components/ProductCard.astro';
 import Icon from '../components/Icon.astro';
-import { ESTAMPAS, estampasDaTag } from '../data/estampas';
+import { ESTAMPAS } from '../data/estampas';
 import { FEEDBACKS } from '../data/feedbacks';
 import { PORTFOLIO } from '../data/portfolio';
 import Portfolio from '../components/Portfolio.astro';
-import { tagPorSlug } from '../data/taxonomia';
 import { FAIXAS_ENCOMENDA, CONDICOES, brl } from '../config';
 import { waLink, MSG } from '../lib/whatsapp';
 import { HERO } from '../data/hero';
 
 const destaques = ESTAMPAS.filter((e) => e.destaque).slice(0, 8);
-const equipamentos = estampasDaTag('equipamentos').slice(0, 4);
-const equipTag = tagPorSlug('equipamentos')!;
 const menorPreco = FAIXAS_ENCOMENDA.at(-1)!.basica;
 
 const tickerItens = [
@@ -27,10 +24,10 @@ const tickerItens = [
 
 const vantagens = [
   { t: 'A partir de 1 peça', d: 'Sem pedido mínimo. Uma camisa só ou o merch da turnê inteira.' },
+  { t: 'Você manda a arte ou a ideia', d: 'Arte pronta, rascunho ou só a referência. A gente prepara pra estampa.' },
   { t: 'Prévia antes de produzir', d: 'Você vê o mockup da estampa na camisa e aprova antes de qualquer coisa.' },
   { t: 'Preço cai com a quantidade', d: `De ${brl(FAIXAS_ENCOMENDA[0].basica)} por peça até ${brl(menorPreco)} em pedidos de 10 ou mais.` },
   { t: `Pronta em até ${CONDICOES.prazoDiasUteis} dias úteis`, d: 'Contados a partir do pagamento e da arte aprovada.' },
-  { t: `${CONDICOES.descontoPrimeiraCompra}% off na primeira compra`, d: `Pix ou cartão. Acima de ${brl(CONDICOES.parcelamentoCorte)}, ${CONDICOES.parcelasSemJuros}x sem juros.` },
 ];
 ---
 <Base>
@@ -86,11 +83,17 @@ const vantagens = [
     </div>
   </div>
 
-  <!-- VANTAGENS -->
+  <!-- PERSONALIZADA: como funciona -->
   <section class="section">
     <div class="wrap">
-      <p class="meta label">Como a LL trabalha</p>
-      <h2 class="sec-titulo">Simples assim.</h2>
+      <div class="sec-head">
+        <div>
+          <p class="meta label">Personalizada</p>
+          <h2>Quer uma estampa só sua?</h2>
+          <p class="lead vant-lead">Merch pra banda, DJ e artista, camisa pra festa ou fã-clube. Simples assim:</p>
+        </div>
+        <a class="btn btn--ghost" href="/faca-sua-camisa/">Montar orçamento <Icon name="arrow" /></a>
+      </div>
       <ul class="vantagens">
         {vantagens.map((v, i) => (
           <li>
@@ -103,53 +106,14 @@ const vantagens = [
     </div>
   </section>
 
-  <!-- LINHA EQUIPAMENTOS -->
-  {equipamentos.length > 0 && (
-    <section class="section gridlines">
-      <div class="wrap equip">
-        <div class="equip__txt">
-          <p class="meta label">Linha</p>
-          <h2>Equipamentos.</h2>
-          <p class="lead">{equipTag.intro}</p>
-          <ul class="equip__lista meta">
-            <li>■ DJ</li><li>■ Guitarra e baixo</li><li>■ Bateria</li><li>■ Estúdio e produção</li><li>■ Técnico de som</li>
-          </ul>
-          <a class="btn" href="/camisetas/equipamentos/">Ver a linha <Icon name="arrow" /></a>
-        </div>
-        <div class="grid equip__grid">
-          {equipamentos.map((e) => <ProductCard e={e} />)}
-        </div>
-      </div>
-    </section>
-  )}
-
-  <!-- PERSONALIZADAS (discreto) -->
-  <section class="section">
-    <div class="wrap">
-      <div class="person hud">
-        <div class="person__txt">
-          <p class="meta label">Personalizada</p>
-          <h2>Quer uma estampa só sua?</h2>
-          <p>Merch pra banda, DJ e artista, camisa pra festa ou fã-clube. Você manda a arte ou a ideia, a gente estampa.</p>
-        </div>
-        <ul class="person__fatos meta">
-          <li>■ A partir de 1 peça</li>
-          <li>■ Prévia antes de produzir</li>
-          <li>■ <b>{brl(menorPreco)}</b> / peça em 10+</li>
-        </ul>
-        <a class="btn btn--ghost" href="/faca-sua-camisa/">Montar orçamento <Icon name="arrow" /></a>
-      </div>
-    </div>
-  </section>
-
   <!-- TRABALHOS + FEEDBACKS -->
   {PORTFOLIO.some((t) => t.destaque) && (
     <section class="section">
       <div class="wrap">
         <div class="sec-head">
           <div>
-            <p class="meta label">Feito pela LL</p>
-            <h2>Saiu da prensa.</h2>
+            <p class="meta label">Portfólio</p>
+            <h2>Feito por nós.</h2>
           </div>
           <a class="btn btn--ghost" href="/faca-sua-camisa/">Faça a sua <Icon name="arrow" /></a>
         </div>
@@ -161,8 +125,8 @@ const vantagens = [
   {FEEDBACKS.length > 0 && (
     <section class="section">
       <div class="wrap">
-        <p class="meta label">Quem já pediu</p>
-        <h2 class="sec-titulo">Direto do WhatsApp.</h2>
+        <p class="meta label">Feedbacks</p>
+        <h2 class="sec-titulo">Quem já testou a qualidade.</h2>
         <ul class="feedbacks">
           {FEEDBACKS.map((f) => (
             <li class="hud">
@@ -222,16 +186,9 @@ const vantagens = [
 
   .sec-titulo { margin-bottom: 48px; }
 
-  .person { border: 1px solid var(--line-2); padding: clamp(24px, 4vw, 40px); display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 24px 40px; align-items: center; }
-  .person__txt { display: flex; flex-direction: column; gap: 12px; }
-  .person__txt .label { margin: 0; }
-  .person__txt h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
-  .person__txt p:not(.label) { color: var(--muted); max-width: 52ch; }
-  .person__fatos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-  .person__fatos b { color: var(--fg); }
-  @media (max-width: 900px) { .person { grid-template-columns: minmax(0, 1fr); align-items: start; } .person .btn { justify-self: start; } }
   .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 40px; }
 
+  .vant-lead { margin-top: 12px; }
   .vantagens { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--line-2); border: 1px solid var(--line-2); }
   .vantagens li { background: var(--bg); padding: 26px 22px; display: flex; flex-direction: column; gap: 12px; }
   .vantagens h3 { font-size: 1.15rem; }
@@ -240,12 +197,6 @@ const vantagens = [
   @media (max-width: 700px) { .vantagens { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 460px) { .vantagens { grid-template-columns: 1fr; } }
 
-  .equip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
-  .equip__txt { display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
-  .equip__txt .label { margin-bottom: 0; }
-  .equip__lista { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
-  .equip__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  @media (max-width: 860px) { .equip { grid-template-columns: minmax(0, 1fr); } }
 
   .feedbacks { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
   .feedbacks li { border: 1px solid var(--line-2); padding: 28px 24px 22px; display: flex; flex-direction: column; gap: 20px; justify-content: space-between; }
