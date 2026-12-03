@@ -47,7 +47,7 @@ export const HERO_PADRAO: Hero = {
   focoMobile: '42% 30%',
   titulo: 'Camiseta pra quem ama a música.',
   apoio: 'Estampas prontas ou personalizadas, do jeito que você imaginou.',
-  principal: { rotulo: 'Faça sua camisa', href: '/faca-sua-camisa/' },
+  principal: { rotulo: 'Faça sua camisa', href: '/faca-sua-camisa/#orcamento' },
   secundario: { rotulo: 'Ver estampas', href: '/estampas/' },
   credito: 'Foto: @_erikamarcondi',
 };
@@ -64,7 +64,7 @@ export const CAMPANHA: Hero | null = {
   titulo: 'O presente perfeito pra quem ama música.',
   apoio: `Leve 2 Básicas por R$\u00a0${P.basica.combo2} ou 2 Oversized por R$\u00a0${P.oversized.combo2}. Primeira compra tem ${CONDICOES.descontoPrimeiraCompra}% off.`,
   principal: { rotulo: 'Escolher presente', href: '/estampas/' },
-  secundario: { rotulo: 'Faça sua camisa', href: '/faca-sua-camisa/' },
+  secundario: { rotulo: 'Faça sua camisa', href: '/faca-sua-camisa/#orcamento' },
 };
 
 export const HERO: Hero = CAMPANHA ?? HERO_PADRAO;

@@ -262,6 +262,8 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
 </script>
 
 <style>
+  /* Quem clica em "Faça sua camisa" cai direto no "Monte seu pedido" (sem o respiro da seção e sem ficar atrás do cabeçalho) */
+  #orcamento { scroll-margin-top: calc(var(--topo-h, 72px) + 12px - clamp(64px, 10vw, 128px)); }
   .topo-pag { padding-block: clamp(56px, 9vw, 112px) clamp(40px, 6vw, 72px); display: flex; flex-direction: column; gap: 24px; }
   .duas { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(32px, 6vw, 88px); align-items: start; }
   @media (max-width: 860px) { .duas { grid-template-columns: 1fr; } }
