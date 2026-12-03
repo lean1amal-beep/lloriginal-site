@@ -58,11 +58,6 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
         <p class="meta label">Orçamento</p>
         <h2>Monte seu pedido.</h2>
         <p class="lead" style="margin-top:20px">Preencha o básico e o WhatsApp abre com a mensagem pronta. A gente responde com o valor final, frete e prazo.</p>
-        <div class="estimativa hud" aria-live="polite">
-          <span class="meta">Estimativa</span>
-          <strong id="est-total">—</strong>
-          <span class="meta" id="est-detalhe">Escolha modelagem e quantidade</span>
-        </div>
       </div>
 
       <form class="form" id="form-orc" data-faixas={faixasJson} data-wa={SITE.whatsapp}>
@@ -165,29 +160,9 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
 
 <script>
   const form = document.getElementById('form-orc') as HTMLFormElement;
-  const faixas = JSON.parse(form.dataset.faixas!) as { min: number; max: number; basica: number; oversized: number }[];
   const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  const total = document.getElementById('est-total')!;
-  const det = document.getElementById('est-detalhe')!;
   const nomes: Record<string, string> = {};
   form.querySelectorAll<HTMLOptionElement>('[name=modelagem] option').forEach((o) => (nomes[o.value] = o.text));
-
-  function estimar() {
-    const mod = (form.elements.namedItem('modelagem') as HTMLSelectElement).value;
-    const qtd = Math.max(0, parseInt((form.elements.namedItem('qtd') as HTMLInputElement).value) || 0);
-    const f = faixas.find((x) => qtd >= x.min && qtd <= x.max);
-    if (!qtd || !f) { total.textContent = '—'; det.textContent = 'Informe a quantidade'; return; }
-    if (mod !== 'basica' && mod !== 'oversized') {
-      total.textContent = 'Sob consulta';
-      det.textContent = `${qtd} peça${qtd > 1 ? 's' : ''} · ${nomes[mod]}`;
-      return;
-    }
-    const unit = f[mod];
-    total.textContent = fmt(unit * qtd);
-    det.textContent = `${qtd} × ${fmt(unit)} · ${nomes[mod]} · frete à parte`;
-  }
-  form.addEventListener('input', estimar);
-  estimar();
 
   // ---------- Frete (Worker /api/frete → Melhor Envio) ----------
   type OpFrete = { servico: string; preco: number | null; texto?: string; obs?: string; prazoDias?: number };
@@ -279,8 +254,6 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
   .precos td { font-size: 16px; }
   .notas { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 10px; text-transform: none; letter-spacing: .02em; font-size: 13px; }
 
-  .estimativa { margin-top: 36px; border: 1px solid var(--line-2); padding: 24px; display: flex; flex-direction: column; gap: 8px; background: var(--bg); }
-  .estimativa strong { font-size: clamp(2rem, 4vw, 2.8rem); letter-spacing: -.03em; line-height: 1; }
   .form { display: grid; gap: 18px; background: var(--bg); border: 1px solid var(--line-2); padding: clamp(20px, 3vw, 32px); }
   .linha2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   @media (max-width: 420px) { .linha2 { grid-template-columns: 1fr; } }
