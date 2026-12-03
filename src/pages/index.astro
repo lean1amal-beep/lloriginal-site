@@ -6,7 +6,7 @@ import { ESTAMPAS } from '../data/estampas';
 import { PRINTS } from '../data/feedbacks';
 import { PORTFOLIO } from '../data/portfolio';
 import Portfolio from '../components/Portfolio.astro';
-import { FAIXAS_ENCOMENDA, CONDICOES, brl } from '../config';
+import { FAIXAS_ENCOMENDA, CONDICOES, PRECO_PROPRIA, brl } from '../config';
 import { HERO, CAMPANHA } from '../data/hero';
 import { PRAZO_NATAL } from '../config';
 
@@ -19,6 +19,12 @@ const tickerItens = [
   `${CONDICOES.descontoPrimeiraCompra}% off na primeira compra`,
   'Merch pra banda, DJ e artista',
   `Acima de ${brl(CONDICOES.parcelamentoCorte)}: ${CONDICOES.parcelasSemJuros}x sem juros`,
+];
+
+const passos = [
+  { t: 'Escolha a estampa', d: 'Veja o catálogo, escolha a modelagem e o tamanho. Na dúvida, o guia de medidas ajuda.' },
+  { t: 'Feche no WhatsApp', d: `O botão da estampa já manda o pedido pronto. Pague no Pix, débito ou crédito, em até ${CONDICOES.parcelasSemJuros}x sem juros acima de ${brl(CONDICOES.parcelamentoCorte)}.` },
+  { t: 'Receba em casa', d: `Produção em até ${CONDICOES.prazoDiasUteis} dias úteis. Uber Moto no Rio e Correios pro resto do Brasil.` },
 ];
 
 const vantagens = [
@@ -65,12 +71,24 @@ const vantagens = [
       <div class="sec-head">
         <div>
           <p class="meta label">Estampas LL</p>
-          <h2>Em destaque</h2>
+          <h2>{CAMPANHA ? 'Pra dar de presente.' : 'Mais pedidas.'}</h2>
         </div>
         <a class="btn btn--ghost" href="/estampas/">Catálogo completo <Icon name="arrow" /></a>
       </div>
       <div class="grid">
         {destaques.map((e) => <ProductCard e={e} />)}
+      </div>
+
+      <div class="passos">
+        <p class="meta label">Como comprar</p>
+        <ol>
+          {passos.map((p, i) => (
+            <li>
+              <span class="meta">{String(i + 1).padStart(2, '0')}</span>
+              <div><h3>{p.t}</h3><p>{p.d}</p></div>
+            </li>
+          ))}
+        </ol>
       </div>
     </div>
   </section>
@@ -144,9 +162,42 @@ const vantagens = [
     </section>
   )}
 
+  <!-- CHAMADA FINAL -->
+  <section class="section final">
+    <div class="wrap final__in">
+      <p class="meta label">{CAMPANHA ? 'Natal LL' : 'LL Original'}</p>
+      <h2>{CAMPANHA ? 'Já sabe o que vai dar de presente?' : 'Bora vestir o que você ouve?'}</h2>
+      <p class="lead">{`2 Básicas por R$\u00a0${PRECO_PROPRIA.basica.combo2} · 2 Oversized por R$\u00a0${PRECO_PROPRIA.oversized.combo2} · ${CONDICOES.descontoPrimeiraCompra}% off na primeira compra`}</p>
+      {CAMPANHA && PRAZO_NATAL && <p class="meta final__prazo" data-ate={PRAZO_NATAL.ate}>■ {PRAZO_NATAL.curto}</p>}
+      <div class="final__botoes">
+        <a class="btn" href="/estampas/">Escolher minha estampa <Icon name="arrow" /></a>
+        <a class="btn btn--ghost" href="/faca-sua-camisa/">Faça sua camisa <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
 </Base>
 
 <style>
+  /* COMO COMPRAR (estampas prontas) */
+  .passos { margin-top: 56px; }
+  .passos .label { margin: 0 0 18px; }
+  .passos ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line-2); border: 1px solid var(--line-2); }
+  .passos li { background: var(--bg); padding: 24px 22px; display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; }
+  .passos li > .meta { font-size: 13px; padding-top: 4px; }
+  .passos h3 { font-size: 1.15rem; margin-bottom: 6px; }
+  .passos p { color: var(--muted); font-size: 15px; }
+  @media (max-width: 760px) { .passos ol { grid-template-columns: 1fr; } }
+
+  /* CHAMADA FINAL */
+  .final { border-top: 1px solid var(--line); }
+  .final__in { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; }
+  .final__in .label { margin: 0; }
+  .final__in h2 { max-width: 18ch; }
+  .final__in .lead { color: var(--muted); max-width: 52ch; }
+  .final__prazo { color: #fff; text-transform: none; letter-spacing: .02em; font-size: 13px; }
+  .final__botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
+  @media (max-width: 520px) { .final__botoes { width: 100%; display: grid; } .final__botoes .btn { justify-content: center; } }
   /* HERO */
   .hero { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center;
     min-height: max(560px, calc(100svh - var(--topo-h, 72px) - var(--tarja-h, 34px))); border-bottom: 1px solid var(--line); }

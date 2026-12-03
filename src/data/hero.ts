@@ -15,7 +15,9 @@
  * - modo 'direita': no desktop a foto ocupa só o lado direito (bom pra foto em pé).
  *   modo 'cheia': a arte cobre a tela inteira (bom pra arte de campanha 16:9).
  */
-import { waLink, MSG } from '../lib/whatsapp';
+import { PRECO_PROPRIA, CONDICOES } from '../config';
+
+const P = PRECO_PROPRIA;
 
 export type Botao = { rotulo: string; href: string };
 export type Hero = {
@@ -45,7 +47,7 @@ export const HERO_PADRAO: Hero = {
   focoMobile: '42% 30%',
   titulo: 'Camiseta pra quem ama a música.',
   apoio: 'Estampas prontas ou personalizadas, do jeito que você imaginou.',
-  principal: { rotulo: 'Faça sua camisa', href: waLink(MSG.orcamento) },
+  principal: { rotulo: 'Faça sua camisa', href: '/faca-sua-camisa/' },
   secundario: { rotulo: 'Ver estampas', href: '/estampas/' },
   credito: 'Foto: @_erikamarcondi',
 };
@@ -60,9 +62,9 @@ export const CAMPANHA: Hero | null = {
   focoMobile: '50% 20%',
   etiqueta: 'Natal LL',
   titulo: 'O presente perfeito pra quem ama música.',
-  apoio: 'Escolha suas estampas preferidas. Levando 2 peças, você tem desconto.',
+  apoio: `Leve 2 Básicas por R$\u00a0${P.basica.combo2} ou 2 Oversized por R$\u00a0${P.oversized.combo2}. Primeira compra tem ${CONDICOES.descontoPrimeiraCompra}% off.`,
   principal: { rotulo: 'Escolher presente', href: '/estampas/' },
-  secundario: { rotulo: 'Faça sua camisa', href: waLink(MSG.orcamento) },
+  secundario: { rotulo: 'Faça sua camisa', href: '/faca-sua-camisa/' },
 };
 
 export const HERO: Hero = CAMPANHA ?? HERO_PADRAO;
