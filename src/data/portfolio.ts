@@ -26,6 +26,7 @@ export const PORTFOLIO: Trabalho[] = [
     imagem: '/portfolio/dj-brinquinho.webp',
     alt: 'DJ Brinquinho sorrindo atrás da controladora, vestindo camisa marrom com estampa Technics feita pela LL',
     largura: 628, altura: 820,
+    destaque: true,
   },
   {
     tipo: 'Merch de banda · no palco',
