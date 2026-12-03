@@ -3,6 +3,8 @@ import '../styles/global.css';
 import { SITE, CONDICOES } from '../config';
 import { waLink, MSG } from '../lib/whatsapp';
 import Icon from '../components/Icon.astro';
+import { TAXONOMIA, type Eixo } from '../data/taxonomia';
+import { estampasDaTag } from '../data/estampas';
 
 interface Props {
   titulo?: string;
@@ -23,6 +25,12 @@ const nav = [
   { href: '/como-comprar/', rotulo: 'Como comprar' },
   { href: '/sobre/', rotulo: 'Sobre' },
 ];
+
+// Menu de categorias: só tags que têm pelo menos uma estampa (as outras não geram página).
+const categorias = (Object.keys(TAXONOMIA) as Eixo[])
+  .map((eixo) => ({ nome: TAXONOMIA[eixo].nome, tags: TAXONOMIA[eixo].tags.filter((t) => estampasDaTag(t.slug).length > 0) }))
+  .filter((g) => g.tags.length > 0);
+const emCategoria = path.startsWith('/camisetas/');
 
 const org = {
   '@context': 'https://schema.org',
@@ -68,7 +76,31 @@ const ano = new Date().getFullYear();
         </a>
         <nav class="topo__nav" id="menu" aria-label="Principal">
           {nav.map((i) => (
-            <a href={i.href} aria-current={path.startsWith(i.href) ? 'page' : undefined}>{i.rotulo}</a>
+            <Fragment>
+              <a href={i.href} aria-current={path.startsWith(i.href) ? 'page' : undefined}>{i.rotulo}</a>
+              {i.href === '/estampas/' && (
+                <details class="cat">
+                  <summary aria-current={emCategoria ? 'page' : undefined}>Categorias <span class="cat__seta" aria-hidden="true">▾</span></summary>
+                  <div class="cat__painel">
+                    <div class="wrap cat__grid">
+                      {categorias.map((g) => (
+                        <div>
+                          <p class="meta label">{g.nome}</p>
+                          <ul>
+                            {g.tags.map((t) => (
+                              <li><a href={`/camisetas/${t.slug}/`} aria-current={path === `/camisetas/${t.slug}/` ? 'page' : undefined}>{t.rotulo}</a></li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                      <div class="cat__todas">
+                        <a class="btn btn--ghost" href="/estampas/">Ver todas as estampas <Icon name="arrow" /></a>
+                      </div>
+                    </div>
+                  </div>
+                </details>
+              )}
+            </Fragment>
           ))}
           <a class="btn topo__cta" href={waLink(MSG.geral)} target="_blank" rel="noopener">
             <Icon name="whatsapp" /> WhatsApp
@@ -135,6 +167,12 @@ const ano = new Date().getFullYear();
         m?.classList.toggle('is-open', !open);
         document.body.style.overflow = open ? '' : 'hidden';
       });
+      // Categorias: fecha ao clicar fora ou apertar Esc (no desktop é um painel suspenso)
+      const cat = document.querySelector<HTMLDetailsElement>('.cat');
+      document.addEventListener('click', (ev) => {
+        if (cat?.open && !cat.contains(ev.target as Node) && !m?.classList.contains('is-open')) cat.open = false;
+      });
+      document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && cat) cat.open = false; });
     </script>
   </body>
 </html>
@@ -150,6 +188,20 @@ const ano = new Date().getFullYear();
   }
   .topo__nav a:not(.btn):hover, .topo__nav a[aria-current='page'] { color: var(--fg); border-color: var(--fg); }
   .topo__cta { min-height: 42px; padding: 0 16px; font-size: 13px; }
+  .cat summary {
+    list-style: none; cursor: pointer; font: 500 13px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+    padding-block: 8px; border-bottom: 1px solid transparent; display: flex; align-items: center; gap: 6px; user-select: none;
+  }
+  .cat summary::-webkit-details-marker { display: none; }
+  .cat summary:hover, .cat[open] summary, .cat summary[aria-current='page'] { color: var(--fg); border-color: var(--fg); }
+  .cat__seta { font-size: 10px; transition: transform .2s; }
+  .cat[open] .cat__seta { transform: rotate(180deg); }
+  .cat__painel { position: absolute; top: 72px; left: 0; right: 0; background: var(--bg); border-bottom: 1px solid var(--line-2); padding-block: 36px 40px; }
+  .cat__grid { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 32px; align-items: start; }
+  .cat ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 4px; }
+  .topo__nav .cat li a { display: inline-block; font: 500 17px/1.2 var(--sans); text-transform: none; letter-spacing: -.01em; color: var(--fg); padding: 6px 0; }
+  .topo__nav .cat li a:hover, .topo__nav .cat li a[aria-current='page'] { border-color: var(--fg); }
+  .topo__nav .cat .btn { color: var(--fg); }
   .topo__burger { display: none; background: none; border: 0; color: var(--fg); width: 44px; height: 44px; padding: 10px; cursor: pointer; }
 
   @media (max-width: 920px) {
@@ -161,6 +213,14 @@ const ano = new Date().getFullYear();
     .topo__nav.is-open { display: flex; }
     .topo__nav a:not(.btn) { font-size: 22px; font-family: var(--sans); text-transform: none; letter-spacing: -.01em; color: var(--fg); padding: 20px 0; border-bottom: 1px solid var(--line); }
     .topo__cta { margin-top: 24px; min-height: 56px; font-size: 15px; }
+    .cat { border-bottom: 1px solid var(--line); }
+    .cat summary { font: 400 22px/1 var(--sans); text-transform: none; letter-spacing: -.01em; color: var(--fg); padding: 20px 0; border: 0; justify-content: space-between; }
+    .cat__seta { font-size: 14px; }
+    .cat__painel { position: static; border: 0; padding: 0 0 20px; background: none; }
+    .cat__painel .wrap { padding: 0; }
+    .cat__grid { grid-template-columns: 1fr 1fr; gap: 24px 16px; }
+    .cat__todas { grid-column: 1 / -1; }
+    .topo__nav .cat li a { font-size: 16px; padding: 5px 0; border: 0; }
   }
 
   .rodape { border-top: 1px solid var(--line); margin-top: 0; padding-top: 64px; }

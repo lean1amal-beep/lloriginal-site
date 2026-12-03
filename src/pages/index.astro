@@ -12,7 +12,7 @@ import { waLink, MSG } from '../lib/whatsapp';
 
 const destaques = ESTAMPAS.filter((e) => e.destaque).slice(0, 8);
 const fotoEstampas = ESTAMPAS.find((e) => e.id === 'camisa-stereo-sound')!;
-const equipamentos = estampasDaTag('equipamentos').filter((e) => e.id !== 'camisa-technics').slice(0, 4);
+const equipamentos = estampasDaTag('equipamentos').slice(0, 4);
 const equipTag = tagPorSlug('equipamentos')!;
 const quemUsa = PORTFOLIO.find((t) => t.cliente === 'DJ Brinquinho');
 const menorPreco = FAIXAS_ENCOMENDA.at(-1)!.basica;
@@ -127,12 +127,6 @@ const vantagens = [
             <li>■ DJ</li><li>■ Guitarra e baixo</li><li>■ Bateria</li><li>■ Estúdio e produção</li><li>■ Técnico de som</li>
           </ul>
           <a class="btn" href="/camisetas/equipamentos/">Ver a linha <Icon name="arrow" /></a>
-          {quemUsa && (
-            <a class="quem-usa hud" href="/estampas/camisa-technics/">
-              <img src={quemUsa.imagem} alt={quemUsa.alt} width={quemUsa.largura} height={quemUsa.altura} loading="lazy" />
-              <span class="meta">Quem usa · <b>{quemUsa.cliente}</b> · estampa Technics <Icon name="arrow" /></span>
-            </a>
-          )}
         </div>
         <div class="grid equip__grid">
           {equipamentos.map((e) => <ProductCard e={e} />)}
@@ -163,6 +157,14 @@ const vantagens = [
         <p class="meta label">Quem já pediu</p>
         <h2 class="sec-titulo">Direto do WhatsApp.</h2>
         <ul class="feedbacks">
+          {quemUsa && (
+            <li class="hud feedbacks__foto">
+              <a href="/estampas/camisa-technics/">
+                <img src={quemUsa.imagem} alt={quemUsa.alt} width={quemUsa.largura} height={quemUsa.altura} loading="lazy" />
+                <span class="meta"><b>{quemUsa.cliente}</b> · usa a estampa Technics <Icon name="arrow" /></span>
+              </a>
+            </li>
+          )}
           {FEEDBACKS.map((f) => (
             <li class="hud">
               <p>“{f.texto}”</p>
@@ -224,16 +226,19 @@ const vantagens = [
   .equip__txt .label { margin-bottom: 0; }
   .equip__lista { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
   .equip__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .quem-usa { display: block; text-decoration: none; margin: 12px 0 0; border: 1px solid var(--line-2); padding: 8px; width: 100%; max-width: 420px; background: var(--bg); }
-  .quem-usa img { width: 100%; height: auto; }
-  .quem-usa .meta { display: flex; align-items: center; gap: 6px; padding: 12px 4px 4px; }
-  .quem-usa :global(svg) { width: 14px; height: 14px; transition: transform .2s; }
-  .quem-usa:hover { border-color: var(--fg); }
-  .quem-usa:hover :global(svg) { transform: translateX(4px); }
   @media (max-width: 860px) { .equip { grid-template-columns: minmax(0, 1fr); } }
 
   .feedbacks { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
   .feedbacks li { border: 1px solid var(--line-2); padding: 28px 24px 22px; display: flex; flex-direction: column; gap: 20px; justify-content: space-between; }
+  .feedbacks .feedbacks__foto { padding: 8px; aspect-ratio: 4 / 5; }
+  @media (min-width: 600px) { .feedbacks .feedbacks__foto { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; } }
+  .feedbacks__foto a { display: flex; flex-direction: column; height: 100%; text-decoration: none; }
+  .feedbacks__foto img { width: 100%; height: 0; flex: 1 1 auto; min-height: 260px; object-fit: cover; object-position: 50% 12%; }
+  .feedbacks__foto .meta { display: block; padding: 12px 4px 4px; }
+  .feedbacks__foto .meta :global(svg) { vertical-align: -2px; margin-left: 4px; }
+  .feedbacks__foto :global(svg) { width: 14px; height: 14px; transition: transform .2s; }
+  .feedbacks__foto:hover { border-color: var(--fg); }
+  .feedbacks__foto:hover :global(svg) { transform: translateX(4px); }
   .feedbacks p { font-size: 1.2rem; line-height: 1.4; letter-spacing: -.01em; }
 
   .final { display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
