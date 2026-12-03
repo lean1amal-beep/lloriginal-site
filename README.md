@@ -32,18 +32,23 @@ Abre em http://localhost:4321
 
 As páginas de coleção (`/camisetas/rock/`, `/camisetas/pra-dj/` etc.) aparecem sozinhas quando a tag tem pelo menos uma estampa.
 
-## Publicar no Cloudflare Pages (grátis, permite uso comercial)
+## Publicar no Cloudflare (Workers, grátis)
 
-1. Suba esta pasta para um repositório no GitHub.
-2. No painel da Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**, e escolha o repositório.
-3. Configuração de build:
-   - Framework preset: **Astro**
-   - Build command: `npm run build`
-   - Output directory: `dist`
-4. Depois do primeiro deploy: **Custom domains → lloriginal.com.br** (e `www.lloriginal.com.br`).
-5. No Registro.br, aponte os DNS do domínio para a Cloudflare, conforme a Cloudflare indicar.
+O site roda como um Worker do Cloudflare chamado `lloriginal-site`, ligado ao repositório do GitHub.
+A configuração está em `wrangler.jsonc`: o Cloudflare roda `npm run build` (gera `dist/`) e depois `npx wrangler deploy`.
 
 Cada alteração enviada ao GitHub publica o site de novo automaticamente.
+
+- Endereço provisório: `lloriginal-site.<sua-conta>.workers.dev` (aparece no painel do Worker).
+- Domínio: no Worker, **Settings → Domains & Routes → Add → Custom domain** → `lloriginal.com.br` (e `www.lloriginal.com.br`).
+  Antes disso, o domínio precisa estar no Cloudflare (**Add a domain**) e os DNS do Registro.br apontando para os nameservers que o Cloudflare indicar.
+
+### Calculadora de frete (Melhor Envio)
+
+- Código: `worker/frete.ts` (responde em `/api/frete?cep=...&qtd=...`).
+- CEP de origem, tamanho do pacote e opções: `src/config.ts` → `FRETE`.
+- Token: no Worker, **Settings → Variables and Secrets → Add** → tipo **Secret**, nome `MELHOR_ENVIO_TOKEN`, valor = token gerado no painel do Melhor Envio. Nunca coloque o token no código.
+- Sem token, a calculadora só mostra a opção Uber Moto para CEPs da cidade do Rio.
 
 ### Antes de cancelar a Nuvemshop
 

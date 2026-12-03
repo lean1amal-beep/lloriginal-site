@@ -1,15 +1,14 @@
 /**
- * Cloudflare Pages Function: GET /api/frete?cep=01001000&qtd=2
+ * GET /api/frete?cep=01001000&qtd=2
  * Cota o frete no Melhor Envio e devolve as opções mais baratas.
  *
- * Variáveis no Cloudflare Pages (Settings → Variables and Secrets):
+ * Variáveis no Cloudflare (Worker lloriginal-site → Settings → Variables and Secrets):
  *   MELHOR_ENVIO_TOKEN    (Secret)  token gerado no painel do Melhor Envio
  *   MELHOR_ENVIO_SANDBOX  (opcional) "1" para usar o ambiente de testes
  */
-import { FRETE, CONDICOES, SITE } from '../../src/config';
+import { FRETE, CONDICOES, SITE } from '../src/config';
 
-type Env = { MELHOR_ENVIO_TOKEN?: string; MELHOR_ENVIO_SANDBOX?: string };
-type Ctx = { request: Request; env: Env };
+export type Env = { MELHOR_ENVIO_TOKEN?: string; MELHOR_ENVIO_SANDBOX?: string };
 
 type CotacaoME = {
   id: number;
@@ -30,7 +29,7 @@ const json = (dados: unknown, status = 200) =>
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': status === 200 ? 'public, max-age=600' : 'no-store' },
   });
 
-export const onRequestGet = async ({ request, env }: Ctx) => {
+export const cotarFrete = async (request: Request, env: Env) => {
   const url = new URL(request.url);
   const cep = (url.searchParams.get('cep') || '').replace(/\D/g, '');
   const qtd = Math.min(20, Math.max(1, parseInt(url.searchParams.get('qtd') || '1') || 1));
