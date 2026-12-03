@@ -185,13 +185,13 @@ const vantagens = [
 
   .prova .sec-titulo { margin-bottom: 16px; }
   .prova__lead { margin: 0 0 36px; color: var(--muted); }
-  .prints { list-style: none; margin: 0; padding: 0; columns: 3 280px; column-gap: 16px; max-width: 1080px; }
-  .prints li { break-inside: avoid; margin-bottom: 16px; }
+  .prints { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  @media (max-width: 1000px) { .prints { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .prints figure { margin: 0; border: 1px solid var(--line-2); background: #0b1014; }
   .prints img { display: block; width: 100%; height: auto; }
   .prints figcaption { padding: 10px 12px; border-top: 1px solid var(--line-2); background: var(--bg); text-transform: none; letter-spacing: .02em; font-size: 12px; }
   @media (max-width: 640px) {
-    .prints { columns: auto; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
+    .prints { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; }
     .prints li { flex: 0 0 78%; margin: 0; scroll-snap-align: start; align-self: flex-start; }
   }
   .port-lead { margin-top: 14px; max-width: 56ch; }
