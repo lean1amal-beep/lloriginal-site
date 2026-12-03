@@ -19,10 +19,18 @@ export const SITE = {
   cidade: 'Rio de Janeiro',
 };
 
-/** Preço de peça própria (estampa LL), por modelagem. */
+/** Preço de peça própria (estampa LL), por faixa. Combo: 2 peças da mesma faixa, pode misturar estampas. */
 export const PRECO_PROPRIA = {
-  basica: { unidade: 75, combo2: 130 },
-  oversized: { unidade: 90, combo2: 160 },
+  basica: { unidade: 80, combo2: 150 },
+  oversized: { unidade: 90, combo2: 170 },
+};
+
+/** Qual faixa de preço cada modelagem usa nas estampas LL. Fora daqui = sob consulta. */
+export const FAIXA_PRECO: Partial<Record<string, keyof typeof PRECO_PROPRIA>> = {
+  basica: 'basica',
+  babylook: 'basica',
+  infantil: 'basica',
+  oversized: 'oversized',
 };
 
 /** Encomenda personalizada: preço por peça, por faixa de quantidade. */
@@ -34,7 +42,7 @@ export const FAIXAS_ENCOMENDA = [
 
 export const CONDICOES = {
   prazoDiasUteis: 10,
-  /** Desconto na primeira compra (%), avisado no WhatsApp. */
+  /** Desconto na primeira compra de estampa LL (%). Não vale pra personalizada; acumula com o combo. */
   descontoPrimeiraCompra: 10,
   parcelamentoCorte: 150, // acima disso: 3x sem juros
   parcelasSemJuros: 3,

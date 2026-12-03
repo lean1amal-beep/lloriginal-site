@@ -1,7 +1,8 @@
 /**
  * MODELAGENS (fornecedor: Zimm Brasil, catálogo 2026)
  *
- * - preco: null = "sob consulta" no site.
+ * - preco: referência; o preço das estampas LL vem de PRECO_PROPRIA/FAIXA_PRECO (config.ts).
+ *   null = "sob consulta".
  * - ativa: false esconde a modelagem do site inteiro.
  * - medidas: em cm. Deixe [] enquanto não tiver a tabela; o guia mostra
  *   "peça a tabela no WhatsApp" no lugar.
@@ -26,7 +27,7 @@ export const MODELAGENS: Modelagem[] = [
     nome: 'Básica',
     grade: ['P', 'M', 'G', 'GG'],
     composicao: '100% algodão, fio 30.1, 150 g',
-    preco: 75,
+    preco: 80,
     ativa: true,
     medidas: [], // TODO: preencher com a tabela Zimm 2026 (largura x comprimento)
   },
@@ -45,7 +46,7 @@ export const MODELAGENS: Modelagem[] = [
     nome: 'Baby look',
     grade: ['P', 'M', 'G', 'GG'],
     composicao: '100% algodão, fio 30.1',
-    preco: null,
+    preco: 80,
     ativa: true,
     medidas: [],
   },
@@ -63,7 +64,7 @@ export const MODELAGENS: Modelagem[] = [
     nome: 'Infantil',
     grade: ['2', '4', '6', '8', '10', '12', '14'],
     composicao: '100% algodão, fio 30.1',
-    preco: null,
+    preco: 80,
     ativa: true,
     medidas: [
       { tamanho: '2', largura: 32 },

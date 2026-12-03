@@ -61,7 +61,7 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
         </div>
       </div>
 
-      <form class="form" id="form-orc" data-faixas={faixasJson} data-wa={SITE.whatsapp} data-primeira={CONDICOES.descontoPrimeiraCompra}>
+      <form class="form" id="form-orc" data-faixas={faixasJson} data-wa={SITE.whatsapp}>
         <label class="field"><span>Seu nome</span><input class="input" name="nome" required autocomplete="name" /></label>
         <label class="field"><span>Banda, coletivo ou evento</span><input class="input" name="grupo" placeholder="Opcional" /></label>
         <div class="linha2">
@@ -90,7 +90,6 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
           </label>
         </div>
         <label class="field"><span>Algo mais?</span><textarea class="input" name="obs" rows="3" placeholder="Cores, tamanhos, posição da estampa..."></textarea></label>
-        <label class="primeira"><input type="checkbox" name="primeira" /> É minha primeira compra na LL ({CONDICOES.descontoPrimeiraCompra}% off)</label>
         <button class="btn btn--block" type="submit"><Icon name="whatsapp" /> Enviar no WhatsApp</button>
       </form>
     </div>
@@ -191,7 +190,6 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
       `*Prazo:* ${prazo}`,
       `*Entrega:* ${g('entrega')}`,
       g('obs') && `*Obs:* ${g('obs')}`,
-      d.get('primeira') && `*Primeira compra:* sim (${form.dataset.primeira}% off)`,
     ].filter((l) => l !== '' && l !== undefined && l !== false) as string[];
     linhas.splice(1, 0, '');
     const url = `https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(linhas.join('\n'))}`;

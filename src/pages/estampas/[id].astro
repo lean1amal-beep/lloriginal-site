@@ -5,7 +5,7 @@ import Icon from '../../components/Icon.astro';
 import { ESTAMPAS, type Estampa } from '../../data/estampas';
 import { modelagensAtivas } from '../../data/modelagens';
 import { tagPorSlug } from '../../data/taxonomia';
-import { PRECO_PROPRIA, CONDICOES, SITE, brl } from '../../config';
+import { PRECO_PROPRIA, FAIXA_PRECO, CONDICOES, SITE, brl } from '../../config';
 import { waLink } from '../../lib/whatsapp';
 
 export function getStaticPaths() {
@@ -28,8 +28,8 @@ const opcoes = modelagensAtivas.map((m) => ({
   id: m.id,
   nome: m.nome,
   grade: m.grade,
-  preco: m.id === 'basica' || m.id === 'oversized' ? PRECO_PROPRIA[m.id].unidade : null,
-  combo: m.id === 'basica' || m.id === 'oversized' ? PRECO_PROPRIA[m.id].combo2 : null,
+  preco: FAIXA_PRECO[m.id] ? PRECO_PROPRIA[FAIXA_PRECO[m.id]!].unidade : null,
+  combo: FAIXA_PRECO[m.id] ? PRECO_PROPRIA[FAIXA_PRECO[m.id]!].combo2 : null,
 }));
 const padrao = e.fotoModelagem ?? 'basica';
 const precoBase = ehMacacao ? e.preco! : PRECO_PROPRIA.basica.unidade;
@@ -162,9 +162,15 @@ const jsonld = {
       const q = Math.max(1, parseInt(qtdIn.value) || 1);
       if (op.preco == null) { precoEl.textContent = 'Sob consulta'; nota.textContent = `${op.nome}: preço sob consulta no WhatsApp.`; return; }
       const combo = op.combo;
-      const total = combo ? Math.floor(q / 2) * combo + (q % 2) * op.preco : q * op.preco;
-      precoEl.textContent = q > 1 ? `${fmt(total)} (${q} peças)` : fmt(op.preco);
-      nota.textContent = combo ? (q >= 2 ? `Combo aplicado: 2 por ${fmt(combo)}. Pode misturar estampas.` : `Leve 2 por ${fmt(combo)}, pode misturar estampas.`) : '';
+      const bruto = combo ? Math.floor(q / 2) * combo + (q % 2) * op.preco : q * op.preco;
+      const pct = Number(form!.dataset.primeira) || 0;
+      const primeira = (form!.querySelector('[name=primeira]') as HTMLInputElement | null)?.checked;
+      const total = primeira ? Math.round(bruto * (100 - pct)) / 100 : bruto;
+      precoEl.textContent = q > 1 ? `${fmt(total)} (${q} peças)` : fmt(total);
+      const partes = [];
+      if (combo) partes.push(q >= 2 ? `Combo aplicado: 2 por ${fmt(combo)}.` : `Leve 2 por ${fmt(combo)}, pode misturar estampas.`);
+      if (primeira) partes.push(`Com ${pct}% off de primeira compra (sem desconto: ${fmt(bruto)}).`);
+      nota.textContent = partes.join(' ');
     }
 
     form.addEventListener('change', (ev) => {
