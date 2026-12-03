@@ -44,14 +44,14 @@ export const PORTFOLIO: Trabalho[] = [
     destaque: true,
   },
   {
-    tipo: 'Oversized · estampa grande nas costas',
+    tipo: 'Merch · oversized com estampa nas costas',
     imagem: '/portfolio/cliente-costas.webp',
     alt: 'Cliente de costas vestindo camisa preta oversized com pintura de anjo colorida e frase em letra gótica',
     largura: 716, altura: 834,
     destaque: true,
   },
   {
-    tipo: 'Oversized · detalhe no peito',
+    tipo: 'Merch · oversized com detalhe no peito',
     imagem: '/portfolio/cliente-frente.webp',
     alt: 'Cliente de frente vestindo camisa preta oversized com pequeno logo branco no peito',
     largura: 300, altura: 402,
