@@ -15,8 +15,12 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
 >
   <section class="wrap topo-pag">
     <p class="meta label">[01] Encomenda personalizada</p>
-    <h1>Faça sua camisa.</h1>
+    <h1><a class="h1-link" href="#orcamento">Faça sua camisa.</a></h1>
     <p class="lead">Merch pra banda, DJ, artista, festa, fã-clube ou escola de música. Do jeito que você imaginou, a partir de 1 peça.</p>
+    <div class="topo-pag__botoes">
+      <a class="btn" href="#orcamento">Montar meu pedido <span aria-hidden="true">↓</span></a>
+      <a class="btn btn--ghost" href="#precos">Ver preços</a>
+    </div>
   </section>
 
   <!-- PREÇOS -->
@@ -263,6 +267,10 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
 
 <style>
   /* Quem clica em "Faça sua camisa" cai direto no "Monte seu pedido" (sem o respiro da seção e sem ficar atrás do cabeçalho) */
+  .h1-link { color: inherit; text-decoration: none; }
+  .h1-link:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; }
+  .topo-pag__botoes { display: flex; flex-wrap: wrap; gap: 12px; }
+  @media (max-width: 520px) { .topo-pag__botoes { display: grid; } .topo-pag__botoes .btn { justify-content: center; } }
   #orcamento { scroll-margin-top: calc(var(--topo-h, 72px) + 12px - clamp(64px, 10vw, 128px)); }
   .topo-pag { padding-block: clamp(56px, 9vw, 112px) clamp(40px, 6vw, 72px); display: flex; flex-direction: column; gap: 24px; }
   .duas { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(32px, 6vw, 88px); align-items: start; }
