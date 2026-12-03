@@ -39,9 +39,7 @@ export const ESTAMPAS: Estampa[] = [
     id: 'camisa-technics',
     nome: 'Technics',
     descricao: 'O logo dos toca-discos que fizeram a história do DJ, em branco sobre camisa marrom. A mesma que o DJ Brinquinho usa no Baile do Brinquinho.',
-    // TODO: trocar pela foto do mockup quando estiver pronta (e remover fotoLegenda)
     imagem: img('camisa-technics'),
-    fotoLegenda: 'Foto real: DJ Brinquinho usando a estampa',
     linha: 'estampa', cor: 'marrom', fotoModelagem: 'basica',
     generos: ['eletronica'], temas: ['equipamentos'], publicos: ['pra-dj'],
     novidade: true,
