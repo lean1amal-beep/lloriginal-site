@@ -7,12 +7,11 @@ import { FEEDBACKS } from '../data/feedbacks';
 import { PORTFOLIO } from '../data/portfolio';
 import Portfolio from '../components/Portfolio.astro';
 import { tagPorSlug } from '../data/taxonomia';
-import { FAIXAS_ENCOMENDA, PRECO_PROPRIA, CONDICOES, brl } from '../config';
+import { FAIXAS_ENCOMENDA, CONDICOES, brl } from '../config';
 import { waLink, MSG } from '../lib/whatsapp';
 import { HERO } from '../data/hero';
 
 const destaques = ESTAMPAS.filter((e) => e.destaque).slice(0, 8);
-const fotoEstampas = ESTAMPAS.find((e) => e.id === 'camisa-stereo-sound')!;
 const equipamentos = estampasDaTag('equipamentos').slice(0, 4);
 const equipTag = tagPorSlug('equipamentos')!;
 const menorPreco = FAIXAS_ENCOMENDA.at(-1)!.basica;
@@ -63,37 +62,19 @@ const vantagens = [
     {HERO.credito && <span class="hero__credito meta">{HERO.credito}</span>}
   </section>
 
-  <!-- AS DUAS PORTAS (segunda camada) -->
-  <section class="wrap portas-sec">
-    <div class="portas">
-      <a class="porta hud" href="/faca-sua-camisa/">
-        <div class="porta__img">
-          <img src="/portfolio/avenged-porta.webp" alt="Camisa preta personalizada com estampa branca de banda, feita pela LL" width="1080" height="810" loading="lazy" />
+  <!-- DESTAQUES -->
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="meta label">Estampas LL</p>
+          <h2>Em destaque</h2>
         </div>
-        <div class="porta__txt">
-          <span class="meta">[01] Personalizada</span>
-          <h2>Faça sua camisa</h2>
-          <p>Merch pra banda, DJ e artista, camisa pra festa ou fã-clube. Você manda a arte ou a ideia, a gente estampa.</p>
-          <div class="porta__rodape">
-            <span class="meta">A partir de <b>{brl(menorPreco)}</b> / peça em 10+</span>
-            <span class="porta__go">Montar orçamento <Icon name="arrow" /></span>
-          </div>
-        </div>
-      </a>
-      <a class="porta hud" href="/estampas/">
-        <div class="porta__img">
-          <img src={fotoEstampas.imagem} alt={`Camiseta ${fotoEstampas.nome} da LL Original`} width="800" height="800" loading="lazy" />
-        </div>
-        <div class="porta__txt">
-          <span class="meta">[02] Prontas</span>
-          <h2>Estampas LL</h2>
-          <p>Capas de disco, equipamentos, frases e ícones. Do rock ao K-pop, da eletrônica ao pop.</p>
-          <div class="porta__rodape">
-            <span class="meta"><b>{brl(PRECO_PROPRIA.basica.unidade)}</b> · 2 por <b>{brl(PRECO_PROPRIA.basica.combo2)}</b></span>
-            <span class="porta__go">Ver catálogo <Icon name="arrow" /></span>
-          </div>
-        </div>
-      </a>
+        <a class="btn btn--ghost" href="/estampas/">Catálogo completo <Icon name="arrow" /></a>
+      </div>
+      <div class="grid">
+        {destaques.map((e) => <ProductCard e={e} />)}
+      </div>
     </div>
   </section>
 
@@ -122,22 +103,6 @@ const vantagens = [
     </div>
   </section>
 
-  <!-- DESTAQUES -->
-  <section class="section">
-    <div class="wrap">
-      <div class="sec-head">
-        <div>
-          <p class="meta label">Estampas LL</p>
-          <h2>Em destaque</h2>
-        </div>
-        <a class="btn btn--ghost" href="/estampas/">Catálogo completo <Icon name="arrow" /></a>
-      </div>
-      <div class="grid">
-        {destaques.map((e) => <ProductCard e={e} />)}
-      </div>
-    </div>
-  </section>
-
   <!-- LINHA EQUIPAMENTOS -->
   {equipamentos.length > 0 && (
     <section class="section gridlines">
@@ -157,6 +122,25 @@ const vantagens = [
       </div>
     </section>
   )}
+
+  <!-- PERSONALIZADAS (discreto) -->
+  <section class="section">
+    <div class="wrap">
+      <div class="person hud">
+        <div class="person__txt">
+          <p class="meta label">Personalizada</p>
+          <h2>Quer uma estampa só sua?</h2>
+          <p>Merch pra banda, DJ e artista, camisa pra festa ou fã-clube. Você manda a arte ou a ideia, a gente estampa.</p>
+        </div>
+        <ul class="person__fatos meta">
+          <li>■ A partir de 1 peça</li>
+          <li>■ Prévia antes de produzir</li>
+          <li>■ <b>{brl(menorPreco)}</b> / peça em 10+</li>
+        </ul>
+        <a class="btn btn--ghost" href="/faca-sua-camisa/">Montar orçamento <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
 
   <!-- TRABALHOS + FEEDBACKS -->
   {PORTFOLIO.some((t) => t.destaque) && (
@@ -234,25 +218,18 @@ const vantagens = [
     .hero__credito { top: 10px; right: 12px; }
   }
 
-  .portas-sec { padding-block: clamp(32px, 5vw, 56px); }
 
-  .portas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
-  .porta { display: flex; flex-direction: column; text-decoration: none; border: 1px solid var(--line-2); transition: background .2s, color .2s; }
-  .porta__img { aspect-ratio: 16 / 9; overflow: hidden; background: #e9e9e9; border-bottom: 1px solid var(--line-2); }
-  .porta__img img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
-  .porta:hover .porta__img img { transform: scale(1.03); }
-  .porta__txt { padding: clamp(22px, 3vw, 36px); display: flex; flex-direction: column; gap: 14px; flex: 1; }
-  .porta__txt p { color: var(--muted); max-width: 46ch; }
-  .porta__rodape { margin-top: auto; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px 20px; flex-wrap: wrap; }
-  .porta__go { display: inline-flex; gap: 10px; align-items: center; font: 500 14px/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; }
-  .porta__go :global(svg) { width: 18px; transition: transform .2s; }
-  .porta:hover { background: var(--fg); color: var(--bg); }
-  .porta:hover p, .porta:hover .meta, .porta:hover .meta b { color: var(--bg); }
-  .porta:hover .porta__go :global(svg) { transform: translateX(6px); }
-  .porta:hover::before, .porta:hover::after { border-color: var(--bg); }
-  @media (max-width: 760px) { .portas { grid-template-columns: minmax(0, 1fr); } }
 
   .sec-titulo { margin-bottom: 48px; }
+
+  .person { border: 1px solid var(--line-2); padding: clamp(24px, 4vw, 40px); display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 24px 40px; align-items: center; }
+  .person__txt { display: flex; flex-direction: column; gap: 12px; }
+  .person__txt .label { margin: 0; }
+  .person__txt h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+  .person__txt p:not(.label) { color: var(--muted); max-width: 52ch; }
+  .person__fatos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .person__fatos b { color: var(--fg); }
+  @media (max-width: 900px) { .person { grid-template-columns: minmax(0, 1fr); align-items: start; } .person .btn { justify-self: start; } }
   .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 40px; }
 
   .vantagens { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--line-2); border: 1px solid var(--line-2); }
