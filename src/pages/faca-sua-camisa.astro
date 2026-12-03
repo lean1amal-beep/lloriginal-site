@@ -40,7 +40,7 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
         </div>
         <ul class="notas meta">
           <li>■ Baby look e Infantil: preço sob consulta</li>
-          <li>■ Frete por conta do cliente, informado junto com o orçamento</li>
+          <li>■ Frete por conta do cliente: <a href="#frete">calcule aqui</a></li>
           <li>■ Arte que precisa de tratamento ou criação: valor combinado no orçamento</li>
         </ul>
       </div>
@@ -103,15 +103,15 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
       <ol class="etapas">
         <li>
           <span class="meta">01 · Briefing</span>
-          <div><h3>Você conta o que precisa</h3><p>Modelagem, quantidade, cores, prazo e onde entregar. Se tiver a arte, manda em vetor ou PNG em alta.</p></div>
+          <div><h3>Você conta o que precisa</h3><p>Modelagem, quantidade, cores, prazo e onde entregar. Se já tiver a arte pronta, é só nos enviar em vetor ou PNG em alta qualidade.</p></div>
         </li>
         <li>
           <span class="meta">02 · Mockup</span>
-          <div><h3>A gente mostra antes de fazer</h3><p>Você recebe a prévia da estampa na camisa e aprova (ou pede ajuste) antes de qualquer produção.</p></div>
+          <div><h3>A gente te mostra o resultado antes da prensagem</h3><p>Você recebe a prévia da estampa na camisa e aprova (ou pede ajuste) antes de qualquer produção.</p></div>
         </li>
         <li>
           <span class="meta">03 · Pagamento</span>
-          <div><h3>Pix ou cartão pelo Mercado Pago</h3><p>No Pix, metade de sinal pra começar e o resto na entrega. No cartão, o valor integral no link, sem sinal. Pedidos acima de {brl(CONDICOES.parcelamentoCorte)} saem em {CONDICOES.parcelasSemJuros}x sem juros.</p></div>
+          <div><h3>Você escolhe seu método de pagamento</h3><p>No Pix, crédito ou débito. Pedidos acima de {brl(CONDICOES.parcelamentoCorte)} saem em até {CONDICOES.parcelasSemJuros}x sem juros.</p></div>
         </li>
         <li>
           <span class="meta">04 · Produção</span>
@@ -119,7 +119,18 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
         </li>
         <li>
           <span class="meta">05 · Entrega</span>
-          <div><h3>Rio ou Brasil</h3><p>No Rio: {CONDICOES.entregaRio}. Fora do Rio: {CONDICOES.entregaFora}. O frete é por conta do cliente.</p></div>
+          <div><h3>Envios para todo o Brasil</h3><p>Você escolhe seu método de envio calculando o frete aqui embaixo.</p>
+            <fieldset class="frete" id="frete">
+              <legend class="meta">Calcular frete</legend>
+              <div class="frete__linha">
+                <input class="input" id="frete-cep" inputmode="numeric" autocomplete="postal-code" placeholder="Seu CEP" maxlength="9" aria-label="CEP" />
+                <input class="input frete__qtd" id="frete-qtd" type="number" min="1" max="20" value="10" inputmode="numeric" aria-label="Quantidade de peças" title="Quantidade de peças" />
+                <button class="btn btn--ghost" type="button" id="frete-btn">Calcular</button>
+              </div>
+              <p class="meta nota">CEP e quantidade de peças. A opção escolhida vai junto no pedido.</p>
+              <div id="frete-res" class="frete__res" aria-live="polite"></div>
+            </fieldset>
+          </div>
         </li>
       </ol>
       <p class="aviso meta">■ Peça personalizada é exclusiva e não pode ser revendida. Por isso não tem troca por tamanho ou arrependimento, só em caso de defeito de produção. Confira a <a href="/medidas/">tabela de medidas</a> antes de fechar. <a href="/como-comprar/#trocas">Política completa</a>.</p>
@@ -174,6 +185,58 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
   form.addEventListener('input', estimar);
   estimar();
 
+  // ---------- Frete (Worker /api/frete → Melhor Envio) ----------
+  type OpFrete = { servico: string; preco: number | null; texto?: string; obs?: string; prazoDias?: number };
+  const cepIn = document.getElementById('frete-cep') as HTMLInputElement;
+  const qtdFrete = document.getElementById('frete-qtd') as HTMLInputElement;
+  const freteRes = document.getElementById('frete-res')!;
+  const qtdForm = form.elements.namedItem('qtd') as HTMLInputElement;
+  let ultimoCep = '';
+  let ops: OpFrete[] = [];
+  const nota = (t: string) => `<p class="meta nota">${t}</p>`;
+
+  // A quantidade do frete acompanha a do pedido (até 20, limite da cotação).
+  qtdForm.addEventListener('input', () => { qtdFrete.value = String(Math.min(20, Math.max(1, parseInt(qtdForm.value) || 1))); });
+  qtdFrete.value = String(Math.min(20, Math.max(1, parseInt(qtdForm.value) || 1)));
+  qtdForm.addEventListener('change', () => { if (ultimoCep) calcularFrete(); });
+  qtdFrete.addEventListener('change', () => { if (ultimoCep) calcularFrete(); });
+
+  cepIn.addEventListener('input', () => {
+    const d = cepIn.value.replace(/\D/g, '').slice(0, 8);
+    cepIn.value = d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
+  });
+  cepIn.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); calcularFrete(); } });
+  document.getElementById('frete-btn')!.addEventListener('click', calcularFrete);
+
+  async function calcularFrete() {
+    const cep = cepIn.value.replace(/\D/g, '');
+    if (cep.length !== 8) { freteRes.innerHTML = nota('Digite os 8 números do CEP.'); return; }
+    ultimoCep = cep; ops = [];
+    const q = Math.min(20, Math.max(1, parseInt(qtdFrete.value) || 1));
+    freteRes.innerHTML = nota('Calculando…');
+    try {
+      const r = await fetch(`/api/frete?cep=${cep}&qtd=${q}&v=2`, { cache: 'no-store' });
+      const d = await r.json() as { opcoes?: OpFrete[]; producaoDiasUteis?: number };
+      const prod = d.producaoDiasUteis ?? 10;
+      ops = d.opcoes ?? [];
+      if (!ops.length) { freteRes.innerHTML = nota('A gente informa o frete pro seu CEP no WhatsApp.'); return; }
+      freteRes.innerHTML = ops.map((o, i) => {
+        const valor = o.preco != null ? fmt(o.preco) : (o.texto ?? 'a combinar');
+        const prazo = o.prazoDias ? `chega em até ${prod + o.prazoDias} dias úteis` : `${o.obs ? `${o.obs} · ` : ''}produção em até ${prod} dias úteis + entrega`;
+        return `<label class="frete__op"><input type="radio" name="frete" value="${i}" ${i === 0 ? 'checked' : ''} />
+          <span class="frete__nome">${o.servico}</span><span class="frete__valor">${valor}</span><span class="frete__prazo meta">${prazo}</span></label>`;
+      }).join('') + nota(`${ops.some((o) => o.prazoDias) ? 'O prazo já soma a produção. ' : ''}O valor final é confirmado no WhatsApp.`);
+    } catch {
+      freteRes.innerHTML = nota('Não deu pra calcular agora. A gente informa o frete no WhatsApp.');
+    }
+  }
+  function freteEscolhido(): string {
+    const sel = freteRes.querySelector('[name=frete]:checked') as HTMLInputElement | null;
+    const o = sel ? ops[Number(sel.value)] : undefined;
+    if (!o || !ultimoCep) return '';
+    return `*Frete (CEP ${ultimoCep.slice(0, 5)}-${ultimoCep.slice(5)}):* ${o.servico}${o.preco != null ? ` (${fmt(o.preco)}, cotação do site pra ${qtdFrete.value} peças)` : ''}`;
+  }
+
   form.addEventListener('submit', (ev) => {
     ev.preventDefault();
     const d = new FormData(form);
@@ -189,6 +252,7 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
       `*Arte:* ${g('arte')}`,
       `*Prazo:* ${prazo}`,
       `*Entrega:* ${g('entrega')}`,
+      freteEscolhido(),
       g('obs') && `*Obs:* ${g('obs')}`,
     ].filter((l) => l !== '' && l !== undefined && l !== false) as string[];
     linhas.splice(1, 0, '');
@@ -216,6 +280,20 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
   .etapas li > div { display: flex; flex-direction: column; gap: 8px; }
   .etapas p { color: var(--muted); max-width: 62ch; }
   @media (max-width: 640px) { .etapas li { grid-template-columns: 1fr; gap: 10px; } }
+  .frete { margin: 14px 0 0; padding: 0; border: 0; max-width: 520px; display: grid; gap: 8px; }
+  .frete legend { margin-bottom: 8px; }
+  .frete__linha { display: flex; gap: 8px; }
+  .frete__linha .input { flex: 1; min-width: 0; }
+  .frete__linha .frete__qtd { flex: 0 0 76px; }
+  .frete__linha .btn { flex: none; }
+  .frete :global(.nota) { text-transform: none; letter-spacing: .02em; font-size: 12px; margin: 0; }
+  .frete__res { display: grid; gap: 6px; }
+  .frete__res :global(.frete__op) { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: center; border: 1px solid var(--line-2); padding: 10px 12px; cursor: pointer; }
+  .frete__res :global(.frete__op:has(input:checked)) { border-color: var(--fg); }
+  .frete__res :global(.frete__op input) { accent-color: #fff; margin: 0; }
+  .frete__res :global(.frete__nome) { font-size: 15px; color: var(--fg); }
+  .frete__res :global(.frete__valor) { font: 500 14px/1 var(--mono); color: var(--fg); }
+  .frete__res :global(.frete__prazo) { grid-column: 2 / -1; font-size: 11px; text-transform: none; letter-spacing: .02em; }
   .aviso { text-transform: none; letter-spacing: .02em; font-size: 13px; line-height: 1.6; max-width: 80ch; }
 
   #portfolio h2 { margin-bottom: 40px; }
