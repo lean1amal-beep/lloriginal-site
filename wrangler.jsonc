@@ -5,6 +5,9 @@
   "name": "lloriginal-site",
   "main": "worker/index.ts",
   "compatibility_date": "2025-09-01",
+  // Mantém o endereço provisório lloriginal-site.<conta>.workers.dev ligado
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
