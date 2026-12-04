@@ -6,20 +6,12 @@ import { ESTAMPAS } from '../data/estampas';
 import { PRINTS } from '../data/feedbacks';
 import { PORTFOLIO } from '../data/portfolio';
 import Portfolio from '../components/Portfolio.astro';
-import { FAIXAS_ENCOMENDA, CONDICOES, PRECO_PROPRIA, brl } from '../config';
+import { CONDICOES, PRECO_PROPRIA, brl } from '../config';
 import { HERO, CAMPANHA } from '../data/hero';
 import { PRAZO_NATAL } from '../config';
 
 const destaques = ESTAMPAS.filter((e) => e.destaque).slice(0, 8);
-const menorPreco = FAIXAS_ENCOMENDA.at(-1)!.basica;
 
-const tickerItens = [
-  'Pedido a partir de 1 peça',
-  `Produção em até ${CONDICOES.prazoDiasUteis} dias úteis`,
-  `${CONDICOES.descontoPrimeiraCompra}% off na primeira compra`,
-  'Merch pra banda, DJ e artista',
-  `Acima de ${brl(CONDICOES.parcelamentoCorte)}: ${CONDICOES.parcelasSemJuros}x sem juros`,
-];
 
 const passos = [
   { t: 'Monte sua sacola', d: 'Escolha estampa, modelagem e tamanho. Pode misturar estampas que o combo vale igual.' },
@@ -27,13 +19,6 @@ const passos = [
   { t: 'Receba em casa', d: `Produção em até ${CONDICOES.prazoDiasUteis} dias úteis. Uber Moto no Rio e Correios pro resto do Brasil.` },
 ];
 
-const vantagens = [
-  { t: 'A partir de 1 peça', d: 'Sem pedido mínimo. Uma camisa só ou o merch da turnê inteira.' },
-  { t: 'Você manda a arte ou a ideia', d: 'Arte pronta, rascunho ou só a referência. A gente prepara pra estampa.' },
-  { t: 'Prévia antes de produzir', d: 'Você vê o mockup da estampa na camisa e aprova antes de qualquer coisa.' },
-  { t: 'Preço cai com a quantidade', d: `De ${brl(FAIXAS_ENCOMENDA[0].basica)} por peça até ${brl(menorPreco)} em pedidos de 10 ou mais.` },
-  { t: `Pronta em até ${CONDICOES.prazoDiasUteis} dias úteis`, d: 'Contados a partir do pagamento e da arte aprovada.' },
-];
 ---
 <Base>
   <!-- HERO: espaço de campanha, configurado em src/data/hero.ts -->
@@ -114,34 +99,15 @@ const vantagens = [
     </section>
   )}
 
-  <div class="ticker meta" aria-hidden="true">
-    <div class="ticker__track">
-      {[0, 1].map(() => (
-        <span>{tickerItens.map((t) => <span>■ {t}</span>)}</span>
-      ))}
-    </div>
-  </div>
-
-  <!-- PERSONALIZADA: como funciona -->
-  <section class="section">
-    <div class="wrap">
-      <div class="sec-head">
-        <div>
-          <p class="meta label">Personalizada</p>
-          <h2>Não encontrou a sua estampa?</h2>
-          <p class="lead vant-lead">Sem problemas! Faça o orçamento da sua estampa personalizada. Funciona assim:</p>
-        </div>
-        <a class="btn btn--ghost" href="/faca-sua-camisa/#orcamento">Montar orçamento <Icon name="arrow" /></a>
+  <!-- PERSONALIZADA: faixa curta (o detalhe fica na página Faça sua camisa) -->
+  <section class="section pers">
+    <div class="wrap pers__in">
+      <div>
+        <p class="meta label">Personalizada</p>
+        <h2>Não encontrou a sua estampa?</h2>
+        <p class="lead">Faça a sua, a partir de 1 peça. Você vê a prévia antes de produzir.</p>
       </div>
-      <ul class="vantagens">
-        {vantagens.map((v, i) => (
-          <li>
-            <span class="meta">{String(i + 1).padStart(2, '0')}</span>
-            <h3>{v.t}</h3>
-            <p>{v.d}</p>
-          </li>
-        ))}
-      </ul>
+      <a class="btn" href="/faca-sua-camisa/#orcamento">Faça sua camisa <Icon name="arrow" /></a>
     </div>
   </section>
 
@@ -179,6 +145,10 @@ const vantagens = [
 </Base>
 
 <style>
+  /* PERSONALIZADA (faixa curta) */
+  .pers__in { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px 48px; flex-wrap: wrap; }
+  .pers__in .lead { margin-top: 14px; }
+  @media (max-width: 520px) { .pers__in .btn { width: 100%; justify-content: center; } }
   /* COMO COMPRAR (estampas prontas) */
   .passos { margin-top: 56px; }
   .passos .label { margin: 0 0 18px; }
@@ -246,14 +216,6 @@ const vantagens = [
     .prints li { flex: 0 0 78%; margin: 0; scroll-snap-align: start; align-self: flex-start; }
   }
   .port-lead { margin-top: 14px; max-width: 56ch; }
-  .vant-lead { margin-top: 12px; }
-  .vantagens { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--line-2); border: 1px solid var(--line-2); }
-  .vantagens li { background: var(--bg); padding: 26px 22px; display: flex; flex-direction: column; gap: 12px; }
-  .vantagens h3 { font-size: 1.15rem; }
-  .vantagens p { color: var(--muted); font-size: 15px; }
-  @media (max-width: 1080px) { .vantagens { grid-template-columns: repeat(3, 1fr); } }
-  @media (max-width: 700px) { .vantagens { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 460px) { .vantagens { grid-template-columns: 1fr; } }
 
 
 

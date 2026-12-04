@@ -63,7 +63,7 @@ export const CAMPANHA: Hero | null = {
   etiqueta: 'Natal LL',
   titulo: 'O presente perfeito pra quem ama música.',
   apoio: `Leve 2 Básicas por R$\u00a0${P.basica.combo2} ou 2 Oversized por R$\u00a0${P.oversized.combo2}. Primeira compra tem ${CONDICOES.descontoPrimeiraCompra}% off.`,
-  principal: { rotulo: 'Escolher presente', href: '/estampas/' },
+  principal: { rotulo: 'Ver estampas', href: '/estampas/' },
   secundario: { rotulo: 'Faça sua camisa', href: '/faca-sua-camisa/#orcamento' },
 };
 
