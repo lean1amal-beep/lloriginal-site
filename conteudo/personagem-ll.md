@@ -72,7 +72,7 @@ passante; anel de caveira prateado grosso e outros anéis. Nada de jaqueta
 de couro. Postura relaxada, ombros caídos, meio sorriso de deboche.
 ```
 
-**Visual oficial: v10** (`conteudo/referencia/PERSONAGEM-OFICIAL.png`, mesma imagem
+**Visual oficial: v10 — APROVADO pelo Leandro em 10/12** (`conteudo/referencia/PERSONAGEM-OFICIAL.png`, mesma imagem
 que `personagem-v10-numetal.png`). Decidido em 10/12: é a PRÓPRIA imagem da v1 (jaqueta de
 couro preta, rosto e pose preservados pixel a pixel), editada só para trocar a camisa pela **Guitar Hero Angel invertida** — arte branca
 sobre camisa preta — e a jaqueta aberta para a estampa aparecer.
