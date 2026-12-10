@@ -59,7 +59,9 @@ camisa é o troféu.
 > JUNTO com o texto abaixo.
 
 ```
-Homem brasileiro, 28 anos, pele morena clara, rosto alongado de mandíbula marcada,
+Homem brasileiro, 28 anos, 1,83 m, porte grande e encorpado (ombros largos,
+torso comprido, braços grossos), pele morena clara, rosto de mandíbula quadrada
+marcada, sem bochecha inchada,
 cabelo preto curto raspado nas laterais com topete baixo por cima, óculos de
 armação preta grossa e retangular que ele nunca tira, cavanhaque fino ligando
 à barba rala e uma pequena mosca abaixo do lábio, brinco de argola pequeno
@@ -69,8 +71,8 @@ anéis prateados grossos nos dedos. Expressão parada, meio sorriso de deboche,
 queixo levemente erguido. Nunca levanta a voz.
 ```
 
-**Visual oficial: v8** (`conteudo/referencia/PERSONAGEM-OFICIAL.png`, mesma imagem
-que `personagem-v8-magro.png`). Decidido em 10/12: é a PRÓPRIA imagem da v1 (jaqueta de
+**Visual oficial: v9** (`conteudo/referencia/PERSONAGEM-OFICIAL.png`, mesma imagem
+que `personagem-v9-encorpado.png`). Decidido em 10/12: é a PRÓPRIA imagem da v1 (jaqueta de
 couro preta, rosto e pose preservados pixel a pixel), editada só para trocar a camisa pela **Guitar Hero Angel invertida** — arte branca
 sobre camisa preta — e a jaqueta aberta para a estampa aparecer.
 
@@ -79,8 +81,8 @@ Arte da estampa invertida: `conteudo/referencia/estampa-angel-invertida.jpg`.
 Versões descartadas, guardadas só para consulta: v1 a v7 (a v1 é a base; a v8 é
 ela com a camisa trocada e o corpo mais magro).
 
-**Nunca peça "rosto cheio" nos prompts.** O personagem é magro, de rosto alongado
-e mandíbula marcada.
+**Nunca peça "rosto cheio" nem "magro" nos prompts.** Ele é alto e encorpado,
+com mandíbula quadrada marcada. Filmar de baixo pra cima, pra a altura aparecer.
 
 **Risco assumido:** "Guitar Hero" é marca de terceiro. O Leandro decidiu usar
 mesmo assim nos primeiros episódios, porque a nostalgia de PS2 casa com o jogo.
