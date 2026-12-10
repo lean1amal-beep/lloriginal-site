@@ -14,11 +14,16 @@ segura a cara do personagem igual entre os clipes.
 
 ## 2. As 3 imagens pra subir (sempre as mesmas, em todo clipe)
 
-Limite de 3 referências, então use exatamente estas, na ordem:
+O limite é de 3 referências. Use exatamente estas, nesta ordem:
 
-1. `referencia/PERSONAGEM-OFICIAL.png` — o personagem (a mais importante)
-2. `referencia/rosto-frontal-2.jpg` — o rosto real, pra travar a semelhança
+1. `referencia/PERSONAGEM-OFICIAL.png` — o personagem
+2. `referencia/cenario-ps2-quintal.png` — o cenário já em PS2, que é o que
+   força o estilo
 3. `referencia/estampa-angel-invertida.jpg` — a estampa do peito
+
+**Não suba foto real do rosto junto.** Uma foto de verdade no meio dos
+ingredientes puxa o resultado pra filmagem realista e o estilo PS2 se perde.
+A semelhança já está dentro da imagem do personagem.
 
 ## 3. Bloco travado
 
@@ -26,23 +31,32 @@ Cole este bloco no começo de TODO prompt, sem mudar nada. É isso que mantém o
 personagem igual de clipe pra clipe.
 
 ```
-Low-poly PlayStation 2 era pre-rendered cutscene render from 2004: simplified
-polygonal geometry with visible flat facets, slightly plastic skin shading,
-low-resolution baked textures, hard specular highlights, stiff hair geometry,
-slight video grain. Not photorealistic, not live action.
+A screenshot from a PlayStation 2 video game cutscene, circa 2004. Everything
+in frame is rendered by a 2004 game console: blocky low-polygon geometry with
+visible flat facets and hard silhouette edges, low-resolution blurry baked
+textures, flat painted shadows baked into the textures, simple hard specular
+highlights, stiff rigid geometry for cloth and leaves, limited colour depth
+with visible banding, soft 480p composite-video blur and scanline grain over
+the whole image. It is obviously a video game render, never a photograph and
+never live action footage.
 
-The character is the man in the reference images: a tall, slim young Brazilian
-man, narrow shoulders, head in natural proportion to the body. Thick black
-square-framed glasses he never takes off, short black hair shaved at the sides
-with a low quiff, thin chin-strap beard with a soul patch under the lower lip,
-a small silver hoop earring in his left ear. He wears a baggy oversized black
-t-shirt with the white line-art winged skeleton angel holding two crossed
-guitars printed large and centred on the chest, wide-leg black jeans, a long
-silver wallet chain at the hip, a black bandana hanging from the back pocket,
-a silver skull ring. No leather jacket.
+The character is the man in the reference images, rendered as that same game
+character: a tall, slim young Brazilian man, narrow shoulders, head in natural
+proportion to the body. Thick black square-framed glasses he never takes off,
+short black hair shaved at the sides with a low quiff, thin chin-strap beard
+with a soul patch under the lower lip, a small silver hoop earring in his left
+ear. He wears a baggy oversized black t-shirt with the white line-art winged
+skeleton angel holding two crossed guitars printed large and centred on the
+chest, wide-leg black jeans, a long silver wallet chain at the hip, a black
+bandana hanging from the back pocket, a silver skull ring. No leather jacket.
 
 No subtitles, no captions, no watermark, no on-screen text of any kind.
 ```
+
+**Se mesmo assim sair realista**, tente abrir o prompt com esta frase sozinha,
+antes de todo o resto: `Gameplay cutscene footage captured from a PlayStation 2
+console, 2004.` Descrever o aparelho funciona melhor que descrever o render.
+
 
 ## 4. Os prompts do EP01 (um clipe por plano)
 
