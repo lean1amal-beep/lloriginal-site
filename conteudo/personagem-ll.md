@@ -69,14 +69,14 @@ anéis prateados grossos nos dedos. Expressão parada, meio sorriso de deboche,
 queixo levemente erguido. Nunca levanta a voz.
 ```
 
-**Visual oficial: v6** (`conteudo/referencia/PERSONAGEM-OFICIAL.png`, mesma imagem
-que `personagem-v6-angel-preta.png`). Decidido em 10/12: a base é a v1 (jaqueta de
-couro preta, rosto e pose), mas com a **Guitar Hero Angel invertida** — arte branca
+**Visual oficial: v7** (`conteudo/referencia/PERSONAGEM-OFICIAL.png`, mesma imagem
+que `personagem-v7-v1-com-angel.png`). Decidido em 10/12: é a PRÓPRIA imagem da v1 (jaqueta de
+couro preta, rosto e pose preservados pixel a pixel), editada só para trocar a camisa pela **Guitar Hero Angel invertida** — arte branca
 sobre camisa preta — e a jaqueta aberta para a estampa aparecer.
 
 Arte da estampa invertida: `conteudo/referencia/estampa-angel-invertida.jpg`.
 
-Versões descartadas, guardadas só para consulta: v1 a v5.
+Versões descartadas, guardadas só para consulta: v1 a v6 (a v1 segue sendo a base).
 
 **Risco assumido:** "Guitar Hero" é marca de terceiro. O Leandro decidiu usar
 mesmo assim nos primeiros episódios, porque a nostalgia de PS2 casa com o jogo.
