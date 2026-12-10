@@ -52,15 +52,21 @@ camisa é o troféu.
 
 > Esta descrição vai COLADA, palavra por palavra, em todo prompt de imagem e de
 > vídeo. Não mude nada entre episódios. É isso que mantém a cara igual.
+>
+> **Base real:** o rosto é o do Leandro, tirado do vídeo `guitar_hero_v4`.
+> Quadro de referência guardado em `conteudo/referencia/rosto-frontal.jpg`.
+> Nos geradores que aceitam imagem de referência, manda sempre esse quadro
+> JUNTO com o texto abaixo.
 
 ```
-Homem brasileiro, 32 anos, cabelo escuro comprido na altura do ombro, barba por
-fazer, óculos escuros pretos de armação retangular que ele nunca tira, brinco
-de argola pequeno na orelha esquerda, tatuagem de traço preto no antebraço
-direito. Camiseta preta oversized com estampa branca no peito, calça jeans preta
-larga, coturno preto, pulseira de couro no pulso esquerdo. Expressão parada,
-nunca sorri, nunca levanta a voz. Postura relaxada, ombros caídos, mãos nos
-bolsos.
+Homem brasileiro, 28 anos, pele morena clara, rosto redondo de mandíbula larga,
+cabelo preto curto raspado nas laterais com topete baixo por cima, óculos de
+armação preta grossa e retangular que ele nunca tira, cavanhaque fino ligando
+à barba rala e uma pequena mosca abaixo do lábio, brinco de argola pequeno
+prateado na orelha esquerda. Camiseta preta com estampa branca no peito,
+jaqueta de couro preta aberta por cima, calça jeans preta larga, coturno preto,
+anéis prateados grossos nos dedos. Expressão parada, meio sorriso de deboche,
+queixo levemente erguido. Nunca levanta a voz.
 ```
 
 **Regras fixas da série:**
