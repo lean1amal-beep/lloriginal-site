@@ -69,6 +69,16 @@ anéis prateados grossos nos dedos. Expressão parada, meio sorriso de deboche,
 queixo levemente erguido. Nunca levanta a voz.
 ```
 
+**Visual oficial: versão 1** (`conteudo/referencia/PERSONAGEM-OFICIAL.png`, mesma
+imagem que `personagem-v1.png`). Decidido em 10/12. É essa que vai como referência
+em toda geração de vídeo.
+
+Versões descartadas, guardadas só para consulta: v2 (sem jaqueta), v3 (camisa
+My Music Gives Life), v4 (oversized com jaqueta aberta), v5 (nu metal, calça larga).
+
+**Pendência:** na v1 a jaqueta cobre o peito, então a estampa não aparece. Resolver
+nos planos de cada episódio, abrindo a jaqueta ou usando plano de peito.
+
 **Regras fixas da série:**
 1. Ele nunca tira os óculos escuros. Nem em casa, nem à noite.
 2. Ele fala no máximo 5 palavras por episódio.
