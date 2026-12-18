@@ -1,0 +1,241 @@
+================================================================
+EP01 — "E O ROCK" — PROMPTS PRO GOOGLE FLOW
+Roteiro do Leandro, quebrado em 10 planos (~30s)
+================================================================
+
+COMO USAR
+- Modo: Ingredients to Video, 9:16 vertical. Upscale pra 1080p no fim.
+- Suba sempre as MESMAS 3 imagens:
+    1. PERSONAGEM-OFICIAL.png
+    2. cenario-ps2-quintal.png
+    3. estampa-angel-invertida.jpg
+  NAO suba foto real do seu rosto: ela puxa o resultado pra filmagem realista.
+- Um plano por geracao. Gere ~8s e eu corto no tempo certo na edicao.
+- Monte cada prompt assim:
+      BLOCO A  +  BLOCO B (so nos planos com pai ou mae)  +  o plano
+- Se a estampa sair errada (aureola, asa de pena detalhada), tudo bem:
+  eu colo a arte real por cima na edicao, ja tenho o script pronto.
+- TRAVA DE FOGO: a churrasqueira esta descrita com brasa fraca e sem labareda
+  de proposito. Nao troque por "fogo alto", senao o modelo estoura a tela,
+  igual aconteceu no teste do Higgsfield.
+
+================================================================
+BLOCO A — ESTILO + PERSONAGEM (cole em TODO prompt)
+================================================================
+
+A screenshot from a PlayStation 2 video game cutscene, circa 2004. Everything in
+frame is rendered by a 2004 game console: blocky low-polygon geometry with
+visible flat facets and hard silhouette edges, low-resolution blurry baked
+textures, flat painted shadows baked into the textures, simple hard specular
+highlights, stiff rigid geometry for cloth and leaves, limited colour depth with
+visible banding, soft 480p composite-video blur and scanline grain over the whole
+image. It is obviously a video game render, never a photograph and never live
+action footage.
+
+THE ROCKER is the man in the reference images, rendered as that same game
+character: a tall, slim young Brazilian man, narrow shoulders, head in natural
+proportion to the body. Thick black square-framed glasses he never takes off,
+short black hair shaved at the sides with a low quiff, thin chin-strap beard with
+a soul patch under the lower lip, a small silver hoop earring in his left ear. He
+wears a baggy oversized black t-shirt with a flat white outline line-art print
+centred large on the chest: a cartoon skeleton with plain wings and two crossed
+guitars, no halo, no shading, no feather detail. Wide-leg black jeans, a long
+silver wallet chain at the hip, a black bandana hanging from the back pocket, a
+silver skull ring. No leather jacket. His face never moves much: he is calm and
+unimpressed throughout.
+
+No subtitles, no captions, no watermark, no on-screen text of any kind.
+
+================================================================
+BLOCO B — OS PAIS (cole so nos planos com pai ou mae em cena)
+================================================================
+
+THE FATHER is a Brazilian man of about 58, short and heavy with a round belly,
+thinning grey hair, a thick grey moustache, a white ribbed tank top, loose beige
+shorts, rubber flip-flops, and a chequered dish towel slung over his right
+shoulder. He holds a long barbecue skewer.
+THE MOTHER is a Brazilian woman of about 55, short build, dark hair tied back,
+a floral print blouse under a plain apron, rubber flip-flops, small gold
+earrings. She carries a large plate of food.
+Both are rendered as the same kind of low-polygon 2004 game characters, with the
+same blurry baked textures and stiff geometry.
+
+================================================================
+CENARIO (ja esta dentro de cada plano, nao precisa colar separado)
+================================================================
+Quintal de casa no suburbio do Rio, fim de tarde, luz laranja baixa vindo da
+direita. Churrasqueira de tijolo com brasa FRACA e um fio fino de fumaca (sem
+labareda). Mesa de plastico com toalha xadrez, garrafa de refrigerante de 2
+litros, copos de vidro. Cadeiras de plastico brancas. Varal com roupa. Muro de
+cimento. Portao de ferro no fundo, dando pra rua.
+
+================================================================
+OS PLANOS
+================================================================
+
+--- PLANO 01 (0-3s) · legenda: "churrasco de domingo" · sem fala
+
+Setting: the back yard of a working-class house in suburban Rio at late
+afternoon. A brick barbecue on the left with weak dying embers and one thin wisp
+of smoke, no flames and no sparks. A round plastic table with a red-and-white
+chequered cloth, a 2-litre soda bottle and glasses. White plastic chairs. A
+washing line with clothes. A concrete wall at the back with an iron gate.
+Shot: wide shot, camera at chest height, the whole yard in the vertical frame.
+THE ROCKER sits slouched in a white plastic chair at the table on the right,
+looking down at a mobile phone in both hands, thumbs typing. He does not look up.
+Light: low orange late-afternoon light from the right, long soft shadows.
+Audio: back yard ambience, embers crackling softly, a radio playing far away, a
+dog barking blocks away, cutlery on plates. Nobody speaks.
+
+--- PLANO 02 (3-6s) · legenda: "ja ta se preparando pra sair de novo, ne?"
+
+Setting: the same back yard, same light.
+Shot: medium shot of THE FATHER standing at the brick barbecue on the left, seen
+from the side, turning his head over his shoulder towards camera as he speaks.
+The skewer stays in his hand. THE ROCKER is small and out of focus behind him at
+the table. Camera locked off at chest height.
+Light: the same low orange light from the right, warm glow from the embers on his
+face.
+He says, in Brazilian Portuguese, with his lips in sync: "Ja ta se preparando pra
+sair de novo, ne?"
+Delivery: a gruff, tired middle-aged male voice, Rio de Janeiro accent, flat and
+a bit sarcastic, not shouting.
+Audio: back yard ambience and soft embers under the voice.
+
+--- PLANO 03 (6-10s) · legenda: "musica nao da dinheiro, cara"
+
+Setting: the same back yard, same light.
+Shot: medium shot of THE FATHER, now turned fully to face camera, pointing the
+skewer loosely towards the camera as he talks. Camera at chest height, very slow
+push in.
+Light: the same low orange light from the right.
+He says, in Brazilian Portuguese, with his lips in sync: "Vai fazer o que na rua?
+Esse negocio de musica nao da dinheiro, nao, cara."
+Delivery: the same gruff middle-aged male voice, Rio accent, rising slightly in
+irritation on the second sentence, then dropping flat on the last word.
+Audio: back yard ambience and soft embers under the voice.
+
+--- PLANO 04 (10-13s) · legenda: "seu pai so quer o seu bem"
+
+Setting: the same back yard, same light.
+Shot: medium shot. THE MOTHER walks in from the left carrying a large plate of
+food, sets it down on the chequered tablecloth, and speaks to THE ROCKER, who is
+seated on the right of frame still holding his phone. Camera at chest height,
+locked off, both of them in the vertical frame.
+Light: the same low orange light from the right.
+She says, in Brazilian Portuguese, with her lips in sync: "Seu pai so quer o seu
+bem, meu filho."
+Delivery: a warm, soft middle-aged female voice, Rio de Janeiro accent, gentle
+and pleading, not angry.
+Audio: back yard ambience, the plate touching the table, cutlery.
+
+--- PLANO 05 (13-17s) · legenda: "abriu um concurso na prefeitura"
+
+Setting: the same back yard, same light.
+Shot: medium close-up of THE MOTHER, leaning slightly towards camera with one
+hand on the back of a plastic chair, hopeful expression. Camera at chest height,
+very slow push in.
+Light: the same low orange light from the right.
+She says, in Brazilian Portuguese, with her lips in sync: "Abriu um concurso na
+prefeitura. Voce nao vai se inscrever?"
+Delivery: the same warm middle-aged female voice, Rio accent, lifting hopefully
+on the question at the end.
+Audio: back yard ambience under the voice.
+
+--- PLANO 06 (17-20s) · legenda: "..." · sem fala
+
+Setting: the same back yard, same light.
+Shot: wide shot from behind THE ROCKER. He pockets the phone, pushes himself up
+out of the plastic chair without hurrying, and walks away from camera towards the
+iron gate at the back of the yard, his wallet chain swinging at his hip and the
+bandana visible at his back pocket. THE FATHER and THE MOTHER stand still on
+either side of frame watching him go, confused. The camera stays locked off and
+does not follow.
+Light: the same low orange light from the right, his silhouette against the
+bright gate.
+Audio: back yard ambience, flip-flops and footsteps on the tiles, the iron gate
+creaking open. Nobody speaks.
+
+--- PLANO 07 (20-23s) · legenda: "..." · sem fala
+
+Setting: the street outside the house, just beyond the open iron gate, same late
+afternoon orange light.
+Shot: wide shot through the open gate. A glossy black luxury sedan is parked at
+the kerb, rendered in the same low-polygon 2004 game style with hard flat
+reflections. THE ROCKER walks up to the driver's door and rests a hand on it.
+Deep inside the frame, far behind him in the yard, THE FATHER and THE MOTHER are
+small, frozen, staring. Camera locked off at chest height.
+Light: the same low orange light, a hard specular stripe along the car's flank.
+Audio: back yard ambience behind, a car unlocking with a chirp, street sounds.
+Nobody speaks.
+
+--- PLANO 08 (23-26s) · legenda: "meu filho, esse carro e seu?"
+
+Setting: inside the yard, at the gate, same light.
+Shot: medium shot of THE MOTHER and THE FATHER standing side by side, mouths
+open, THE MOTHER a step ahead of him. She speaks; he does not. Camera at chest
+height, locked off.
+Light: the same low orange light from the right.
+She says, in Brazilian Portuguese, with her lips in sync: "Meu filho, esse carro
+e seu?"
+Delivery: the same warm middle-aged female voice, Rio accent, high and
+disbelieving.
+Audio: street and yard ambience under the voice.
+
+--- PLANO 09 (26-29s) · legenda: "de onde voce tirou isso?"
+
+Setting: the same spot at the gate, same light.
+Shot: medium close-up of THE FATHER alone, the dish towel still on his shoulder,
+the skewer hanging forgotten in his hand, eyebrows up. Camera at chest height,
+locked off.
+Light: the same low orange light from the right.
+He says, in Brazilian Portuguese, with his lips in sync: "De onde voce tirou
+isso?"
+Delivery: the same gruff middle-aged male voice, Rio accent, quiet and genuinely
+stunned this time, not angry.
+Audio: street and yard ambience under the voice.
+
+--- PLANO 10 (29-33s) · legenda: "e o rock" · A FALA DELE
+
+Setting: the street at the kerb, the black sedan, same late afternoon light.
+Shot: medium shot of THE ROCKER standing in the open driver's door, one arm on
+the roof, the white chest print fully readable in frame. He looks back towards
+the yard, says the line straight down the lens, then drops into the seat and
+pulls the door shut. Camera at chest height, locked off.
+Light: the same low orange light from the right, warm on his face.
+He says, in Brazilian Portuguese, with his lips in sync: "E o rock."
+Delivery: a low, slightly hoarse male voice, around 28 years old, Rio de Janeiro
+accent, quiet, flat and unbothered, no smile in the voice. A small pause before
+the line.
+Audio: street ambience, the car door shutting solidly. Nothing else.
+
+--- PLANO 11 (33-35s) · fecho · sem fala
+
+Setting: the same street, same light.
+Shot: wide shot from behind the car. The black sedan pulls away hard down the
+street, leaving the open gate behind, with THE FATHER and THE MOTHER tiny and
+still standing in it. Camera locked off, the car shrinking into the orange light.
+Audio: a loud engine revving and accelerating away, tyres on asphalt, then the
+yard ambience alone.
+
+================================================================
+O QUE EU FACO NA EDICAO
+================================================================
+- Corto cada plano no tempo da tabela acima (~33s no total).
+- Colo a arte real da estampa por cima, se vier errada (colar-estampa.py).
+- Queimo as legendas em fonte de pixel, no rodape, uma por plano.
+- Mixagem: ambiente abaixa quando alguem fala.
+- Guitarra suja entra no PLANO 07 (quando o carro aparece) e sobe no 10-11.
+- Cartela final: LL ORIGINAL · camisa Guitar Hero Angel · link na bio.
+
+================================================================
+OBSERVACOES DO ROTEIRO
+================================================================
+- Dividi a fala do pai em dois planos (02 e 03) porque ela tem 17 palavras e o
+  Flow nao da conta disso em 8s sem comer silaba.
+- Dividi a fala da mae do mesmo jeito (04 e 05).
+- Separei "esse carro e seu?" (mae, plano 08) de "de onde voce tirou isso?"
+  (pai, plano 09): dois personagens falando no mesmo clipe quase sempre sai com
+  a boca errada.
+- Acrescentei o plano 11 so pro carro sair acelerando, porque voce pediu o
+  barulho e ele nao cabe no plano da fala.
