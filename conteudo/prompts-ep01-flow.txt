@@ -1,0 +1,238 @@
+================================================================
+EP01 — CHURRASCO DE FAMILIA — PROMPTS PRO GOOGLE FLOW
+================================================================
+
+COMO USAR
+- Modo: Ingredients to Video, 9:16 vertical, upscale pra 1080p no fim.
+- Suba sempre as MESMAS 3 imagens:
+    1. PERSONAGEM-OFICIAL.png
+    2. cenario-ps2-quintal.png
+    3. estampa-angel-invertida.jpg
+  NAO suba foto real do seu rosto: ela puxa o resultado pra filmagem realista.
+- Um plano por geracao. Gere ~8s e eu corto no tempo certo na edicao.
+- Em todo prompt: cole o BLOCO A, depois o BLOCO B (so quando tiver parente em
+  cena), depois o prompt do plano.
+- Se a estampa sair errada (com aureola, com asa detalhada), nao se preocupe:
+  eu colo a arte real por cima na edicao.
+
+================================================================
+BLOCO A — ESTILO + PERSONAGEM (cole em TODO prompt)
+================================================================
+
+A screenshot from a PlayStation 2 video game cutscene, circa 2004. Everything in
+frame is rendered by a 2004 game console: blocky low-polygon geometry with
+visible flat facets and hard silhouette edges, low-resolution blurry baked
+textures, flat painted shadows baked into the textures, simple hard specular
+highlights, stiff rigid geometry for cloth and leaves, limited colour depth with
+visible banding, soft 480p composite-video blur and scanline grain over the whole
+image. It is obviously a video game render, never a photograph and never live
+action footage.
+
+THE ROCKER is the man in the reference images, rendered as that same game
+character: a tall, slim young Brazilian man, narrow shoulders, head in natural
+proportion to the body. Thick black square-framed glasses he never takes off,
+short black hair shaved at the sides with a low quiff, thin chin-strap beard with
+a soul patch under the lower lip, a small silver hoop earring in his left ear. He
+wears a baggy oversized black t-shirt with a flat white outline line-art print
+centred large on the chest: a cartoon skeleton with plain wings and two crossed
+guitars, no halo, no shading, no feather detail. Wide-leg black jeans, a long
+silver wallet chain at the hip, a black bandana hanging from the back pocket, a
+silver skull ring. No leather jacket. His face never moves much: he is calm and
+unimpressed throughout.
+
+No subtitles, no captions, no watermark, no on-screen text of any kind.
+
+================================================================
+BLOCO B — A FAMILIA (cole so nos planos com parente em cena)
+================================================================
+
+THE UNCLE is a Brazilian man of about 60, heavy build, thick grey moustache, a
+navy polo shirt tucked into beige trousers, a dish towel over one shoulder.
+THE AUNT is a Brazilian woman of about 55, short dyed-brown hair, big gold
+earrings, a floral print blouse.
+THE COUSIN is a Brazilian man of about 30, short neat hair, a light blue dress
+shirt tucked into dark trousers, a white office lanyard with a plastic badge
+around his neck even at a weekend barbecue.
+All three are rendered as the same kind of low-polygon 2004 game characters.
+
+================================================================
+CENARIO (ja descrito dentro de cada plano, nao precisa colar separado)
+================================================================
+Quintal de casa no suburbio do Rio, fim de tarde, luz laranja vindo da direita.
+Churrasqueira de tijolo com brasa acesa e um fio de fumaca, mesa de plastico com
+toalha florida, garrafa de refrigerante de 2 litros, pratos e copos de vidro,
+cadeiras de plastico brancas, varal com roupa, muro de cimento com grade.
+
+================================================================
+OS PLANOS
+================================================================
+
+--- PLANO 01 (0–2s) · legenda: "natal na casa da tia"
+[BLOCO A] [BLOCO B]
+Setting: the back yard of a working-class house in suburban Rio de Janeiro at
+late afternoon. A brick barbecue with glowing embers and a thin line of smoke, a
+white plastic table with a floral tablecloth, a two-litre bottle of cola, plates
+and thick glass tumblers, white plastic chairs, a washing line with clothes, a
+cement wall with a metal grille.
+Shot: wide shot of the whole table, camera at chest height, locked off. The
+uncle stands at the barbecue turning meat, the aunt sets a plate down, the cousin
+talks with his hands, and the rocker sits at the far end of the table looking
+down at his plate, apart from the rest.
+Light: low orange late-afternoon light from the right; the embers glow warm.
+Audio: barbecue sizzling, muffled family chatter, a distant acoustic guitar.
+Nobody speaks a clear line.
+
+--- PLANO 02 (2–4,5s) · legenda: "o rodrigo virou gerente"
+[BLOCO A] [BLOCO B]
+Setting: the same back yard, same table, same light.
+Shot: medium shot of the cousin, camera at chest height, locked off. He lifts the
+plastic badge on his lanyard with two fingers and holds it out towards the table,
+proud, chin up, ending the shot with the badge still held up.
+Light: the same low orange light from the right.
+He says, in Brazilian Portuguese, lips in sync: "Virei gerente."
+Delivery: a smug, pleased male voice, around 30, Rio accent, a little loud.
+Audio: barbecue sizzling and family chatter under the voice.
+
+--- PLANO 03 (4,5–7s) · legenda: "e passou no concurso"
+[BLOCO A] [BLOCO B]
+Setting: the same back yard, same light.
+Shot: close-up of the aunt, whole head in frame with air above it, camera at eye
+height, locked off. She smiles with satisfaction and nods slowly towards the
+cousin, ending the shot mid-nod.
+Light: the same low orange light from the right.
+She says, in Brazilian Portuguese, lips in sync: "E passou no concurso."
+Delivery: a warm, proud woman's voice, around 55, Rio accent.
+Audio: barbecue and chatter under the voice.
+
+--- PLANO 04 (7–9,5s) · legenda: "e você, moleque"
+[BLOCO A] [BLOCO B]
+Setting: the same back yard, at the brick barbecue.
+Shot: medium shot of the uncle at the barbecue, camera at chest height, locked
+off. He turns a piece of meat with a long fork, then glances sideways off camera
+towards the rocker, ending the shot with his head turned and the fork still in
+the meat.
+Light: the same low orange light from the right, embers glowing up at his face.
+He says, in Brazilian Portuguese, lips in sync: "E você, moleque."
+Delivery: a gruff older man's voice, around 60, Rio accent, half joking.
+Audio: meat sizzling loudly, chatter dying down under the voice.
+
+--- PLANO 05 (9,5–12s) · legenda: "faz o que da vida?"
+[BLOCO A] [BLOCO B]
+Setting: the same back yard, at the barbecue.
+Shot: close-up of the uncle, whole head in frame with air above it, camera at eye
+height, locked off. He turns fully to face the lens and raises his eyebrows,
+waiting for an answer, ending the shot holding the look.
+Light: the same low orange light from the right.
+He says, in Brazilian Portuguese, lips in sync: "Faz o que da vida?"
+Delivery: the same gruff older man's voice, slower, genuinely asking.
+Audio: the chatter has stopped; only the embers and a distant dog.
+
+--- PLANO 06 (12–15s) · legenda: "sou roqueiro"
+[BLOCO A]
+Setting: the same back yard, the rocker sitting at the end of the plastic table,
+the barbecue out of focus behind him.
+Shot: close-up of the rocker, whole head in frame with air above it, camera at
+eye height. He slowly lifts his head and looks straight down the lens, face
+completely still, and speaks. The camera pushes in very slightly.
+Light: the same low orange light from the right, his left side in shadow.
+He says, in Brazilian Portuguese, lips in sync: "Sou roqueiro."
+Delivery: a low, slightly hoarse male voice, around 28, Rio accent, slow and
+quiet, unhurried, like someone who has answered this many times. A small pause
+before the line.
+Audio: everything has gone quiet; only the embers crackling.
+
+--- PLANO 07 (15–17s) · legenda: "ai meu deus"
+[BLOCO A] [BLOCO B]
+Setting: the same back yard, same light.
+Shot: close-up of the aunt, whole head in frame with air above it, camera at eye
+height, locked off. Her mouth falls open and her eyes go wide; she brings one
+hand up near her face, ending the shot frozen in shock.
+Light: the same low orange light from the right.
+She says, in Brazilian Portuguese, lips in sync: "Ai, meu Deus."
+Delivery: a scandalised whisper, woman around 55, Rio accent.
+Audio: dead silence apart from the embers.
+
+--- PLANO 08 (17–19s) · legenda: "rock não dá dinheiro, primo"
+[BLOCO A] [BLOCO B]
+Setting: the same back yard, same light.
+Shot: close-up of the cousin, whole head in frame with air above it, camera at
+eye height, locked off. He laughs with contempt, shaking his head, ending the
+shot mid-laugh with his head turned slightly away.
+Light: the same low orange light from the right.
+He says, in Brazilian Portuguese, lips in sync: "Rock não dá dinheiro, primo."
+Delivery: a mocking, superior male voice, around 30, Rio accent.
+Audio: his laugh, the embers, nothing else.
+
+--- PLANO 09 (19–21s) · legenda: "duvido"
+[BLOCO A]
+Setting: the same back yard, the rocker at the end of the table.
+Shot: close-up of the rocker, whole head in frame with air above it, camera at
+eye height, locked off. He does not move at all; only his mouth moves for one
+word, and he keeps staring down the lens.
+Light: the same low orange light from the right.
+He says, in Brazilian Portuguese, lips in sync: "Duvido."
+Delivery: the same low, calm, slightly hoarse voice, flat, almost bored.
+Audio: the embers only.
+
+--- PLANO 10 (21–24s) · legenda: "pix enviado · 80 mil"
+[BLOCO A]
+Setting: the same back yard, the floral tablecloth filling most of the frame.
+Shot: overhead insert, camera looking straight down at a mobile phone lying on
+the floral tablecloth beside a glass, held at the edge by the rocker's hand with
+the silver skull ring. The phone screen shows a green bank transfer confirmation
+screen with a large tick, no readable text. His thumb lifts off the screen,
+ending the shot with the confirmation held on screen.
+Light: the same low orange light from the right, the screen glowing green on the
+tablecloth.
+Audio: a short bright bank transfer confirmation chime, then silence.
+Nobody speaks.
+
+--- PLANO 11 (24–26s) · legenda: "pagou a casa"
+[BLOCO A] [BLOCO B]
+Setting: the same back yard, same light.
+Shot: close-up of the uncle, whole head in frame with air above it, camera at eye
+height, locked off. He holds his own phone up near his face, his eyes fill with
+tears and his chin trembles; he lowers the phone slowly, ending the shot looking
+off camera towards the rocker.
+Light: the same low orange light from the right.
+He says, in Brazilian Portuguese, lips in sync: "Pagou a casa."
+Delivery: an old man's voice breaking with emotion, around 60, Rio accent, barely
+above a whisper.
+Audio: the embers, a distant dog. A single clean electric guitar note begins.
+
+--- PLANO 12 (26–28s) · legenda: "eu queria ser roqueiro"
+[BLOCO A] [BLOCO B]
+Setting: the same back yard, same light.
+Shot: medium shot of the cousin, camera at chest height, locked off. He pulls the
+lanyard off over his head and lets it hang from his hand at his side, looking
+down, ending the shot with the badge dangling.
+Light: the same low orange light from the right.
+He says, in Brazilian Portuguese, lips in sync: "Eu queria ser roqueiro."
+Delivery: a quiet, defeated male voice, around 30, Rio accent.
+Audio: a dirty electric guitar comes in under the voice.
+
+--- PLANO 13 (28–30s) · legenda: "toma. tá pago, primo"
+[BLOCO A] [BLOCO B]
+Setting: the same back yard, same light.
+Shot: medium two-shot of the rocker and the cousin facing each other in profile,
+camera at chest height, locked off. The rocker holds out a folded black t-shirt
+with both hands and the cousin takes it; the rocker then turns his head to the
+lens with a half-smirk, ending the shot looking into the camera.
+Light: the same low orange light from the right.
+The rocker says, in Brazilian Portuguese, lips in sync: "Toma. Tá pago, primo."
+Delivery: the same low, calm, slightly hoarse voice, with a touch of amusement
+on the last two words.
+Audio: the dirty electric guitar at full level under the voice.
+
+--- CARTELA (depois dos 30s)
+Nao precisa gerar. Eu monto na edicao: fundo preto, foto da camisa e o texto
+"LL ORIGINAL · camisa Guitar Hero Angel · link na bio".
+
+================================================================
+O QUE EU FACO DEPOIS QUE VOCE ME MANDAR OS CLIPES
+================================================================
+- Corto cada plano no tempo da tabela e emendo os 30 segundos.
+- Colo a arte real da estampa por cima da camisa, se o Flow errar.
+- Queimo as legendas em fonte de pixel, uma por plano.
+- Mixo o audio: tudo abaixa quando ele fala; guitarra suja entra no plano 11.
+- Monto a cartela final.
