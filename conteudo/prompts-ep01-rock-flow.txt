@@ -15,6 +15,9 @@ COMO USAR
       BLOCO A  +  BLOCO B (so nos planos com pai ou mae)  +  o plano
 - Se a estampa sair errada (aureola, asa de pena detalhada), tudo bem:
   eu colo a arte real por cima na edicao, ja tenho o script pronto.
+- ACENTO IMPORTA: as falas estao COM acento de proposito. "E o rock" e "É o rock"
+  sao frases diferentes e o modelo pronuncia diferente. Copie a fala exatamente
+  como esta, com os acentos.
 - TRAVA DE FOGO: a churrasqueira esta descrita com brasa fraca e sem labareda
   de proposito. Nao troque por "fogo alto", senao o modelo estoura a tela,
   igual aconteceu no teste do Higgsfield.
@@ -87,7 +90,7 @@ Light: low orange late-afternoon light from the right, long soft shadows.
 Audio: back yard ambience, embers crackling softly, a radio playing far away, a
 dog barking blocks away, cutlery on plates. Nobody speaks.
 
---- PLANO 02 (3-6s) · legenda: "ja ta se preparando pra sair de novo, ne?"
+--- PLANO 02 (3-6s) · legenda: "já tá se preparando pra sair de novo, né?"
 
 Setting: the same back yard, same light.
 Shot: medium shot of THE FATHER standing at the brick barbecue on the left, seen
@@ -96,13 +99,13 @@ The skewer stays in his hand. THE ROCKER is small and out of focus behind him at
 the table. Camera locked off at chest height.
 Light: the same low orange light from the right, warm glow from the embers on his
 face.
-He says, in Brazilian Portuguese, with his lips in sync: "Ja ta se preparando pra
-sair de novo, ne?"
+He says, in Brazilian Portuguese, with his lips in sync: "Já tá se preparando pra
+sair de novo, né?"
 Delivery: a gruff, tired middle-aged male voice, Rio de Janeiro accent, flat and
 a bit sarcastic, not shouting.
 Audio: back yard ambience and soft embers under the voice.
 
---- PLANO 03 (6-10s) · legenda: "musica nao da dinheiro, cara"
+--- PLANO 03 (6-10s) · legenda: "música não dá dinheiro, cara"
 
 Setting: the same back yard, same light.
 Shot: medium shot of THE FATHER, now turned fully to face camera, pointing the
@@ -110,12 +113,12 @@ skewer loosely towards the camera as he talks. Camera at chest height, very slow
 push in.
 Light: the same low orange light from the right.
 He says, in Brazilian Portuguese, with his lips in sync: "Vai fazer o que na rua?
-Esse negocio de musica nao da dinheiro, nao, cara."
+Esse negócio de música não dá dinheiro, não, cara."
 Delivery: the same gruff middle-aged male voice, Rio accent, rising slightly in
 irritation on the second sentence, then dropping flat on the last word.
 Audio: back yard ambience and soft embers under the voice.
 
---- PLANO 04 (10-13s) · legenda: "seu pai so quer o seu bem"
+--- PLANO 04 (10-13s) · legenda: "seu pai só quer o seu bem"
 
 Setting: the same back yard, same light.
 Shot: medium shot. THE MOTHER walks in from the left carrying a large plate of
@@ -123,7 +126,7 @@ food, sets it down on the chequered tablecloth, and speaks to THE ROCKER, who is
 seated on the right of frame still holding his phone. Camera at chest height,
 locked off, both of them in the vertical frame.
 Light: the same low orange light from the right.
-She says, in Brazilian Portuguese, with her lips in sync: "Seu pai so quer o seu
+She says, in Brazilian Portuguese, with her lips in sync: "Seu pai só quer o seu
 bem, meu filho."
 Delivery: a warm, soft middle-aged female voice, Rio de Janeiro accent, gentle
 and pleading, not angry.
@@ -137,7 +140,7 @@ hand on the back of a plastic chair, hopeful expression. Camera at chest height,
 very slow push in.
 Light: the same low orange light from the right.
 She says, in Brazilian Portuguese, with her lips in sync: "Abriu um concurso na
-prefeitura. Voce nao vai se inscrever?"
+prefeitura. Você não vai se inscrever?"
 Delivery: the same warm middle-aged female voice, Rio accent, lifting hopefully
 on the question at the end.
 Audio: back yard ambience under the voice.
@@ -169,7 +172,7 @@ Light: the same low orange light, a hard specular stripe along the car's flank.
 Audio: back yard ambience behind, a car unlocking with a chirp, street sounds.
 Nobody speaks.
 
---- PLANO 08 (23-26s) · legenda: "meu filho, esse carro e seu?"
+--- PLANO 08 (23-26s) · legenda: "meu filho, esse carro é seu?"
 
 Setting: inside the yard, at the gate, same light.
 Shot: medium shot of THE MOTHER and THE FATHER standing side by side, mouths
@@ -177,25 +180,25 @@ open, THE MOTHER a step ahead of him. She speaks; he does not. Camera at chest
 height, locked off.
 Light: the same low orange light from the right.
 She says, in Brazilian Portuguese, with her lips in sync: "Meu filho, esse carro
-e seu?"
+é seu?"
 Delivery: the same warm middle-aged female voice, Rio accent, high and
 disbelieving.
 Audio: street and yard ambience under the voice.
 
---- PLANO 09 (26-29s) · legenda: "de onde voce tirou isso?"
+--- PLANO 09 (26-29s) · legenda: "de onde você tirou isso?"
 
 Setting: the same spot at the gate, same light.
 Shot: medium close-up of THE FATHER alone, the dish towel still on his shoulder,
 the skewer hanging forgotten in his hand, eyebrows up. Camera at chest height,
 locked off.
 Light: the same low orange light from the right.
-He says, in Brazilian Portuguese, with his lips in sync: "De onde voce tirou
+He says, in Brazilian Portuguese, with his lips in sync: "De onde você tirou
 isso?"
 Delivery: the same gruff middle-aged male voice, Rio accent, quiet and genuinely
 stunned this time, not angry.
 Audio: street and yard ambience under the voice.
 
---- PLANO 10 (29-33s) · legenda: "e o rock" · A FALA DELE
+--- PLANO 10 (29-33s) · legenda: "é o rock" · A FALA DELE
 
 Setting: the street at the kerb, the black sedan, same late afternoon light.
 Shot: medium shot of THE ROCKER standing in the open driver's door, one arm on
@@ -203,7 +206,7 @@ the roof, the white chest print fully readable in frame. He looks back towards
 the yard, says the line straight down the lens, then drops into the seat and
 pulls the door shut. Camera at chest height, locked off.
 Light: the same low orange light from the right, warm on his face.
-He says, in Brazilian Portuguese, with his lips in sync: "E o rock."
+He says, in Brazilian Portuguese, with his lips in sync: "É o rock."
 Delivery: a low, slightly hoarse male voice, around 28 years old, Rio de Janeiro
 accent, quiet, flat and unbothered, no smile in the voice. A small pause before
 the line.
