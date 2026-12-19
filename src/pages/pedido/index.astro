@@ -1,0 +1,101 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { SITE, CONDICOES } from '../../config';
+---
+<Base
+  titulo="Seu pedido"
+  descricao="Confirmação do seu pedido na LL Original."
+  noindex={true}
+>
+  <section class="wrap topo-pag">
+    <p class="meta label">Pedido</p>
+    <h1 id="titulo">Conferindo o pagamento…</h1>
+  </section>
+
+  <section class="wrap pedido" id="pedido" data-wa={SITE.whatsapp} data-prazo={CONDICOES.prazoDiasUteis}>
+    <p class="lead" id="texto">Só um instante, a gente está confirmando com o pagamento.</p>
+    <p class="meta codigo" id="codigo" hidden></p>
+    <div class="links" id="acoes" hidden>
+      <a class="btn" id="wa" href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noopener"><Icon name="whatsapp" /> Avisar no WhatsApp</a>
+      <a class="btn btn--ghost" href="/estampas/">Ver mais estampas <Icon name="arrow" /></a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { salvarSacola } from '../../lib/sacola';
+
+  const raiz = document.getElementById('pedido')!;
+  const $ = (id: string) => document.getElementById(id)!;
+  const q = new URLSearchParams(location.search);
+
+  const guardado = (() => {
+    try { return sessionStorage.getItem('ll-pedido') || ''; } catch { return ''; }
+  })();
+  const pedido = q.get('order_nsu') || guardado;
+  const slug = q.get('slug') || '';
+  const transacao = q.get('transaction_nsu') || '';
+
+  function mostrar(titulo: string, texto: string, waMsg: string, limpar = false) {
+    $('titulo').textContent = titulo;
+    $('texto').textContent = texto;
+    if (pedido) {
+      $('codigo').textContent = `Código do pedido: ${pedido}`;
+      $('codigo').hidden = false;
+    }
+    ($('wa') as HTMLAnchorElement).href =
+      `https://wa.me/${raiz.dataset.wa}?text=${encodeURIComponent(waMsg)}`;
+    $('acoes').hidden = false;
+    if (limpar) {
+      salvarSacola([]);
+      try { sessionStorage.removeItem('ll-pedido'); } catch { /* sem armazenamento */ }
+    }
+  }
+
+  async function conferir() {
+    if (!pedido || !slug || !transacao) {
+      mostrar(
+        'Não deu pra conferir por aqui.',
+        'A gente não recebeu os dados do pagamento nesta página. Se você pagou, manda o comprovante no WhatsApp que a gente confirma na hora.',
+        'Oi, LL! Acabei de pagar um pedido pelo site e queria confirmar.',
+      );
+      return;
+    }
+    try {
+      const r = await fetch(
+        `/api/pagamento?order_nsu=${encodeURIComponent(pedido)}&slug=${encodeURIComponent(slug)}&transaction_nsu=${encodeURIComponent(transacao)}`,
+        { cache: 'no-store' },
+      );
+      const d = (await r.json()) as { pago?: boolean };
+      if (d.pago) {
+        mostrar(
+          'Pagamento confirmado.',
+          `Deu certo. A gente já começa a produção: pronta em até ${raiz.dataset.prazo} dias úteis. Chama no WhatsApp pra acompanhar.`,
+          `Oi, LL! Paguei o pedido ${pedido} pelo site.`,
+          true,
+        );
+      } else {
+        mostrar(
+          'Ainda não confirmamos o pagamento.',
+          'Pode ser que ele leve alguns instantes. Atualize a página daqui a pouco ou chama a gente no WhatsApp.',
+          `Oi, LL! Fiz o pedido ${pedido} pelo site e queria confirmar o pagamento.`,
+        );
+      }
+    } catch {
+      mostrar(
+        'Não deu pra conferir agora.',
+        'A conexão falhou na hora de confirmar. Chama a gente no WhatsApp que a gente verifica.',
+        `Oi, LL! Fiz o pedido ${pedido} pelo site e queria confirmar o pagamento.`,
+      );
+    }
+  }
+
+  conferir();
+</script>
+
+<style>
+  .pedido { padding-bottom: 4rem; max-width: 46rem; }
+  .codigo { margin-top: 1rem; letter-spacing: 0.04em; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+</style>

@@ -11,8 +11,10 @@ interface Props {
   descricao?: string;
   imagem?: string;
   jsonld?: object | object[];
+  /** true = pede ao Google pra não indexar (páginas de pedido, por exemplo). */
+  noindex?: boolean;
 }
-const { titulo, descricao = SITE.descricao, imagem = '/og.jpg', jsonld } = Astro.props;
+const { titulo, descricao = SITE.descricao, imagem = '/og.jpg', jsonld, noindex } = Astro.props;
 const tituloFinal = titulo ? `${titulo} · ${SITE.nome}` : `${SITE.nome} · Camiseta pra quem ama a música`;
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const ogImg = new URL(imagem, SITE.url).href;
@@ -53,6 +55,7 @@ const ano = new Date().getFullYear();
     <title>{tituloFinal}</title>
     <meta name="description" content={descricao} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
     <meta name="theme-color" content="#000000" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

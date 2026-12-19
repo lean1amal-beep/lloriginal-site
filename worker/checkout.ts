@@ -1,0 +1,259 @@
+/**
+ * CHECKOUT — InfinitePay (Checkout Integrado)
+ * -------------------------------------------
+ * POST /api/checkout   monta o pedido, cria o link de pagamento e devolve a URL.
+ * GET  /api/pagamento  confere se um pedido foi mesmo pago (payment_check).
+ *
+ * Variáveis no Cloudflare (Worker lloriginal-site → Settings → Variables and secrets):
+ *   INFINITEPAY_HANDLE   (Text)    sua InfiniteTag, SEM o $
+ *   INFINITEPAY_API_KEY  (Secret)  chave inchk_... de Configurações do Checkout
+ *
+ * Regra de ouro: o preço NUNCA vem do navegador. O site manda só id da estampa,
+ * modelagem, tamanho e quantidade; o valor é recalculado aqui, a partir de
+ * src/config.ts e src/data/. Assim ninguém edita o preço no console do navegador.
+ */
+import { PRECO_PROPRIA, FAIXA_PRECO, CONDICOES, SITE } from '../src/config';
+import { ESTAMPAS } from '../src/data/estampas';
+import { MODELAGENS } from '../src/data/modelagens';
+import { resumir, type ItemSacola } from '../src/lib/sacola';
+import { cotarFrete, type Env as EnvFrete } from './frete';
+
+export type Env = EnvFrete & {
+  INFINITEPAY_HANDLE?: string;
+  INFINITEPAY_API_KEY?: string;
+};
+
+const API = 'https://api.checkout.infinitepay.io';
+/** Quantos dias o link de pagamento continua valendo. */
+const VALIDADE_DIAS = 7;
+
+const json = (dados: unknown, status = 200) =>
+  new Response(JSON.stringify(dados), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  });
+
+const cent = (reais: number) => Math.round(reais * 100);
+
+type ItemPedido = { id?: string; mod?: string; tam?: string; qtd?: number };
+type CorpoPedido = {
+  itens?: ItemPedido[];
+  primeira?: boolean;
+  cep?: string;
+  freteServico?: string;
+};
+
+/** Recria a sacola a partir do catálogo. Devolve erro legível se algo não bate. */
+function montarSacola(itens: ItemPedido[]): { sacola: ItemSacola[] } | { erro: string } {
+  if (!Array.isArray(itens) || !itens.length) return { erro: 'Sacola vazia.' };
+  if (itens.length > 40) return { erro: 'Pedido grande demais pro site. Fala com a gente no WhatsApp.' };
+
+  const sacola: ItemSacola[] = [];
+  for (const it of itens) {
+    const e = ESTAMPAS.find((x) => x.id === it.id);
+    const m = MODELAGENS.find((x) => x.id === it.mod && x.ativa);
+    if (!e || !m) return { erro: 'Um dos itens saiu do catálogo. Atualize a página.' };
+    if (!m.grade.includes(String(it.tam))) return { erro: `Tamanho ${it.tam} não existe na ${m.nome}.` };
+
+    const faixa = FAIXA_PRECO[m.id] ?? null;
+    if (e.linha !== 'estampa' || !faixa) {
+      return { erro: `${e.nome} a gente fecha no WhatsApp, não dá pra pagar pelo site ainda.` };
+    }
+    const qtd = Math.min(99, Math.max(1, Math.floor(Number(it.qtd) || 1)));
+    sacola.push({
+      id: e.id,
+      nome: e.nome,
+      imagem: e.imagem,
+      mod: m.id,
+      modNome: m.nome,
+      tam: String(it.tam),
+      qtd,
+      preco: PRECO_PROPRIA[faixa].unidade,
+      combo: PRECO_PROPRIA[faixa].combo2,
+      faixa,
+    });
+  }
+  return { sacola };
+}
+
+/**
+ * Reparte o total (já com combo e desconto) entre as linhas do pedido, pra que a
+ * InfinitePay mostre item por item e a soma bata no centavo. A sobra vai na última.
+ */
+function linhasDoPedido(sacola: ItemSacola[], totalCent: number, brutoCent: number) {
+  const linhas = sacola.map((i) => ({
+    description: `${i.nome} · ${i.modNome} ${i.tam}`.slice(0, 180),
+    quantity: i.qtd,
+    bruto: cent(i.preco! * i.qtd),
+  }));
+  let usado = 0;
+  const itens = linhas.map((l, n) => {
+    const ultimo = n === linhas.length - 1;
+    const valor = ultimo ? totalCent - usado : Math.floor((l.bruto * totalCent) / brutoCent);
+    usado += valor;
+    return { description: l.description, quantity: 1, price: valor };
+  });
+  // Se alguma linha ficou abaixo de R$ 1,00 (mínimo da InfinitePay), manda uma linha só.
+  if (itens.some((i) => i.price < 100)) {
+    const resumo = sacola.map((i) => `${i.qtd}× ${i.nome} ${i.modNome} ${i.tam}`).join(', ');
+    return [{ description: `Pedido LL Original — ${resumo}`.slice(0, 180), quantity: 1, price: totalCent }];
+  }
+  return itens;
+}
+
+/** Recota o frete no Melhor Envio: o valor não pode vir do navegador. */
+async function freteConfirmado(
+  env: Env,
+  cep: string,
+  qtd: number,
+  servico: string,
+): Promise<{ servico: string; preco: number } | null> {
+  if (!cep || !servico) return null;
+  try {
+    const r = await cotarFrete(new Request(`https://lloriginal.com.br/api/frete?cep=${cep}&qtd=${qtd}`), env);
+    const d = (await r.json()) as { opcoes?: { servico: string; preco: number | null }[] };
+    const op = d.opcoes?.find((o) => o.servico === servico && o.preco != null);
+    return op ? { servico: op.servico, preco: op.preco! } : null;
+  } catch {
+    return null;
+  }
+}
+
+const novoNsu = () =>
+  `LL-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
+
+/** A doc da InfinitePay não publica o nome do campo da URL: procura a primeira URL da resposta. */
+function acharUrl(v: unknown, nivel = 0): string | null {
+  if (nivel > 4) return null;
+  if (typeof v === 'string') return /^https?:\/\//.test(v) ? v : null;
+  if (Array.isArray(v)) {
+    for (const x of v) {
+      const u = acharUrl(x, nivel + 1);
+      if (u) return u;
+    }
+    return null;
+  }
+  if (v && typeof v === 'object') {
+    for (const x of Object.values(v as Record<string, unknown>)) {
+      const u = acharUrl(x, nivel + 1);
+      if (u) return u;
+    }
+  }
+  return null;
+}
+
+export const criarCheckout = async (request: Request, env: Env) => {
+  const handle = (env.INFINITEPAY_HANDLE || '').replace(/^\$/, '').trim();
+  const chave = (env.INFINITEPAY_API_KEY || '').trim();
+  if (!handle || !chave) return json({ erro: 'Pagamento pelo site ainda não está ligado.' }, 503);
+
+  let corpo: CorpoPedido;
+  try {
+    corpo = (await request.json()) as CorpoPedido;
+  } catch {
+    return json({ erro: 'Pedido ilegível.' }, 400);
+  }
+
+  const montado = montarSacola(corpo.itens ?? []);
+  if ('erro' in montado) return json({ erro: montado.erro }, 400);
+  const { sacola } = montado;
+
+  const r = resumir(sacola, corpo.primeira === true, CONDICOES.descontoPrimeiraCompra);
+  const totalCent = cent(r.total);
+  const brutoCent = cent(r.semCombo);
+  if (totalCent < 100) return json({ erro: 'Valor abaixo do mínimo de R$ 1,00.' }, 400);
+
+  const itens = linhasDoPedido(sacola, totalCent, brutoCent);
+
+  const cep = (corpo.cep || '').replace(/\D/g, '');
+  const pecas = sacola.reduce((n, i) => n + i.qtd, 0);
+  const frete = await freteConfirmado(env, cep, Math.min(20, pecas), corpo.freteServico || '');
+  if (frete) itens.push({ description: `Frete · ${frete.servico}`.slice(0, 180), quantity: 1, price: cent(frete.preco) });
+
+  const origem = new URL(request.url).origin;
+  const nsu = novoNsu();
+  const validade = new Date(Date.now() + VALIDADE_DIAS * 864e5).toISOString();
+
+  const payload = {
+    handle,
+    order_nsu: nsu,
+    redirect_url: `${origem}/pedido/`,
+    items: itens,
+    options: {
+      // 3x sem juros acima do corte: a LL absorve a taxa dessas parcelas.
+      assured_installments: r.total >= CONDICOES.parcelamentoCorte ? CONDICOES.parcelasSemJuros : 1,
+      single_payment: true,
+      valid_until: validade,
+      payment_methods_enabled: ['credit_card', 'pix'],
+    },
+  };
+
+  let resposta: Response;
+  try {
+    resposta = await fetch(`${API}/links`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'X-Api-Key': chave },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    return json({ erro: 'Não deu pra falar com o pagamento agora. Tenta de novo ou manda no WhatsApp.' }, 502);
+  }
+
+  const texto = await resposta.text();
+  if (!resposta.ok) {
+    console.log('infinitepay /links', resposta.status, texto.slice(0, 500));
+    return json({ erro: 'O pagamento recusou o pedido. Manda no WhatsApp que a gente resolve.' }, 502);
+  }
+
+  let dados: unknown;
+  try {
+    dados = JSON.parse(texto);
+  } catch {
+    dados = texto;
+  }
+  const url = acharUrl(dados);
+  if (!url) {
+    console.log('infinitepay /links sem url', texto.slice(0, 500));
+    return json({ erro: 'O pagamento não devolveu o link. Manda no WhatsApp que a gente resolve.' }, 502);
+  }
+
+  return json({
+    url,
+    pedido: nsu,
+    total: r.total + (frete?.preco ?? 0),
+    frete: frete?.servico ?? null,
+    whatsapp: SITE.whatsapp,
+  });
+};
+
+export const conferirPagamento = async (request: Request, env: Env) => {
+  const handle = (env.INFINITEPAY_HANDLE || '').replace(/^\$/, '').trim();
+  const chave = (env.INFINITEPAY_API_KEY || '').trim();
+  if (!handle) return json({ erro: 'Pagamento não configurado.' }, 503);
+
+  const q = new URL(request.url).searchParams;
+  const order_nsu = q.get('order_nsu') || '';
+  const transaction_nsu = q.get('transaction_nsu') || '';
+  const slug = q.get('slug') || '';
+  if (!order_nsu || !transaction_nsu || !slug) return json({ pago: false, erro: 'Faltam dados do pedido.' }, 400);
+
+  try {
+    const r = await fetch(`${API}/payment_check`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        ...(chave ? { 'X-Api-Key': chave } : {}),
+      },
+      body: JSON.stringify({ handle, order_nsu, transaction_nsu, slug }),
+    });
+    const d = (await r.json()) as { success?: boolean; paid?: boolean; paid_amount?: number; capture_method?: string };
+    return json({
+      pago: d.paid === true && d.success !== false,
+      valor: typeof d.paid_amount === 'number' ? d.paid_amount / 100 : null,
+      forma: d.capture_method ?? null,
+      pedido: order_nsu,
+    });
+  } catch {
+    return json({ pago: false, erro: 'Não deu pra conferir agora.' }, 502);
+  }
+};

@@ -41,12 +41,16 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
 
         {PRAZO_NATAL && <p class="natal meta" data-ate={PRAZO_NATAL.ate}>■ {PRAZO_NATAL.longo}</p>}
 
-        <button class="btn btn--block" type="button" id="enviar"><Icon name="whatsapp" /> Enviar pedido</button>
+        <button class="btn btn--block" type="button" id="pagar">Pagar agora</button>
+        <p class="meta envio-nota" id="pagar-nota">Pix ou cartão em até {CONDICOES.parcelasSemJuros}x. Abre o pagamento seguro da InfinitePay.</p>
+        <p class="meta erro-pag" id="erro-pag" hidden></p>
+
+        <button class="btn btn--ghost btn--block" type="button" id="enviar"><Icon name="whatsapp" /> Fechar no WhatsApp</button>
         <p class="meta envio-nota">Abre o WhatsApp com o pedido escrito. É só mandar.</p>
 
         <ul class="garantias meta">
           <li>■ O preço das peças é esse, sem surpresa.</li>
-          <li>■ Pagamento só depois de confirmar com a gente: Pix, débito ou crédito, até {CONDICOES.parcelasSemJuros}x sem juros acima de {brl(CONDICOES.parcelamentoCorte)}.</li>
+          <li>■ Pix ou cartão em até {CONDICOES.parcelasSemJuros}x sem juros acima de {brl(CONDICOES.parcelamentoCorte)}.</li>
           <li>■ Produção em até {CONDICOES.prazoDiasUteis} dias úteis. Troca de tamanho em até {CONDICOES.trocaDias} dias.</li>
         </ul>
       </aside>
@@ -55,7 +59,7 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
 
   <div class="barra" id="barra" aria-hidden="true">
     <div class="barra__txt"><span class="meta">Total das peças</span><strong id="barra-total">—</strong></div>
-    <button class="btn" type="button" id="barra-btn" tabindex="-1"><Icon name="whatsapp" /> Enviar pedido</button>
+    <button class="btn" type="button" id="barra-btn" tabindex="-1">Pagar agora</button>
   </div>
 </Base>
 
@@ -192,17 +196,65 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
     window.open(`https://wa.me/${raiz.dataset.wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
   });
 
+  // ---------- Pagar agora (Worker /api/checkout → InfinitePay) ----------
+  const pagarBtn = $('pagar') as HTMLButtonElement;
+  const erroPag = $('erro-pag');
+
+  function avisoPag(txt: string) {
+    erroPag.textContent = txt;
+    erroPag.hidden = !txt;
+  }
+
+  pagarBtn.addEventListener('click', async () => {
+    if (!itens.length || pagarBtn.disabled) return;
+    const r = resumir(itens, primeiraIn.checked, pct);
+    if (r.consulta.length) {
+      avisoPag('Tem item sob consulta na sacola. Esse pedido a gente fecha no WhatsApp.');
+      return;
+    }
+    avisoPag('');
+    pagarBtn.disabled = true;
+    const rotulo = pagarBtn.textContent;
+    pagarBtn.textContent = 'Abrindo o pagamento…';
+    const sel = document.querySelector('[name=frete]:checked') as HTMLInputElement | null;
+    const op = sel && opsFrete.length ? opsFrete[Number(sel.value)] : null;
+    try {
+      const resp = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          itens: itens.map((i) => ({ id: i.id, mod: i.mod, tam: i.tam, qtd: i.qtd })),
+          primeira: primeiraIn.checked,
+          cep: ultimoCep,
+          freteServico: op && op.preco != null ? op.servico : '',
+        }),
+      });
+      const d = (await resp.json()) as { url?: string; pedido?: string; erro?: string };
+      if (!resp.ok || !d.url) {
+        avisoPag(d.erro || 'Não deu pra abrir o pagamento agora. Tenta pelo WhatsApp.');
+        return;
+      }
+      try { sessionStorage.setItem('ll-pedido', d.pedido || ''); } catch { /* sem armazenamento */ }
+      location.href = d.url;
+    } catch {
+      avisoPag('Não deu pra abrir o pagamento agora. Tenta pelo WhatsApp.');
+    } finally {
+      pagarBtn.disabled = false;
+      pagarBtn.textContent = rotulo;
+    }
+  });
+
   // Barra fixa no celular: mostra o total e o botão até o botão principal aparecer na tela
   const barra = $('barra');
   const barraBtn = $('barra-btn') as HTMLButtonElement;
-  barraBtn.addEventListener('click', () => $('enviar').click());
+  barraBtn.addEventListener('click', () => $('pagar').click());
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([en]) => {
       const mostrar = !en.isIntersecting && en.boundingClientRect.top > 0;
       barra.classList.toggle('is-on', mostrar);
       barra.setAttribute('aria-hidden', String(!mostrar));
       barraBtn.tabIndex = mostrar ? 0 : -1;
-    }).observe($('enviar'));
+    }).observe($('pagar'));
   }
 
   render();

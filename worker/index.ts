@@ -1,12 +1,15 @@
 /**
  * Worker do site LL Original no Cloudflare.
  * - www.* → redireciona pro domínio sem www
- * - /api/frete → cotação de frete (worker/frete.ts)
+ * - /api/frete     → cotação de frete (worker/frete.ts)
+ * - /api/checkout  → cria o link de pagamento na InfinitePay (worker/checkout.ts)
+ * - /api/pagamento → confere se o pedido foi pago (worker/checkout.ts)
  * - todo o resto → arquivos estáticos gerados pelo Astro em dist/
  */
-import { cotarFrete, type Env as EnvFrete } from './frete';
+import { cotarFrete } from './frete';
+import { criarCheckout, conferirPagamento, type Env as EnvCheckout } from './checkout';
 
-type Env = EnvFrete & { ASSETS: { fetch: (req: Request) => Promise<Response> } };
+type Env = EnvCheckout & { ASSETS: { fetch: (req: Request) => Promise<Response> } };
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -16,9 +19,19 @@ export default {
       url.hostname = url.hostname.slice(4);
       return Response.redirect(url.toString(), 301);
     }
-    if (url.pathname === '/api/frete' || url.pathname === '/api/frete/') {
+    const rota = url.pathname.replace(/\/$/, '');
+
+    if (rota === '/api/frete') {
       if (request.method !== 'GET') return new Response('Método não permitido', { status: 405 });
       return cotarFrete(request, env);
+    }
+    if (rota === '/api/checkout') {
+      if (request.method !== 'POST') return new Response('Método não permitido', { status: 405 });
+      return criarCheckout(request, env);
+    }
+    if (rota === '/api/pagamento') {
+      if (request.method !== 'GET') return new Response('Método não permitido', { status: 405 });
+      return conferirPagamento(request, env);
     }
     return env.ASSETS.fetch(request);
   },
