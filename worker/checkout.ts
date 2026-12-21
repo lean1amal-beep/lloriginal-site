@@ -112,7 +112,8 @@ async function freteConfirmado(
   try {
     const r = await cotarFrete(new Request(`https://lloriginal.com.br/api/frete?cep=${cep}&qtd=${qtd}`), env);
     const d = (await r.json()) as { opcoes?: { servico: string; preco: number | null }[] };
-    const op = d.opcoes?.find((o) => o.servico === servico && o.preco != null);
+    const alvo = servico.trim().toLowerCase();
+    const op = d.opcoes?.find((o) => o.servico.trim().toLowerCase() === alvo && o.preco != null);
     return op ? { servico: op.servico, preco: op.preco! } : null;
   } catch {
     return null;
@@ -167,7 +168,13 @@ export const criarCheckout = async (request: Request, env: Env) => {
 
   const cep = (corpo.cep || '').replace(/\D/g, '');
   const pecas = sacola.reduce((n, i) => n + i.qtd, 0);
-  const frete = await freteConfirmado(env, cep, Math.min(20, pecas), corpo.freteServico || '');
+  const servicoPedido = (corpo.freteServico || '').trim();
+  const frete = await freteConfirmado(env, cep, Math.min(20, pecas), servicoPedido);
+  // Se o cliente escolheu um frete pago e a recotação falhou, não dá pra cobrar
+  // menos do que custa: melhor pedir pra recalcular do que enviar no prejuízo.
+  if (servicoPedido && !frete) {
+    return json({ erro: 'A cotação do frete venceu. Calcule o frete de novo e tenta outra vez.' }, 409);
+  }
   if (frete) itens.push({ description: `Frete · ${frete.servico}`.slice(0, 180), quantity: 1, price: cent(frete.preco) });
 
   const origem = new URL(request.url).origin;

@@ -42,7 +42,7 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
         {PRAZO_NATAL && <p class="natal meta" data-ate={PRAZO_NATAL.ate}>■ {PRAZO_NATAL.longo}</p>}
 
         <button class="btn btn--block" type="button" id="pagar">Pagar agora</button>
-        <p class="meta envio-nota" id="pagar-nota">Pix ou cartão em até {CONDICOES.parcelasSemJuros}x. Abre o pagamento seguro da InfinitePay.</p>
+        <p class="meta envio-nota" id="pagar-nota">Calcule o frete acima e pague no Pix ou no cartão em até {CONDICOES.parcelasSemJuros}x, no ambiente seguro da InfinitePay.</p>
         <p class="meta erro-pag" id="erro-pag" hidden></p>
 
         <button class="btn btn--ghost btn--block" type="button" id="enviar"><Icon name="whatsapp" /> Fechar no WhatsApp</button>
@@ -212,12 +212,23 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
       avisoPag('Tem item sob consulta na sacola. Esse pedido a gente fecha no WhatsApp.');
       return;
     }
+    // Sem frete calculado o cliente pagaria só as peças e a LL ficaria com a entrega.
+    const sel = document.querySelector('[name=frete]:checked') as HTMLInputElement | null;
+    const op = sel && opsFrete.length ? opsFrete[Number(sel.value)] : null;
+    if (!op) {
+      avisoPag('Calcule o frete antes de pagar: é ele que define o valor total.');
+      cepIn.focus();
+      cepIn.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
+    // Uber Moto não tem valor fechado: esse a gente combina na conversa.
+    if (op.preco == null && !confirm(`${op.servico} não tem valor fechado: o site cobra só as peças e a entrega a gente combina no WhatsApp. Seguir assim?`)) {
+      return;
+    }
     avisoPag('');
     pagarBtn.disabled = true;
     const rotulo = pagarBtn.textContent;
     pagarBtn.textContent = 'Abrindo o pagamento…';
-    const sel = document.querySelector('[name=frete]:checked') as HTMLInputElement | null;
-    const op = sel && opsFrete.length ? opsFrete[Number(sel.value)] : null;
     try {
       const resp = await fetch('/api/checkout', {
         method: 'POST',
