@@ -7,6 +7,7 @@
  * Variáveis no Cloudflare (Worker lloriginal-site → Settings → Variables and secrets):
  *   INFINITEPAY_HANDLE   (Text)    sua InfiniteTag, SEM o $
  *   INFINITEPAY_API_KEY  (Secret)  chave inchk_... de Configurações do Checkout
+ * As grafias INFINITYPAY_* (com Y) também funcionam, porque é um erro fácil.
  *
  * Regra de ouro: o preço NUNCA vem do navegador. O site manda só id da estampa,
  * modelagem, tamanho e quantidade; o valor é recalculado aqui, a partir de
@@ -21,7 +22,13 @@ import { cotarFrete, type Env as EnvFrete } from './frete';
 export type Env = EnvFrete & {
   INFINITEPAY_HANDLE?: string;
   INFINITEPAY_API_KEY?: string;
+  /** Grafias com "Y" aceitas também: é fácil escrever InfinityPay por engano. */
+  INFINITYPAY_HANDLE?: string;
+  INFINITYPAY_API_KEY?: string;
 };
+
+/** Lê a variável aceitando as duas grafias, e tira espaço que vem do copiar e colar. */
+const varEnv = (...valores: (string | undefined)[]) => (valores.find((v) => v && v.trim()) || '').trim();
 
 const API = 'https://api.checkout.infinitepay.io';
 /** Quantos dias o link de pagamento continua valendo. */
@@ -144,8 +151,8 @@ function acharUrl(v: unknown, nivel = 0): string | null {
 }
 
 export const criarCheckout = async (request: Request, env: Env) => {
-  const handle = (env.INFINITEPAY_HANDLE || '').replace(/^\$/, '').trim();
-  const chave = (env.INFINITEPAY_API_KEY || '').trim();
+  const handle = varEnv(env.INFINITEPAY_HANDLE, env.INFINITYPAY_HANDLE).replace(/^\$/, '');
+  const chave = varEnv(env.INFINITEPAY_API_KEY, env.INFINITYPAY_API_KEY);
   if (!handle || !chave) return json({ erro: 'Pagamento pelo site ainda não está ligado.' }, 503);
 
   let corpo: CorpoPedido;
@@ -234,8 +241,8 @@ export const criarCheckout = async (request: Request, env: Env) => {
 };
 
 export const conferirPagamento = async (request: Request, env: Env) => {
-  const handle = (env.INFINITEPAY_HANDLE || '').replace(/^\$/, '').trim();
-  const chave = (env.INFINITEPAY_API_KEY || '').trim();
+  const handle = varEnv(env.INFINITEPAY_HANDLE, env.INFINITYPAY_HANDLE).replace(/^\$/, '');
+  const chave = varEnv(env.INFINITEPAY_API_KEY, env.INFINITYPAY_API_KEY);
   if (!handle) return json({ erro: 'Pagamento não configurado.' }, 503);
 
   const q = new URL(request.url).searchParams;
