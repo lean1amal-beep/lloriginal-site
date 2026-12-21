@@ -124,12 +124,22 @@ function linhasDoPedido(sacola: ItemSacola[], totalCent: number, brutoCent: numb
     description: `${i.qtd > 1 ? `${i.qtd}× ` : ''}${i.bandaNome ? `${i.bandaNome} · ` : ''}${i.nome} · ${i.modNome} ${i.tam}`.slice(0, 180),
     quantity: i.qtd,
     bruto: cent(i.preco! * i.qtd),
+    // Merch de banda tem preço fechado: não entra no rateio do desconto, senão
+    // a linha da banda sairia menor do que ela vendeu e o repasse ficaria errado.
+    fixo: i.faixa == null,
   }));
+  const fixoCent = linhas.reduce((t, l) => t + (l.fixo ? l.bruto : 0), 0);
+  const brutoVar = brutoCent - fixoCent;
+  const totalVar = totalCent - fixoCent;
+  const ultimoVar = linhas.map((l) => l.fixo).lastIndexOf(false);
+
   let usado = 0;
   const itens = linhas.map((l, n) => {
-    const ultimo = n === linhas.length - 1;
-    const valor = ultimo ? totalCent - usado : Math.floor((l.bruto * totalCent) / brutoCent);
-    usado += valor;
+    let valor: number;
+    if (l.fixo) valor = l.bruto;
+    else if (n === ultimoVar) valor = totalVar - usado;
+    else valor = Math.floor((l.bruto * totalVar) / brutoVar);
+    if (!l.fixo) usado += valor;
     return { description: l.description, quantity: 1, price: valor };
   });
   // Se alguma linha ficou abaixo de R$ 1,00 (mínimo da InfinitePay), manda uma linha só.
