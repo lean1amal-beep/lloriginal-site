@@ -23,7 +23,7 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
         <div id="linhas" class="linhas"></div>
         <p class="dica meta" id="dica" hidden></p>
 
-        <label class="primeira"><input type="checkbox" id="primeira" /> É minha primeira compra na LL ({CONDICOES.descontoPrimeiraCompra}% off)</label>
+        <label class="primeira" id="label-primeira"><input type="checkbox" id="primeira" /> É minha primeira compra na LL ({CONDICOES.descontoPrimeiraCompra}% off)</label>
 
         <fieldset class="frete">
           <legend class="meta">Frete</legend>
@@ -81,11 +81,13 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
     $('barra').hidden = vazio;
     if (vazio) return;
 
-    $('itens').innerHTML = itens.map((i, n) => `
+    $('itens').innerHTML = itens.map((i, n) => {
+      const href = i.banda ? `/merch/${esc(i.banda)}/#${esc(i.id)}` : `/estampas/${esc(i.id)}/`;
+      return `
       <li class="item">
-        <a href="/estampas/${esc(i.id)}/" class="item__img"><img src="${esc(i.imagem)}" alt="" width="96" height="96" loading="lazy" /></a>
+        <a href="${href}" class="item__img"><img src="${esc(i.imagem)}" alt="" width="96" height="96" loading="lazy" /></a>
         <div class="item__info">
-          <a href="/estampas/${esc(i.id)}/" class="item__nome">${esc(i.nome)}</a>
+          <a href="${href}" class="item__nome">${i.bandaNome ? `${esc(i.bandaNome)} · ` : ''}${esc(i.nome)}</a>
           <span class="item__op meta">${esc(i.modNome)} · Tamanho ${esc(i.tam)}</span>
           <span class="item__preco">${i.preco != null ? `${fmt(i.preco)} cada` : 'Sob consulta'}</span>
         </div>
@@ -97,7 +99,8 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
           </div>
           <button type="button" class="item__tirar" data-tirar="${n}" aria-label="Tirar ${esc(i.nome)} da sacola">Tirar</button>
         </div>
-      </li>`).join('');
+      </li>`;
+    }).join('');
 
     const r = resumir(itens, primeiraIn.checked, pct);
     const linhas: string[] = r.faixas.map((f) => {
@@ -105,12 +108,19 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
       const det = combos ? `${combos}× combo de 2${f.pecas % 2 ? ' + 1 avulsa' : ''}` : '1 avulsa';
       return `<div class="linha"><span>${pecas(f.pecas)} ${f.nome} <small>${det}</small></span><span>${fmt(f.valor)}</span></div>`;
     });
+    r.fixos.forEach((i) => linhas.push(
+      `<div class="linha"><span>${i.qtd > 1 ? `${i.qtd}× ` : ''}${esc(i.bandaNome ?? i.nome)} <small>${esc(i.modNome)} · preço fechado</small></span><span>${fmt(i.preco! * i.qtd)}</span></div>`,
+    ));
     r.consulta.forEach((i) => linhas.push(`<div class="linha"><span>${esc(i.nome)} (${esc(i.modNome)}) <small>sob consulta</small></span><span>—</span></div>`));
     if (r.semCombo > r.bruto) linhas.push(`<div class="linha linha--eco"><span>Economia do combo</span><span>−${fmt(r.semCombo - r.bruto)}</span></div>`);
     if (r.desconto) linhas.push(`<div class="linha linha--eco"><span>Primeira compra (${pct}% off)</span><span>−${fmt(r.desconto)}</span></div>`);
     $('linhas').innerHTML = linhas.join('');
-    $('total').textContent = r.faixas.length ? fmt(r.total) + (r.consulta.length ? ' + itens sob consulta' : '') : 'Sob consulta';
-    $('barra-total').textContent = r.faixas.length ? fmt(r.total) : 'Sob consulta';
+    // O desconto de primeira compra não vale pra merch de banda: some a opção
+    // quando a sacola só tem merch, pra ninguém marcar e não ver efeito.
+    $('label-primeira').hidden = r.faixas.length === 0;
+    const temPreco = r.faixas.length > 0 || r.fixos.length > 0;
+    $('total').textContent = temPreco ? fmt(r.total) + (r.consulta.length ? ' + itens sob consulta' : '') : 'Sob consulta';
+    $('barra-total').textContent = temPreco ? fmt(r.total) : 'Sob consulta';
     const dica = $('dica');
     dica.textContent = r.dica ?? '';
     dica.hidden = !r.dica;
@@ -185,12 +195,13 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
     const msg = [
       'Oi, LL! Quero fazer esse pedido:',
       '',
-      ...itens.map((i, n) => `${n + 1}. *${i.nome}*: ${i.modNome}, tamanho ${i.tam}, ${i.qtd} ${i.qtd > 1 ? 'peças' : 'peça'}\n${base}/estampas/${i.id}/`),
+      ...itens.map((i, n) => `${n + 1}. *${i.bandaNome ? `${i.bandaNome} · ` : ''}${i.nome}*: ${i.modNome}, tamanho ${i.tam}, ${i.qtd} ${i.qtd > 1 ? 'peças' : 'peça'}\n${base}${i.banda ? `/merch/${i.banda}/` : `/estampas/${i.id}/`}`),
       '',
       ...r.faixas.map((f) => `${pecas(f.pecas)} ${f.nome}: ${fmt(f.valor)}${f.pecas > 1 ? ' (com combo)' : ''}`),
+      ...r.fixos.map((i) => `${i.qtd > 1 ? `${i.qtd}× ` : ''}${i.bandaNome ?? i.nome} (${i.modNome}): ${fmt(i.preco! * i.qtd)}`),
       ...(r.consulta.length ? [`Sob consulta: ${r.consulta.map((i) => `${i.nome} (${i.modNome})`).join(', ')}`] : []),
       ...(r.desconto ? [`Primeira compra (${pct}% off): −${fmt(r.desconto)}`] : []),
-      ...(r.faixas.length ? [`*Total das peças: ${fmt(r.total)}*`] : []),
+      ...(r.faixas.length || r.fixos.length ? [`*Total das peças: ${fmt(r.total)}*`] : []),
       ...freteEscolhido(),
     ].join('\n');
     window.open(`https://wa.me/${raiz.dataset.wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');

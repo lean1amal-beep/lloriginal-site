@@ -17,7 +17,11 @@ export type ItemSacola = {
   qtd: number;
   preco: number | null; // unidade (null = sob consulta)
   combo: number | null; // preço de 2 peças da mesma faixa
-  faixa: string | null; // 'basica' | 'oversized' | null
+  faixa: string | null; // 'basica' | 'oversized' | null (null com preço = preço fechado)
+  /** Slug da banda, quando a peça é merch. Merch tem preço fechado: sem combo e sem 10%. */
+  banda?: string;
+  /** Nome da banda pra mostrar na sacola e no pagamento. */
+  bandaNome?: string;
 };
 
 const CHAVE = 'll-sacola-v1';
@@ -43,7 +47,9 @@ export function salvarSacola(itens: ItemSacola[]) {
 
 export function adicionarItem(novo: ItemSacola): ItemSacola[] {
   const itens = lerSacola();
-  const igual = itens.find((i) => i.id === novo.id && i.mod === novo.mod && i.tam === novo.tam);
+  const igual = itens.find(
+    (i) => i.id === novo.id && i.mod === novo.mod && i.tam === novo.tam && i.banda === novo.banda,
+  );
   if (igual) igual.qtd = Math.min(99, igual.qtd + novo.qtd);
   else itens.push(novo);
   salvarSacola(itens);
@@ -65,6 +71,9 @@ export function atualizarContador(itens = lerSacola()) {
 
 export type Resumo = {
   faixas: { faixa: string; nome: string; pecas: number; unidade: number; combo: number; valor: number; semCombo: number }[];
+  /** Merch de banda: preço fechado, fora do combo e fora do desconto de primeira compra. */
+  fixos: ItemSacola[];
+  fixosTotal: number;
   consulta: ItemSacola[];
   bruto: number; // já com combo
   semCombo: number; // tudo no preço de unidade
@@ -82,12 +91,16 @@ export const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency',
 export function resumir(itens: ItemSacola[], primeira: boolean, pct: number): Resumo {
   const mapa = new Map<string, { pecas: number; unidade: number; combo: number }>();
   const consulta: ItemSacola[] = [];
+  const fixos: ItemSacola[] = [];
   for (const i of itens) {
-    if (i.preco == null || !i.faixa) { consulta.push(i); continue; }
+    if (i.preco == null) { consulta.push(i); continue; }
+    // Preço fechado (merch de banda): entra no total, mas fora do combo e do desconto.
+    if (!i.faixa) { fixos.push(i); continue; }
     const f = mapa.get(i.faixa) ?? { pecas: 0, unidade: i.preco, combo: i.combo ?? i.preco * 2 };
     f.pecas += i.qtd;
     mapa.set(i.faixa, f);
   }
+  const fixosTotal = fixos.reduce((s, i) => s + i.preco! * i.qtd, 0);
   const faixas = [...mapa].map(([faixa, f]) => ({
     faixa,
     nome: NOME_FAIXA[faixa] ?? faixa,
@@ -95,10 +108,12 @@ export function resumir(itens: ItemSacola[], primeira: boolean, pct: number): Re
     valor: Math.floor(f.pecas / 2) * f.combo + (f.pecas % 2) * f.unidade,
     semCombo: f.pecas * f.unidade,
   }));
-  const bruto = faixas.reduce((s, f) => s + f.valor, 0);
-  const semCombo = faixas.reduce((s, f) => s + f.semCombo, 0);
-  const desconto = primeira ? Math.round(bruto * pct) / 100 : 0;
+  const brutoFaixas = faixas.reduce((s, f) => s + f.valor, 0);
+  const bruto = brutoFaixas + fixosTotal;
+  const semCombo = faixas.reduce((s, f) => s + f.semCombo, 0) + fixosTotal;
+  // O desconto de primeira compra vale só nas estampas LL, não no merch de banda.
+  const desconto = primeira ? Math.round(brutoFaixas * pct) / 100 : 0;
   const impar = faixas.find((f) => f.pecas % 2 === 1);
   const dica = impar ? `Adicione mais 1 peça ${impar.nome}, de qualquer estampa, e leve as 2 por ${fmt(impar.combo)}.` : null;
-  return { faixas, consulta, bruto, semCombo, desconto, total: bruto - desconto, dica };
+  return { faixas, fixos, fixosTotal, consulta, bruto, semCombo, desconto, total: bruto - desconto, dica };
 }

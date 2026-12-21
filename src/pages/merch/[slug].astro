@@ -1,0 +1,285 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { bandasAtivas, modelagensDoProduto, type Banda } from '../../data/bandas';
+import { PRECO_PROPRIA, FAIXA_PRECO, CONDICOES, SITE, brl } from '../../config';
+import { waLink } from '../../lib/whatsapp';
+
+export function getStaticPaths() {
+  return bandasAtivas.map((b) => ({ params: { slug: b.slug }, props: { b } }));
+}
+const { b } = Astro.props as { b: Banda };
+const url = `${SITE.url}/merch/${b.slug}/`;
+
+/** Merch usa a tabela da LL, mas com preço fechado: sem combo e sem faixa. */
+const opcoesDe = (p: (typeof b.produtos)[number]) =>
+  modelagensDoProduto(p).map((m) => ({
+    id: m.id,
+    nome: m.nome,
+    grade: m.grade,
+    preco: FAIXA_PRECO[m.id] ? PRECO_PROPRIA[FAIXA_PRECO[m.id]!].unidade : null,
+  }));
+
+const produtos = b.produtos.map((p) => ({ p, opcoes: opcoesDe(p) }));
+const menor = Math.min(...produtos.flatMap(({ opcoes }) => opcoes.map((o) => o.preco ?? Infinity)));
+
+const jsonld = produtos.map(({ p, opcoes }) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: `${b.nome} · ${p.nome}`,
+  image: `${SITE.url}${p.imagem}`,
+  description: p.descricao,
+  brand: { '@type': 'Brand', name: b.nome },
+  offers: {
+    '@type': 'Offer',
+    url: `${url}#${p.id}`,
+    priceCurrency: 'BRL',
+    price: (opcoes[0]?.preco ?? menor).toFixed(2),
+    availability: p.esgotado ? 'https://schema.org/OutOfStock' : 'https://schema.org/PreOrder',
+    seller: { '@type': 'Organization', name: SITE.nome },
+  },
+}));
+---
+<Base
+  titulo={`Merch oficial da ${b.nome}`}
+  descricao={`Merch oficial da ${b.nome}, feito pela LL Original. A partir de ${brl(menor)}, produção em até ${CONDICOES.prazoDiasUteis} dias úteis, envio pra todo o Brasil.`}
+  imagem={produtos[0]?.p.imagem ?? '/og.jpg'}
+  jsonld={jsonld}
+>
+  <nav class="wrap migalha meta" aria-label="Você está em">
+    <a href="/merch/">Merchs Oficiais</a> / <span>{b.nome}</span>
+  </nav>
+
+  <section class="wrap topo-pag">
+    <p class="meta label">Merch oficial</p>
+    <h1>{b.nome}</h1>
+  </section>
+
+  <section class="wrap pecas">
+    {produtos.map(({ p, opcoes }) => (
+      <article class="peca" id={p.id}>
+        <div class="peca__fotos">
+          <div class="peca__img hud">
+            <img src={p.imagem} alt={p.alt} width="900" height="1125" loading="lazy" data-principal />
+          </div>
+          {p.imagemFrente && (
+            <div class="peca__miniaturas" data-galeria>
+              <button type="button" class="mini is-on" data-src={p.imagem} data-alt={p.alt} aria-label="Ver as costas">
+                <img src={p.imagem} alt="" width="900" height="1125" loading="lazy" />
+                <span class="meta">Costas</span>
+              </button>
+              <button type="button" class="mini" data-src={p.imagemFrente} data-alt={p.altFrente ?? p.alt} aria-label="Ver a frente">
+                <img src={p.imagemFrente} alt="" width="900" height="1125" loading="lazy" />
+                <span class="meta">Frente</span>
+              </button>
+            </div>
+          )}
+        </div>
+        <div class="peca__info">
+          <h2>{p.nome}</h2>
+          <p class="peca__preco" data-preco>{brl(opcoes[0]?.preco ?? menor)}</p>
+          <p>{p.descricao}</p>
+          {p.esgotado ? (
+            <>
+              <p class="meta nota">Essa peça está fora de produção no momento.</p>
+              <a class="btn btn--ghost btn--block" href={waLink(`Oi, LL! Quero saber quando a ${p.nome} da ${b.nome} volta.\n${url}`)} target="_blank" rel="noopener"><Icon name="whatsapp" /> Avisar quando voltar</a>
+            </>
+          ) : (
+            <form
+              class="compra"
+              novalidate
+              data-id={p.id}
+              data-nome={p.nome}
+              data-imagem={p.imagem}
+              data-banda={b.slug}
+              data-banda-nome={b.nome}
+              data-opcoes={JSON.stringify(opcoes)}
+            >
+              <fieldset>
+                <legend class="meta">Modelagem</legend>
+                <div class="chips">
+                  {opcoes.map((o, n) => (
+                    <label class="chip opt">
+                      <input type="radio" name={`mod-${p.id}`} value={o.id} checked={n === 0} class="sr-only" />
+                      {o.nome} <small>{o.preco ? brl(o.preco) : 'consulte'}</small>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend class="meta">Tamanho · <a href="/medidas/" target="_blank">ver medidas</a></legend>
+                <div class="chips" data-tamanhos></div>
+                <p class="erro-tam" role="alert" data-erro hidden>Escolha o tamanho antes de adicionar.</p>
+              </fieldset>
+              <fieldset>
+                <legend class="meta">Quantidade</legend>
+                <div class="qtd">
+                  <button type="button" data-d="-1" aria-label="Diminuir">−</button>
+                  <input name="qtd" type="number" min="1" value="1" inputmode="numeric" aria-label="Quantidade" />
+                  <button type="button" data-d="1" aria-label="Aumentar">+</button>
+                </div>
+              </fieldset>
+              <button class="btn btn--block" type="submit"><Icon name="bag" /> Adicionar à sacola</button>
+              <p class="meta nota">Preço fechado: merch de banda não entra no combo nem no desconto de primeira compra. O frete é calculado na sacola.</p>
+            </form>
+          )}
+          <ul class="infos meta">
+            <li>■ Feito pela LL Original, no Rio</li>
+            <li>■ Produção em até {CONDICOES.prazoDiasUteis} dias úteis</li>
+            <li>■ Pix ou cartão de crédito, pagamento no site</li>
+            <li>■ Envio pra todo o Brasil ou entrega no Rio</li>
+          </ul>
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <section class="section">
+    <div class="wrap fim">
+      <h2>É da sua banda e quer uma página dessas?</h2>
+      <p class="lead">A LL faz o merch, monta a página e você só manda o link. A partir de 1 peça, sem pedido mínimo e sem investir nada antes.</p>
+      <div class="chips">
+        <a class="btn" href={waLink(`Oi, LL! Tenho uma banda e quero uma página de merch igual a da ${b.nome}.`)} target="_blank" rel="noopener"><Icon name="whatsapp" /> Falar com a LL</a>
+        <a class="btn btn--ghost" href="/merch/">Ver todas as bandas <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <dialog class="aviso" id="aviso" aria-labelledby="aviso-tit">
+    <p class="aviso__tit" id="aviso-tit"><Icon name="check" /> Adicionado à sacola</p>
+    <p class="aviso__item" id="aviso-item"></p>
+    <div class="aviso__botoes">
+      <a class="btn" href="/sacola/">Ver sacola e fechar pedido <Icon name="arrow" /></a>
+      <button class="btn btn--ghost" type="button" id="aviso-fechar">Continuar escolhendo</button>
+    </div>
+  </dialog>
+</Base>
+
+<script>
+  import { adicionarItem, fmt } from '../../lib/sacola';
+  type Op = { id: string; nome: string; grade: string[]; preco: number | null };
+
+  const aviso = document.getElementById('aviso') as HTMLDialogElement;
+
+  document.querySelectorAll<HTMLFormElement>('form.compra').forEach((form) => {
+    const ops = JSON.parse(form.dataset.opcoes!) as Op[];
+    const precoEl = form.parentElement!.querySelector('[data-preco]')!;
+    const tamEl = form.querySelector('[data-tamanhos]') as HTMLElement;
+    const erroTam = form.querySelector('[data-erro]') as HTMLElement;
+    const qtdIn = form.elements.namedItem('qtd') as HTMLInputElement;
+    const qtd = () => Math.min(99, Math.max(1, parseInt(qtdIn.value) || 1));
+
+    const atual = () => ops.find((o) => o.id === (form.querySelector('[name^=mod-]:checked') as HTMLInputElement).value)!;
+    const tamanho = () => (form.querySelector('[name^=tam-]:checked') as HTMLInputElement | null)?.value;
+    const marcar = () => form.querySelectorAll('.opt').forEach((l) => l.classList.toggle('is-on', (l.querySelector('input') as HTMLInputElement).checked));
+
+    function atualizarPreco() {
+      const op = atual();
+      const q = qtd();
+      if (op.preco == null) { precoEl.textContent = 'Sob consulta'; return; }
+      precoEl.textContent = q > 1 ? `${fmt(op.preco * q)} (${q} peças)` : fmt(op.preco);
+    }
+
+    function render() {
+      const op = atual();
+      const sel = tamanho();
+      tamEl.innerHTML = op.grade.map((t) =>
+        `<label class="chip opt"><input type="radio" name="tam-${form.dataset.id}" value="${t}" class="sr-only" ${sel === t ? 'checked' : ''}/>${t}</label>`
+      ).join('');
+      marcar();
+      atualizarPreco();
+    }
+
+    form.addEventListener('change', (ev) => {
+      const t = ev.target as HTMLInputElement;
+      if (t.name.startsWith('mod-')) render();
+      else { marcar(); atualizarPreco(); }
+      if (t.name.startsWith('tam-')) erroTam.hidden = true;
+    });
+    qtdIn.addEventListener('input', atualizarPreco);
+    form.querySelectorAll<HTMLButtonElement>('.qtd button').forEach((bt) =>
+      bt.addEventListener('click', () => {
+        qtdIn.value = String(Math.min(99, Math.max(1, qtd() + Number(bt.dataset.d))));
+        atualizarPreco();
+      }),
+    );
+
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const tam = tamanho();
+      if (!tam) {
+        erroTam.hidden = false;
+        tamEl.closest('fieldset')!.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      const op = atual();
+      adicionarItem({
+        id: form.dataset.id!,
+        nome: form.dataset.nome!,
+        imagem: form.dataset.imagem!,
+        mod: op.id,
+        modNome: op.nome,
+        tam,
+        qtd: qtd(),
+        preco: op.preco,
+        combo: null,
+        faixa: null,
+        banda: form.dataset.banda!,
+        bandaNome: form.dataset.bandaNome!,
+      });
+      document.getElementById('aviso-item')!.textContent =
+        `${form.dataset.bandaNome} · ${form.dataset.nome} · ${op.nome} · ${tam}${qtd() > 1 ? ` · ${qtd()} peças` : ''}`;
+      qtdIn.value = '1';
+      atualizarPreco();
+      aviso.showModal();
+    });
+
+    render();
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-galeria]').forEach((g) => {
+    const alvo = g.parentElement!.querySelector('[data-principal]') as HTMLImageElement;
+    g.querySelectorAll<HTMLButtonElement>('.mini').forEach((bt) => {
+      bt.addEventListener('click', () => {
+        alvo.src = bt.dataset.src!;
+        alvo.alt = bt.dataset.alt!;
+        g.querySelectorAll('.mini').forEach((o) => o.classList.toggle('is-on', o === bt));
+      });
+    });
+  });
+
+  document.getElementById('aviso-fechar')!.addEventListener('click', () => aviso.close());
+  aviso.addEventListener('click', (ev) => { if (ev.target === aviso) aviso.close(); });
+</script>
+
+<style>
+  .migalha { padding-block: 28px 0; }
+  .migalha a { color: var(--muted); text-decoration: none; }
+  .migalha a:hover { color: var(--fg); }
+  .pecas { display: grid; gap: 72px; padding-block: 8px 80px; }
+  .peca { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(24px, 5vw, 64px); align-items: start; scroll-margin-top: 90px; }
+  @media (max-width: 860px) { .peca { grid-template-columns: 1fr; gap: 20px; } .migalha { padding-block: 14px 0; } .pecas { gap: 56px; } }
+  .peca__fotos { display: grid; gap: 10px; }
+  .peca__img { border: 1px solid var(--line-2); padding: 10px; }
+  .peca__img img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; background: #111; display: block; }
+  .peca__miniaturas { display: flex; gap: 10px; }
+  .mini { flex: 0 0 92px; display: grid; gap: 6px; padding: 6px; background: none; border: 1px solid var(--line); color: var(--muted); cursor: pointer; text-align: center; }
+  .mini img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; background: #111; display: block; }
+  .mini:hover { border-color: var(--line-2); color: var(--fg); }
+  .mini.is-on { border-color: var(--fg); color: var(--fg); }
+  .peca__info { display: flex; flex-direction: column; gap: 18px; }
+  .peca__info h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
+  .peca__preco { font: 500 clamp(1.3rem, 2.2vw, 1.7rem)/1 var(--mono); }
+  form.compra { display: flex; flex-direction: column; gap: 22px; border-top: 1px solid var(--line); padding-top: 22px; }
+  fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 12px; }
+  legend { padding: 0; margin-bottom: 12px; }
+  legend a { color: var(--fg); }
+  .opt { cursor: pointer; }
+  .erro-tam { color: #ff6b6b; }
+  .qtd { display: inline-flex; border: 1px solid var(--line-2); width: max-content; }
+  .qtd button { width: 48px; height: 48px; background: none; border: 0; color: var(--fg); font-size: 20px; cursor: pointer; }
+  .qtd button:hover { background: var(--fg); color: var(--bg); }
+  .qtd input { width: 56px; text-align: center; background: none; border: 0; border-inline: 1px solid var(--line-2); color: var(--fg); font: 500 16px var(--mono); }
+  .infos { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 18px; list-style: none; margin: 0; padding-left: 0; padding-top: 18px; }
+  .fim { display: grid; gap: 18px; max-width: 48rem; }
+</style>

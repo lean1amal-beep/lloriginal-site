@@ -15,6 +15,7 @@
  */
 import { PRECO_PROPRIA, FAIXA_PRECO, CONDICOES, SITE } from '../src/config';
 import { ESTAMPAS } from '../src/data/estampas';
+import { bandaPorSlug, produtoDaBanda } from '../src/data/bandas';
 import { MODELAGENS } from '../src/data/modelagens';
 import { resumir, type ItemSacola } from '../src/lib/sacola';
 import { cotarFrete, type Env as EnvFrete } from './frete';
@@ -42,7 +43,7 @@ const json = (dados: unknown, status = 200) =>
 
 const cent = (reais: number) => Math.round(reais * 100);
 
-type ItemPedido = { id?: string; mod?: string; tam?: string; qtd?: number };
+type ItemPedido = { id?: string; mod?: string; tam?: string; qtd?: number; banda?: string };
 type CorpoPedido = {
   itens?: ItemPedido[];
   primeira?: boolean;
@@ -57,16 +58,44 @@ function montarSacola(itens: ItemPedido[]): { sacola: ItemSacola[] } | { erro: s
 
   const sacola: ItemSacola[] = [];
   for (const it of itens) {
-    const e = ESTAMPAS.find((x) => x.id === it.id);
     const m = MODELAGENS.find((x) => x.id === it.mod && x.ativa);
-    if (!e || !m) return { erro: 'Um dos itens saiu do catálogo. Atualize a página.' };
+    if (!m) return { erro: 'Um dos itens saiu do catálogo. Atualize a página.' };
     if (!m.grade.includes(String(it.tam))) return { erro: `Tamanho ${it.tam} não existe na ${m.nome}.` };
 
     const faixa = FAIXA_PRECO[m.id] ?? null;
-    if (e.linha !== 'estampa' || !faixa) {
+    if (!faixa) return { erro: `A ${m.nome} a gente fecha no WhatsApp, não dá pra pagar pelo site ainda.` };
+    const qtd = Math.min(99, Math.max(1, Math.floor(Number(it.qtd) || 1)));
+
+    // Merch de banda: preço fechado, sem combo e fora do desconto de primeira
+    // compra. Por isso vai com `faixa: null`, que é o que o resumir() lê.
+    if (it.banda) {
+      const banda = bandaPorSlug(String(it.banda));
+      const prod = banda && produtoDaBanda(banda.slug, String(it.id));
+      if (!banda || !prod) return { erro: 'Um dos itens saiu do catálogo. Atualize a página.' };
+      if (prod.esgotado) return { erro: `A ${prod.nome} está fora de produção no momento.` };
+      if (!prod.modelagens.includes(m.id)) return { erro: `A ${prod.nome} não tem ${m.nome}.` };
+      sacola.push({
+        id: prod.id,
+        nome: prod.nome,
+        imagem: prod.imagem,
+        mod: m.id,
+        modNome: m.nome,
+        tam: String(it.tam),
+        qtd,
+        preco: PRECO_PROPRIA[faixa].unidade,
+        combo: null,
+        faixa: null,
+        banda: banda.slug,
+        bandaNome: banda.nome,
+      });
+      continue;
+    }
+
+    const e = ESTAMPAS.find((x) => x.id === it.id);
+    if (!e) return { erro: 'Um dos itens saiu do catálogo. Atualize a página.' };
+    if (e.linha !== 'estampa') {
       return { erro: `${e.nome} a gente fecha no WhatsApp, não dá pra pagar pelo site ainda.` };
     }
-    const qtd = Math.min(99, Math.max(1, Math.floor(Number(it.qtd) || 1)));
     sacola.push({
       id: e.id,
       nome: e.nome,
@@ -92,7 +121,7 @@ function linhasDoPedido(sacola: ItemSacola[], totalCent: number, brutoCent: numb
   // item com o valor já fechado (combo e desconto repartidos). Sem isso o
   // cliente leria "1 Oversized M" num combo de duas peças.
   const linhas = sacola.map((i) => ({
-    description: `${i.qtd > 1 ? `${i.qtd}× ` : ''}${i.nome} · ${i.modNome} ${i.tam}`.slice(0, 180),
+    description: `${i.qtd > 1 ? `${i.qtd}× ` : ''}${i.bandaNome ? `${i.bandaNome} · ` : ''}${i.nome} · ${i.modNome} ${i.tam}`.slice(0, 180),
     quantity: i.qtd,
     bruto: cent(i.preco! * i.qtd),
   }));
