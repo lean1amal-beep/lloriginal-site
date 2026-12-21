@@ -88,8 +88,11 @@ function montarSacola(itens: ItemPedido[]): { sacola: ItemSacola[] } | { erro: s
  * InfinitePay mostre item por item e a soma bata no centavo. A sobra vai na última.
  */
 function linhasDoPedido(sacola: ItemSacola[], totalCent: number, brutoCent: number) {
+  // A quantidade vai escrita na descrição porque cada linha é mandada como 1
+  // item com o valor já fechado (combo e desconto repartidos). Sem isso o
+  // cliente leria "1 Oversized M" num combo de duas peças.
   const linhas = sacola.map((i) => ({
-    description: `${i.nome} · ${i.modNome} ${i.tam}`.slice(0, 180),
+    description: `${i.qtd > 1 ? `${i.qtd}× ` : ''}${i.nome} · ${i.modNome} ${i.tam}`.slice(0, 180),
     quantity: i.qtd,
     bruto: cent(i.preco! * i.qtd),
   }));
