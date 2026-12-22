@@ -1,0 +1,49 @@
+---
+/** Grade de bandas com merch oficial. Usada na home e na página /merch/. */
+import { bandasAtivas, modelagensDoProduto } from '../data/bandas';
+import { PRECO_PROPRIA, FAIXA_PRECO, brl } from '../config';
+
+interface Props {
+  /** Na home o título da banda é h3, porque a seção já tem o h2. */
+  nivel?: 2 | 3;
+}
+const { nivel = 2 } = Astro.props;
+
+const bandas = bandasAtivas.map((b) => {
+  const precos = b.produtos.flatMap((p) =>
+    modelagensDoProduto(p).map((m) => (FAIXA_PRECO[m.id] ? PRECO_PROPRIA[FAIXA_PRECO[m.id]!].unidade : Infinity)),
+  );
+  return { b, capa: b.produtos[0], menor: Math.min(...precos) };
+});
+const Titulo = `h${nivel}` as 'h2' | 'h3';
+---
+{bandas.length > 0 ? (
+  <div class="bandas">
+    {bandas.map(({ b, capa, menor }) => (
+      <a class="bcard hud" href={`/merch/${b.slug}/`}>
+        {capa && <img src={capa.imagem} alt={capa.alt} width="900" height="1125" loading="lazy" decoding="async" />}
+        <div class="bcard__txt">
+          <Titulo>{b.nome}</Titulo>
+          <p class="meta">Camisa oficial · a partir de {brl(menor)}</p>
+        </div>
+      </a>
+    ))}
+  </div>
+) : (
+  <p class="lead">Em breve.</p>
+)}
+
+<style>
+  .bandas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+  /* No celular, duas por linha: as bandas cabem numa tela e meia. */
+  @media (max-width: 620px) { .bandas { grid-template-columns: 1fr 1fr; gap: 12px; } }
+  .bcard { border: 1px solid var(--line-2); text-decoration: none; color: inherit; display: block; }
+  .bcard:hover { border-color: var(--fg); }
+  .bcard img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; background: #111; display: block; }
+  .bcard__txt { padding: 16px; display: grid; gap: 6px; }
+  .bcard__txt :is(h2, h3) { font-size: 1.4rem; }
+  @media (max-width: 620px) {
+    .bcard__txt { padding: 12px; }
+    .bcard__txt :is(h2, h3) { font-size: 1.1rem; }
+  }
+</style>

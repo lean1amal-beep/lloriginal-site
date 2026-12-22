@@ -1,16 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
-import { bandasAtivas, modelagensDoProduto } from '../../data/bandas';
-import { PRECO_PROPRIA, FAIXA_PRECO, CONDICOES, brl } from '../../config';
+import BandasGrid from '../../components/BandasGrid.astro';
+import { CONDICOES } from '../../config';
 import { waLink } from '../../lib/whatsapp';
 
-const bandas = bandasAtivas.map((b) => {
-  const precos = b.produtos.flatMap((p) =>
-    modelagensDoProduto(p).map((m) => (FAIXA_PRECO[m.id] ? PRECO_PROPRIA[FAIXA_PRECO[m.id]!].unidade : Infinity)),
-  );
-  return { b, capa: b.produtos[0], menor: Math.min(...precos) };
-});
 ---
 <Base
   titulo="Merchs Oficiais"
@@ -22,23 +16,9 @@ const bandas = bandasAtivas.map((b) => {
     <p class="lead">Merch oficial, feito pela LL. Cada banda tem a página dela, e o que você compra aqui é produzido no Rio e enviado pra todo o Brasil.</p>
   </section>
 
-  {bandas.length > 0 ? (
-    <section class="wrap grid">
-      {bandas.map(({ b, capa, menor }) => (
-        <a class="card hud" href={`/merch/${b.slug}/`}>
-          {capa && <img src={capa.imagem} alt={capa.alt} width="900" height="1125" loading="lazy" />}
-          <div class="card__txt">
-            <h2>{b.nome}</h2>
-            <p class="meta">Camisa oficial · a partir de {brl(menor)}</p>
-          </div>
-        </a>
-      ))}
-    </section>
-  ) : (
-    <section class="wrap">
-      <p class="lead">Em breve.</p>
-    </section>
-  )}
+  <section class="wrap bandas-sec">
+    <BandasGrid />
+  </section>
 
   <section class="section">
     <div class="wrap fim">
@@ -53,17 +33,6 @@ const bandas = bandasAtivas.map((b) => {
 </Base>
 
 <style>
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; padding-bottom: 60px; }
-  /* No celular, duas por linha: as bandas cabem numa tela e meia. */
-  @media (max-width: 620px) {
-    .grid { grid-template-columns: 1fr 1fr; gap: 12px; }
-    .card__txt { padding: 12px; }
-    .card__txt h2 { font-size: 1.1rem; }
-  }
-  .card { border: 1px solid var(--line-2); text-decoration: none; color: inherit; display: block; }
-  .card:hover { border-color: var(--fg); }
-  .card img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; background: #111; display: block; }
-  .card__txt { padding: 16px; display: grid; gap: 6px; }
-  .card__txt h2 { font-size: 1.4rem; }
+  .bandas-sec { padding-bottom: 60px; }
   .fim { display: grid; gap: 18px; max-width: 48rem; }
 </style>

@@ -2,8 +2,9 @@
 import Base from '../layouts/Base.astro';
 import ProductCard from '../components/ProductCard.astro';
 import Icon from '../components/Icon.astro';
+import BandasGrid from '../components/BandasGrid.astro';
 import { ESTAMPAS } from '../data/estampas';
-import { CONDICOES, PRECO_PROPRIA, brl } from '../config';
+import { CONDICOES, brl } from '../config';
 import { HERO, CAMPANHA } from '../data/hero';
 import { waLink, MSG } from '../lib/whatsapp';
 import { PRAZO_NATAL } from '../config';
@@ -81,6 +82,20 @@ const passos = [
 
 
   <!-- PERSONALIZADA: um botão só, que abre a conversa no WhatsApp -->
+  <!-- MERCH DAS BANDAS -->
+  <section class="section merch-home">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>Merchs Oficiais.</h2>
+          <p class="lead merch-home__lead">A camisa oficial das bandas, feita pela LL.</p>
+        </div>
+        <a class="btn btn--ghost" href="/merch/">Ver todas as bandas <Icon name="arrow" /></a>
+      </div>
+      <BandasGrid nivel={3} />
+    </div>
+  </section>
+
   <section class="wrap pers">
     <a class="pers__btn" href={waLink(MSG.orcamento)} target="_blank" rel="noopener">
       <span>
@@ -92,19 +107,6 @@ const passos = [
   </section>
 
 
-  <!-- CHAMADA FINAL -->
-  <section class="section final">
-    <div class="wrap final__in">
-      <p class="meta label">{CAMPANHA ? 'Natal LL' : 'LL Original'}</p>
-      <h2>{CAMPANHA ? 'Já sabe o que vai dar de presente?' : 'Bora vestir o que você ouve?'}</h2>
-      <p class="lead">{`2 Básicas por R$\u00a0${PRECO_PROPRIA.basica.combo2} · 2 Oversized por R$\u00a0${PRECO_PROPRIA.oversized.combo2} · Pix ou cartão em até ${CONDICOES.parcelasSemJuros}x`}</p>
-      {CAMPANHA && PRAZO_NATAL && <p class="meta final__prazo" data-ate={PRAZO_NATAL.ate}>■ {PRAZO_NATAL.curto}</p>}
-      <div class="final__botoes">
-        <a class="btn" href="/estampas/">Escolher minha estampa <Icon name="arrow" /></a>
-        <a class="btn btn--ghost" href="/faca-sua-camisa/#orcamento">Faça sua camisa <Icon name="arrow" /></a>
-      </div>
-    </div>
-  </section>
 
 </Base>
 
@@ -162,6 +164,8 @@ const passos = [
   .hero__botoes .btn--ghost { background: rgba(0,0,0,.35); }
   .hero__prazo { margin-top: 18px; color: #fff; text-transform: none; letter-spacing: .02em; font-size: 13px; }
   .hero__credito { position: absolute; right: 16px; top: 14px; font-size: 10px; color: rgba(255,255,255,.55); }
+  .merch-home__lead { margin-top: 6px; }
+
   /* HERO sem foto: faixa preta com o detalhe de grade da identidade.
      Vem depois da regra base pra vencer o min-height dela. */
   .hero--limpa { min-height: 0; align-items: stretch; background:
