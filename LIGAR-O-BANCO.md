@@ -3,7 +3,7 @@
 O código já está pronto e no ar, **desligado**. Enquanto o banco não existir, o
 site funciona exatamente como hoje: ele só não guarda o que foi vendido.
 
-São quatro passos, uns 10 minutos. Precisa ser você porque todos exigem a sua
+São seis passos, uns 15 minutos. Precisa ser você porque todos exigem a sua
 conta da Cloudflare.
 
 ---
@@ -36,7 +36,32 @@ Tire as `//` das três linhas e troque `COLE_O_ID_AQUI` pelo id do passo 1.
 npx wrangler d1 execute ll-pedidos --remote --file=migrations/0001_pedidos.sql
 ```
 
-## 4. Criar a senha do relatório
+## 4. Ligar o aviso de venda no celular
+
+Instale o app **ntfy** (gratuito, Android e iPhone). Nele, toque em assinar
+e invente um nome de canal — algo que ninguém adivinhe, tipo
+`ll-vendas-7f3k9x`. Não precisa criar conta.
+
+Depois, no painel: **Workers → lloriginal-site → Settings → Variables and
+secrets → Add**, tipo **Secret**, nome `NTFY_TOPICO`, valor esse mesmo nome.
+
+Quem souber o nome do canal vê seus avisos de venda, então não use
+`ll-vendas`. Invente algo com números no fim.
+
+## 5. Avisar a InfinitePay onde mandar o aviso
+
+No painel da InfinitePay, na parte de Checkout/webhook, cadastre:
+
+```
+https://lloriginal.com.br/api/aviso
+```
+
+e marque o evento de **pagamento aprovado**.
+
+É isso que faz você ser avisado mesmo quando o cliente paga e fecha a aba
+sem voltar pro site.
+
+## 6. Criar a senha do relatório
 
 No painel: **Workers → lloriginal-site → Settings → Variables and secrets →
 Add**, tipo **Secret**, nome `RELATORIO_CHAVE`, valor uma senha que só você
@@ -46,6 +71,35 @@ todo o seu faturamento.
 Depois é só dar push. O deploy automático faz o resto.
 
 ---
+
+---
+
+## O que o aviso traz
+
+Com o banco ligado, o push chega assim:
+
+```
+Venda no site da LL
+R$ 254,66
+
+2x Technics · Básica M
+1x TRUST · Camisa oficial Trust · Oversized G
+
+Envio: IMile Standard · CEP 01001000
+Cupom: INDICA10
+Veio de: REELS-DEVIL-01
+
+Pedido LL-AV2
+```
+
+Ou seja: o que produzir, pra onde mandar e qual vídeo trouxe a venda, sem
+abrir nada. Sem o banco ligado, o push vem só com o valor e o número do
+pedido, e você olha o resto na InfinitePay.
+
+O aviso da InfinitePay **não é assinado**: qualquer um poderia chamar aquele
+endereço dizendo que um pedido foi pago. Por isso o site não acredita no
+aviso — ele pergunta pra própria InfinitePay, no `payment_check`, antes de
+marcar como pago e te avisar.
 
 ## O que você ganha
 

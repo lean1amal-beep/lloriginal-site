@@ -6,13 +6,15 @@
  * - /api/checkout  → cria o link de pagamento na InfinitePay (worker/checkout.ts)
  * - /api/pagamento → confere se o pedido foi pago (worker/checkout.ts)
  * - /api/relatorio → o que foi vendido, por banda e por origem (worker/pedidos.ts)
+ * - /api/aviso     → webhook da InfinitePay: avisa no celular quando vende (worker/aviso.ts)
  * - todo o resto → arquivos estáticos gerados pelo Astro em dist/
  */
 import { cotarFrete } from './frete';
 import { criarCheckout, conferirPagamento, checarCupom, type Env as EnvCheckout } from './checkout';
 import { relatorio } from './pedidos';
+import { receberAviso, type EnvAviso } from './aviso';
 
-type Env = EnvCheckout & { ASSETS: { fetch: (req: Request) => Promise<Response> } };
+type Env = EnvCheckout & EnvAviso & { ASSETS: { fetch: (req: Request) => Promise<Response> } };
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -39,6 +41,10 @@ export default {
     if (rota === '/api/pagamento') {
       if (request.method !== 'GET') return new Response('Método não permitido', { status: 405 });
       return conferirPagamento(request, env);
+    }
+    if (rota === '/api/aviso') {
+      if (request.method !== 'POST') return new Response('Método não permitido', { status: 405 });
+      return receberAviso(request, env);
     }
     if (rota === '/api/relatorio') {
       if (request.method !== 'GET') return new Response('Método não permitido', { status: 405 });
