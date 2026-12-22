@@ -5,10 +5,12 @@
  * - /api/cupom     → confere um código de cupom (worker/cupons.ts)
  * - /api/checkout  → cria o link de pagamento na InfinitePay (worker/checkout.ts)
  * - /api/pagamento → confere se o pedido foi pago (worker/checkout.ts)
+ * - /api/relatorio → o que foi vendido, por banda e por origem (worker/pedidos.ts)
  * - todo o resto → arquivos estáticos gerados pelo Astro em dist/
  */
 import { cotarFrete } from './frete';
 import { criarCheckout, conferirPagamento, checarCupom, type Env as EnvCheckout } from './checkout';
+import { relatorio } from './pedidos';
 
 type Env = EnvCheckout & { ASSETS: { fetch: (req: Request) => Promise<Response> } };
 
@@ -37,6 +39,10 @@ export default {
     if (rota === '/api/pagamento') {
       if (request.method !== 'GET') return new Response('Método não permitido', { status: 405 });
       return conferirPagamento(request, env);
+    }
+    if (rota === '/api/relatorio') {
+      if (request.method !== 'GET') return new Response('Método não permitido', { status: 405 });
+      return relatorio(request, env);
     }
     return env.ASSETS.fetch(request);
   },

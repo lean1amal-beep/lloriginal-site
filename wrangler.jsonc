@@ -20,5 +20,15 @@
     // com assets estáticos, o Cloudflare entregaria a página sem passar pelo worker.
     "run_worker_first": true
   },
+  // Banco dos pedidos. Enquanto este bloco estiver comentado, o site funciona
+  // igual: o worker só deixa de guardar o que foi vendido.
+  // Pra ligar:
+  //   1. npx wrangler d1 create ll-pedidos
+  //   2. copie o database_id que ele imprime pra linha abaixo
+  //   3. descomente as quatro linhas
+  //   4. npx wrangler d1 execute ll-pedidos --remote --file=migrations/0001_pedidos.sql
+  // "d1_databases": [
+  //   { "binding": "DB", "database_name": "ll-pedidos", "database_id": "COLE_O_ID_AQUI" }
+  // ],
   "observability": { "enabled": true }
 }

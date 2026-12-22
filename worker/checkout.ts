@@ -20,8 +20,9 @@ import { conferirCupom } from './cupons';
 import { MODELAGENS } from '../src/data/modelagens';
 import { resumir, type ItemSacola } from '../src/lib/sacola';
 import { cotarFrete, type Env as EnvFrete } from './frete';
+import { registrarPedido, marcarPago, type EnvPedidos } from './pedidos';
 
-export type Env = EnvFrete & {
+export type Env = EnvFrete & EnvPedidos & {
   INFINITEPAY_HANDLE?: string;
   INFINITEPAY_API_KEY?: string;
   /** Grafias com "Y" aceitas também: é fácil escrever InfinityPay por engano. */
@@ -313,6 +314,19 @@ export const criarCheckout = async (request: Request, env: Env) => {
     return json({ erro: 'O pagamento não devolveu o link. Manda no WhatsApp que a gente resolve.' }, 502);
   }
 
+  // Guarda o pedido como 'criado'. Se o banco estiver fora, não faz nada e a
+  // venda segue igual: registrar nunca pode atrapalhar vender.
+  await registrarPedido(env, {
+    nsu,
+    totalCent: totalCent + (frete && !r.freteGratis ? cent(frete.preco) : 0),
+    freteCent: frete && !r.freteGratis ? cent(frete.preco) : 0,
+    freteServico: frete?.servico ?? null,
+    cep,
+    cupom: cupom?.codigo ?? null,
+    origem: marca,
+    sacola,
+  });
+
   return json({
     url,
     pedido: nsu,
@@ -343,8 +357,12 @@ export const conferirPagamento = async (request: Request, env: Env) => {
       body: JSON.stringify({ handle, order_nsu, transaction_nsu, slug }),
     });
     const d = (await r.json()) as { success?: boolean; paid?: boolean; paid_amount?: number; capture_method?: string };
+    const pago = d.paid === true && d.success !== false;
+    // Só marca pago depois de a própria InfinitePay confirmar. O navegador
+    // pode dizer o que quiser: quem decide é esta resposta.
+    if (pago) await marcarPago(env, order_nsu, { transacao: transaction_nsu, forma: d.capture_method ?? null });
     return json({
-      pago: d.paid === true && d.success !== false,
+      pago,
       valor: typeof d.paid_amount === 'number' ? d.paid_amount / 100 : null,
       forma: d.capture_method ?? null,
       pedido: order_nsu,
