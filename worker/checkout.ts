@@ -16,6 +16,7 @@
 import { PRECO_PROPRIA, FAIXA_PRECO, CONDICOES, SITE } from '../src/config';
 import { ESTAMPAS } from '../src/data/estampas';
 import { bandaPorSlug, produtoDaBanda } from '../src/data/bandas';
+import { conferirCupom } from './cupons';
 import { MODELAGENS } from '../src/data/modelagens';
 import { resumir, type ItemSacola } from '../src/lib/sacola';
 import { cotarFrete, type Env as EnvFrete } from './frete';
@@ -46,10 +47,16 @@ const cent = (reais: number) => Math.round(reais * 100);
 type ItemPedido = { id?: string; mod?: string; tam?: string; qtd?: number; banda?: string };
 type CorpoPedido = {
   itens?: ItemPedido[];
-  primeira?: boolean;
+  cupom?: string;
   cep?: string;
   freteServico?: string;
+  /** De onde veio a visita (?v= no link do direct). Vai junto no pedido. */
+  origem?: string;
 };
+
+/** Só letras, números e hífen, curto: isso vai no número do pedido. */
+const limparOrigem = (v: unknown) =>
+  String(v ?? '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 16);
 
 /** Recria a sacola a partir do catálogo. Devolve erro legível se algo não bate. */
 function montarSacola(itens: ItemPedido[]): { sacola: ItemSacola[] } | { erro: string } {
@@ -192,6 +199,20 @@ function acharUrl(v: unknown, nivel = 0): string | null {
   return null;
 }
 
+/**
+ * GET /api/cupom?codigo=X&subtotal=123.45
+ * Diz se o código vale e quanto vale. Quem confere de verdade, na hora de
+ * cobrar, é o /api/checkout: isto aqui é só pra sacola poder mostrar.
+ */
+export const checarCupom = async (request: Request) => {
+  const q = new URL(request.url).searchParams;
+  const subtotal = Number(q.get('subtotal')) || 0;
+  const chec = conferirCupom(q.get('codigo') || '', subtotal);
+  if (!chec.ok) return json({ ok: false, erro: chec.erro }, 200);
+  const { codigo, tipo, valor, descricao } = chec.cupom;
+  return json({ ok: true, cupom: { codigo, tipo, valor, descricao } });
+};
+
 export const criarCheckout = async (request: Request, env: Env) => {
   const handle = varEnv(env.INFINITEPAY_HANDLE, env.INFINITYPAY_HANDLE).replace(/^\$/, '');
   const chave = varEnv(env.INFINITEPAY_API_KEY, env.INFINITYPAY_API_KEY);
@@ -208,7 +229,18 @@ export const criarCheckout = async (request: Request, env: Env) => {
   if ('erro' in montado) return json({ erro: montado.erro }, 400);
   const { sacola } = montado;
 
-  const r = resumir(sacola, corpo.primeira === true, CONDICOES.descontoPrimeiraCompra);
+  // O cupom é conferido aqui, no servidor. O que o navegador manda é só o
+  // código digitado: quem decide se vale, e quanto vale, é este código.
+  const semCupom = resumir(sacola, null);
+  let cupom = null as Parameters<typeof resumir>[1];
+  if (corpo.cupom) {
+    const chec = conferirCupom(corpo.cupom, semCupom.bruto - semCupom.fixosTotal);
+    if (!chec.ok) return json({ erro: chec.erro }, 400);
+    const c = chec.cupom;
+    cupom = { codigo: c.codigo, tipo: c.tipo, valor: c.valor, descricao: c.descricao };
+  }
+
+  const r = resumir(sacola, cupom);
   const totalCent = cent(r.total);
   const brutoCent = cent(r.semCombo);
   if (totalCent < 100) return json({ erro: 'Valor abaixo do mínimo de R$ 1,00.' }, 400);
@@ -224,10 +256,18 @@ export const criarCheckout = async (request: Request, env: Env) => {
   if (servicoPedido && !frete) {
     return json({ erro: 'A cotação do frete venceu. Calcule o frete de novo e tenta outra vez.' }, 409);
   }
-  if (frete) itens.push({ description: `Frete · ${frete.servico}`.slice(0, 180), quantity: 1, price: cent(frete.preco) });
+  // Com cupom de frete grátis a linha do frete não vai: a InfinitePay não aceita
+  // item de R$ 0,00. O código do cupom fica no número do pedido pra dar rastro.
+  if (frete && !r.freteGratis) {
+    itens.push({ description: `Frete · ${frete.servico}`.slice(0, 180), quantity: 1, price: cent(frete.preco) });
+  }
 
   const origem = new URL(request.url).origin;
-  const nsu = novoNsu();
+  const marca = limparOrigem(corpo.origem);
+  // A origem e o cupom vão no número do pedido, que é o que aparece na
+  // InfinitePay. É assim que dá pra saber qual vídeo trouxe a venda sem
+  // precisar de banco de dados.
+  const nsu = [novoNsu(), marca, cupom?.codigo].filter(Boolean).join('-').slice(0, 60);
   const validade = new Date(Date.now() + VALIDADE_DIAS * 864e5).toISOString();
 
   const payload = {

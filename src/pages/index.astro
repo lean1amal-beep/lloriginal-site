@@ -133,7 +133,7 @@ const passos = [
     <div class="wrap final__in">
       <p class="meta label">{CAMPANHA ? 'Natal LL' : 'LL Original'}</p>
       <h2>{CAMPANHA ? 'Já sabe o que vai dar de presente?' : 'Bora vestir o que você ouve?'}</h2>
-      <p class="lead">{`2 Básicas por R$\u00a0${PRECO_PROPRIA.basica.combo2} · 2 Oversized por R$\u00a0${PRECO_PROPRIA.oversized.combo2} · ${CONDICOES.descontoPrimeiraCompra}% off na primeira compra`}</p>
+      <p class="lead">{`2 Básicas por R$\u00a0${PRECO_PROPRIA.basica.combo2} · 2 Oversized por R$\u00a0${PRECO_PROPRIA.oversized.combo2} · Pix ou cartão em até ${CONDICOES.parcelasSemJuros}x`}</p>
       {CAMPANHA && PRAZO_NATAL && <p class="meta final__prazo" data-ate={PRAZO_NATAL.ate}>■ {PRAZO_NATAL.curto}</p>}
       <div class="final__botoes">
         <a class="btn" href="/estampas/">Escolher minha estampa <Icon name="arrow" /></a>

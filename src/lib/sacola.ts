@@ -69,15 +69,25 @@ export function atualizarContador(itens = lerSacola()) {
   });
 }
 
+/** Cupom já conferido pelo servidor. O navegador nunca decide se ele vale. */
+export type CupomAplicado = {
+  codigo: string;
+  tipo: 'percent' | 'fixo' | 'frete';
+  valor: number;
+  descricao: string;
+};
+
 export type Resumo = {
   faixas: { faixa: string; nome: string; pecas: number; unidade: number; combo: number; valor: number; semCombo: number }[];
-  /** Merch de banda: preço fechado, fora do combo e fora do desconto de primeira compra. */
+  /** Merch de banda: preço fechado, fora do combo e fora dos cupons. */
   fixos: ItemSacola[];
   fixosTotal: number;
   consulta: ItemSacola[];
   bruto: number; // já com combo
   semCombo: number; // tudo no preço de unidade
-  desconto: number; // primeira compra
+  desconto: number; // do cupom, só sobre as estampas LL
+  cupom: CupomAplicado | null;
+  freteGratis: boolean;
   total: number;
   /** Dica pra fechar combo, ex.: "Adicione mais 1 Básica e leve 2 por R$ 150,00". */
   dica: string | null;
@@ -88,7 +98,7 @@ export const NOME_FAIXA: Record<string, string> = { basica: 'Básica, Baby look 
 export const pecas = (n: number) => `${n} ${n > 1 ? 'peças' : 'peça'}`;
 export const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-export function resumir(itens: ItemSacola[], primeira: boolean, pct: number): Resumo {
+export function resumir(itens: ItemSacola[], cupom: CupomAplicado | null = null): Resumo {
   const mapa = new Map<string, { pecas: number; unidade: number; combo: number }>();
   const consulta: ItemSacola[] = [];
   const fixos: ItemSacola[] = [];
@@ -111,9 +121,16 @@ export function resumir(itens: ItemSacola[], primeira: boolean, pct: number): Re
   const brutoFaixas = faixas.reduce((s, f) => s + f.valor, 0);
   const bruto = brutoFaixas + fixosTotal;
   const semCombo = faixas.reduce((s, f) => s + f.semCombo, 0) + fixosTotal;
-  // O desconto de primeira compra vale só nas estampas LL, não no merch de banda.
-  const desconto = primeira ? Math.round(brutoFaixas * pct) / 100 : 0;
+  // O cupom cai só nas estampas LL. Merch de banda tem preço fechado, porque é
+  // por aquele valor que o repasse pra banda é acertado.
+  let desconto = 0;
+  if (cupom?.tipo === 'percent') desconto = Math.round(brutoFaixas * cupom.valor) / 100;
+  if (cupom?.tipo === 'fixo') desconto = Math.min(cupom.valor, brutoFaixas);
   const impar = faixas.find((f) => f.pecas % 2 === 1);
   const dica = impar ? `Adicione mais 1 peça ${impar.nome}, de qualquer estampa, e leve as 2 por ${fmt(impar.combo)}.` : null;
-  return { faixas, fixos, fixosTotal, consulta, bruto, semCombo, desconto, total: bruto - desconto, dica };
+  return {
+    faixas, fixos, fixosTotal, consulta, bruto, semCombo, desconto,
+    cupom, freteGratis: cupom?.tipo === 'frete',
+    total: bruto - desconto, dica,
+  };
 }

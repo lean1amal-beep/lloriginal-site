@@ -9,7 +9,7 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
     <h1>Seu pedido.</h1>
   </section>
 
-  <section class="wrap sacola" id="sacola" data-wa={SITE.whatsapp} data-pct={CONDICOES.descontoPrimeiraCompra}>
+  <section class="wrap sacola" id="sacola" data-wa={SITE.whatsapp}>
     <div class="vazia" id="vazia" hidden>
       <p class="lead">Sua sacola está vazia.</p>
       <a class="btn" href="/estampas/">Escolher estampas <Icon name="arrow" /></a>
@@ -23,7 +23,14 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
         <div id="linhas" class="linhas"></div>
         <p class="dica meta" id="dica" hidden></p>
 
-        <label class="primeira" id="label-primeira"><input type="checkbox" id="primeira" /> É minha primeira compra na LL ({CONDICOES.descontoPrimeiraCompra}% off)</label>
+        <fieldset class="cupom">
+          <legend class="meta">Cupom</legend>
+          <div class="cupom__linha">
+            <input class="input" id="cupom" placeholder="Tem um código?" maxlength="24" autocapitalize="characters" autocomplete="off" aria-label="Código do cupom" />
+            <button class="btn btn--ghost" type="button" id="cupom-btn">Aplicar</button>
+          </div>
+          <p class="cupom__res meta" id="cupom-res" aria-live="polite" hidden></p>
+        </fieldset>
 
         <fieldset class="frete">
           <legend class="meta">Frete</legend>
@@ -64,12 +71,23 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
 </Base>
 
 <script>
-  import { lerSacola, salvarSacola, resumir, contarPecas, fmt, pecas, type ItemSacola } from '../lib/sacola';
+  import { lerSacola, salvarSacola, resumir, contarPecas, fmt, pecas, type ItemSacola, type CupomAplicado } from '../lib/sacola';
 
-  const raiz = document.getElementById('sacola')!;
-  const pct = Number(raiz.dataset.pct) || 0;
   const $ = (id: string) => document.getElementById(id)!;
-  const primeiraIn = $('primeira') as HTMLInputElement;
+  const raiz = $('sacola');
+  const cupomIn = $('cupom') as HTMLInputElement;
+  const cupomRes = $('cupom-res');
+  /** Cupom já conferido pelo servidor. O navegador nunca decide se vale. */
+  let cupom: CupomAplicado | null = null;
+
+  /** Marca do link do direct (?v=), guardada por 30 dias. */
+  function origemDaVisita(): string {
+    try {
+      const o = JSON.parse(localStorage.getItem('ll-origem') || 'null');
+      if (o?.v && Date.now() - o.em < 30 * 864e5) return String(o.v);
+    } catch { /* sem armazenamento */ }
+    return '';
+  }
   const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
   let itens: ItemSacola[] = lerSacola();
@@ -102,7 +120,7 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
       </li>`;
     }).join('');
 
-    const r = resumir(itens, primeiraIn.checked, pct);
+    const r = resumir(itens, cupom);
     const linhas: string[] = r.faixas.map((f) => {
       const combos = Math.floor(f.pecas / 2);
       const det = combos ? `${combos}× combo de 2${f.pecas % 2 ? ' + 1 avulsa' : ''}` : '1 avulsa';
@@ -113,11 +131,9 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
     ));
     r.consulta.forEach((i) => linhas.push(`<div class="linha"><span>${esc(i.nome)} (${esc(i.modNome)}) <small>sob consulta</small></span><span>—</span></div>`));
     if (r.semCombo > r.bruto) linhas.push(`<div class="linha linha--eco"><span>Economia do combo</span><span>−${fmt(r.semCombo - r.bruto)}</span></div>`);
-    if (r.desconto) linhas.push(`<div class="linha linha--eco"><span>Primeira compra (${pct}% off)</span><span>−${fmt(r.desconto)}</span></div>`);
+    if (r.desconto) linhas.push(`<div class="linha linha--eco"><span>${esc(r.cupom!.descricao)} <small>${esc(r.cupom!.codigo)}</small></span><span>−${fmt(r.desconto)}</span></div>`);
+    if (r.freteGratis) linhas.push(`<div class="linha linha--eco"><span>${esc(r.cupom!.descricao)} <small>${esc(r.cupom!.codigo)}</small></span><span>no frete</span></div>`);
     $('linhas').innerHTML = linhas.join('');
-    // O desconto de primeira compra não vale pra merch de banda: some a opção
-    // quando a sacola só tem merch, pra ninguém marcar e não ver efeito.
-    $('label-primeira').hidden = r.faixas.length === 0;
     const temPreco = r.faixas.length > 0 || r.fixos.length > 0;
     $('total').textContent = temPreco ? fmt(r.total) + (r.consulta.length ? ' + itens sob consulta' : '') : 'Sob consulta';
     $('barra-total').textContent = temPreco ? fmt(r.total) : 'Sob consulta';
@@ -139,8 +155,39 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
     salvarSacola(itens);
     render();
   });
-  primeiraIn.addEventListener('change', render);
   window.addEventListener('storage', () => { itens = lerSacola(); render(); });
+
+  // ---------- Cupom (Worker /api/cupom) ----------
+  function avisoCupom(texto: string, ok: boolean) {
+    cupomRes.textContent = texto;
+    cupomRes.hidden = !texto;
+    cupomRes.classList.toggle('cupom__res--ok', ok);
+    cupomRes.classList.toggle('cupom__res--erro', !ok && !!texto);
+  }
+
+  async function aplicarCupom() {
+    const codigo = cupomIn.value.trim().toUpperCase();
+    if (!codigo) { cupom = null; avisoCupom('', true); render(); return; }
+    const r0 = resumir(itens, null);
+    const subtotal = r0.bruto - r0.fixosTotal; // só estampas LL
+    avisoCupom('Conferindo…', true);
+    try {
+      const resp = await fetch(`/api/cupom?codigo=${encodeURIComponent(codigo)}&subtotal=${subtotal}`, { cache: 'no-store' });
+      const d = (await resp.json()) as { ok: boolean; cupom?: CupomAplicado; erro?: string };
+      if (!d.ok || !d.cupom) { cupom = null; avisoCupom(d.erro ?? 'Cupom inválido.', false); render(); return; }
+      cupom = d.cupom;
+      cupomIn.value = cupom.codigo;
+      avisoCupom(`${cupom.descricao} aplicado.`, true);
+    } catch {
+      cupom = null;
+      avisoCupom('Não deu pra conferir o cupom agora.', false);
+    }
+    render();
+    if (ultimoCep) calcularFrete();
+  }
+
+  $('cupom-btn').addEventListener('click', aplicarCupom);
+  cupomIn.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); aplicarCupom(); } });
 
   // ---------- Frete (Worker /api/frete → Melhor Envio) ----------
   type OpFrete = { servico: string; preco: number | null; texto?: string; obs?: string; prazoDias?: number };
@@ -170,10 +217,11 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
       const prod = d.producaoDiasUteis ?? 10;
       if (!opsFrete.length) { freteRes.innerHTML = '<p class="meta nota">A gente informa o frete pro seu CEP no WhatsApp.</p>'; return; }
       freteRes.innerHTML = opsFrete.map((o, i) => {
-        const valor = o.preco != null ? fmt(o.preco) : (o.texto ?? '');
+        const bruto = o.preco != null ? fmt(o.preco) : (o.texto ?? '');
+        const valor = cupom?.tipo === 'frete' && o.preco != null ? `<s>${bruto}</s> grátis` : bruto;
         const prazo = o.prazoDias ? `chega em até ${prod + o.prazoDias} dias úteis` : `${o.obs ? `${o.obs} · ` : ''}produção em até ${prod} dias úteis + entrega`;
         return `<label class="frete__op"><input type="radio" name="frete" value="${i}" ${i === 0 ? 'checked' : ''} />
-          <span class="frete__nome">${esc(o.servico)}</span><span class="frete__valor">${esc(valor)}</span><span class="frete__prazo meta">${prazo}</span></label>`;
+          <span class="frete__nome">${esc(o.servico)}</span><span class="frete__valor">${valor}</span><span class="frete__prazo meta">${prazo}</span></label>`;
       }).join('') + `<p class="meta nota">${opsFrete.some((o) => o.prazoDias) ? 'O prazo já soma a produção. ' : ''}Cotação de agora. A gente confirma o frete junto com o pagamento.</p>`;
     } catch {
       freteRes.innerHTML = '<p class="meta nota">Não deu pra calcular agora. A gente informa o frete no WhatsApp.</p>';
@@ -190,7 +238,7 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
   // ---------- Enviar ----------
   $('enviar').addEventListener('click', () => {
     if (!itens.length) return;
-    const r = resumir(itens, primeiraIn.checked, pct);
+    const r = resumir(itens, cupom);
     const base = location.origin;
     const msg = [
       'Oi, LL! Quero fazer esse pedido:',
@@ -200,7 +248,7 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
       ...r.faixas.map((f) => `${pecas(f.pecas)} ${f.nome}: ${fmt(f.valor)}${f.pecas > 1 ? ' (com combo)' : ''}`),
       ...r.fixos.map((i) => `${i.qtd > 1 ? `${i.qtd}× ` : ''}${i.bandaNome ?? i.nome} (${i.modNome}): ${fmt(i.preco! * i.qtd)}`),
       ...(r.consulta.length ? [`Sob consulta: ${r.consulta.map((i) => `${i.nome} (${i.modNome})`).join(', ')}`] : []),
-      ...(r.desconto ? [`Primeira compra (${pct}% off): −${fmt(r.desconto)}`] : []),
+      ...(r.desconto ? [`${r.cupom!.descricao} (${r.cupom!.codigo}): −${fmt(r.desconto)}`] : []),
       ...(r.faixas.length || r.fixos.length ? [`*Total das peças: ${fmt(r.total)}*`] : []),
       ...freteEscolhido(),
     ].join('\n');
@@ -218,7 +266,7 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
 
   pagarBtn.addEventListener('click', async () => {
     if (!itens.length || pagarBtn.disabled) return;
-    const r = resumir(itens, primeiraIn.checked, pct);
+    const r = resumir(itens, cupom);
     if (r.consulta.length) {
       avisoPag('Tem item sob consulta na sacola. Esse pedido a gente fecha no WhatsApp.');
       return;
@@ -246,7 +294,8 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           itens: itens.map((i) => ({ id: i.id, mod: i.mod, tam: i.tam, qtd: i.qtd })),
-          primeira: primeiraIn.checked,
+          cupom: cupom?.codigo ?? '',
+          origem: origemDaVisita(),
           cep: ultimoCep,
           freteServico: op && op.preco != null ? op.servico : '',
         }),
@@ -318,8 +367,12 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
   .linhas :global(.linha > span:last-child) { font-family: var(--mono); white-space: nowrap; }
   .linhas :global(.linha--eco) { color: #8fe3a2; }
   .dica { text-transform: none; letter-spacing: .02em; font-size: 13px; color: var(--fg); border: 1px solid var(--line-2); padding: 10px 12px; margin: 0; }
-  .primeira { display: flex; gap: 10px; align-items: center; font-size: 15px; cursor: pointer; }
-  .primeira input { width: 18px; height: 18px; accent-color: #fff; }
+  .cupom { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .cupom legend { padding: 0; margin-bottom: 10px; }
+  .cupom__linha { display: flex; gap: 8px; }
+  .cupom__linha .input { flex: 1; min-width: 0; text-transform: uppercase; }
+  .cupom__res--ok { color: #7bd88f; }
+  .cupom__res--erro { color: #ff6b6b; }
   fieldset { border: 0; margin: 0; padding: 0; }
   legend { padding: 0; margin-bottom: 10px; }
   .frete__linha { display: flex; gap: 8px; }

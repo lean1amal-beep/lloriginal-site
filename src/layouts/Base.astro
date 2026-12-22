@@ -69,13 +69,20 @@ const ano = new Date().getFullYear();
     <meta property="og:image" content={ogImg} />
     <meta name="twitter:card" content="summary_large_image" />
     {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+    {SITE.analyticsToken && (
+      <script
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: SITE.analyticsToken })}
+      />
+    )}
   </head>
   <body>
     <a class="sr-only" href="#conteudo">Pular para o conteúdo</a>
 
     <div class="tarja meta">
       <div class="wrap tarja__in">
-        {PRAZO_NATAL && <><span class="tarja__destaque" data-ate={PRAZO_NATAL.ate}>{PRAZO_NATAL.curto}</span><span aria-hidden="true" data-ate={PRAZO_NATAL.ate}>·</span></>}<span>A partir de 1 peça</span><span aria-hidden="true">·</span><span>Pronta em {CONDICOES.prazoDiasUteis} dias úteis</span><span aria-hidden="true">·</span><span>{CONDICOES.descontoPrimeiraCompra}% off na 1ª compra</span>
+        {PRAZO_NATAL && <><span class="tarja__destaque" data-ate={PRAZO_NATAL.ate}>{PRAZO_NATAL.curto}</span><span aria-hidden="true" data-ate={PRAZO_NATAL.ate}>·</span></>}<span>A partir de 1 peça</span><span aria-hidden="true">·</span><span>Pronta em {CONDICOES.prazoDiasUteis} dias úteis</span><span aria-hidden="true">·</span><span>Pix ou cartão em até {CONDICOES.parcelasSemJuros}x</span>
       </div>
     </div>
 
@@ -168,13 +175,24 @@ const ano = new Date().getFullYear();
       </div>
       <div class="wrap rodape__base meta">
         <span>© {ano} LL Original</span>
-        <span>{CONDICOES.descontoPrimeiraCompra}% off na primeira compra · Produção em até {CONDICOES.prazoDiasUteis} dias úteis</span>
+        <span>Produção em até {CONDICOES.prazoDiasUteis} dias úteis · Envio pra todo o Brasil</span>
       </div>
     </footer>
 
     <a class="flutuante" href={waLink(MSG.geral)} target="_blank" rel="noopener" aria-label="Falar com a LL no WhatsApp">
       <Icon name="whatsapp" />
     </a>
+
+    <script is:inline>
+      // De onde veio a visita. O link que vai no direct leva ?v=nome-do-video, e
+      // essa marca fica guardada 30 dias pra entrar no número do pedido. Assim dá
+      // pra saber qual vídeo vendeu sem instalar rastreador nenhum.
+      try {
+        var p = new URLSearchParams(location.search);
+        var v = p.get('v') || p.get('utm_campaign') || p.get('utm_source');
+        if (v) localStorage.setItem('ll-origem', JSON.stringify({ v: v.slice(0, 32), em: Date.now() }));
+      } catch (e) { /* navegador sem armazenamento: segue sem a marca */ }
+    </script>
 
     <script is:inline>
       // Some com avisos de prazo (data-ate="AAAA-MM-DD") depois da data, horário de Brasília.

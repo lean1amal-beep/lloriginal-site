@@ -2,12 +2,13 @@
  * Worker do site LL Original no Cloudflare.
  * - www.* → redireciona pro domínio sem www
  * - /api/frete     → cotação de frete (worker/frete.ts)
+ * - /api/cupom     → confere um código de cupom (worker/cupons.ts)
  * - /api/checkout  → cria o link de pagamento na InfinitePay (worker/checkout.ts)
  * - /api/pagamento → confere se o pedido foi pago (worker/checkout.ts)
  * - todo o resto → arquivos estáticos gerados pelo Astro em dist/
  */
 import { cotarFrete } from './frete';
-import { criarCheckout, conferirPagamento, type Env as EnvCheckout } from './checkout';
+import { criarCheckout, conferirPagamento, checarCupom, type Env as EnvCheckout } from './checkout';
 
 type Env = EnvCheckout & { ASSETS: { fetch: (req: Request) => Promise<Response> } };
 
@@ -24,6 +25,10 @@ export default {
     if (rota === '/api/frete') {
       if (request.method !== 'GET') return new Response('Método não permitido', { status: 405 });
       return cotarFrete(request, env);
+    }
+    if (rota === '/api/cupom') {
+      if (request.method !== 'GET') return new Response('Método não permitido', { status: 405 });
+      return checarCupom(request);
     }
     if (rota === '/api/checkout') {
       if (request.method !== 'POST') return new Response('Método não permitido', { status: 405 });

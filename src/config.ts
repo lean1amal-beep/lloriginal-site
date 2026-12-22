@@ -17,6 +17,14 @@ export const SITE = {
   instagram: 'uselloriginal',
   instagramFundador: 'djdrinn',
   cidade: 'Rio de Janeiro',
+  /**
+   * Cloudflare Web Analytics: de graça, sem cookie, sem aviso de privacidade.
+   * Pra ligar: dash.cloudflare.com → Analytics & Logs → Web Analytics →
+   * Add a site → lloriginal.com.br. Ele mostra um trecho de código com
+   * "token": "abc123...". Cole SÓ esse token aqui dentro das aspas.
+   * Vazio = nenhuma medição é carregada.
+   */
+  analyticsToken: '',
 };
 
 /** Preço de peça própria (estampa LL), por faixa. Combo: 2 peças da mesma faixa, pode misturar estampas. */
@@ -42,8 +50,11 @@ export const FAIXAS_ENCOMENDA = [
 
 export const CONDICOES = {
   prazoDiasUteis: 10,
-  /** Desconto na primeira compra de estampa LL (%). Não vale pra personalizada; acumula com o combo. */
-  descontoPrimeiraCompra: 10,
+  /**
+   * Desconto agora é SÓ por cupom (ver worker/cupons.ts). O 10% aberto pra todo
+   * mundo saiu: era dado a quem já ia comprar e deixava o cupom de indicação
+   * sem valor nenhum, porque a pessoa indicada já teria o mesmo desconto.
+   */
   parcelamentoCorte: 150, // acima disso: 3x sem juros
   parcelasSemJuros: 3,
   trocaDias: 7,

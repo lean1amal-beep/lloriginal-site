@@ -104,12 +104,11 @@ const jsonld = {
           <p class="meta nota" id="combo-nota"></p>
           {PRAZO_NATAL && <p class="natal meta" data-ate={PRAZO_NATAL.ate}>■ {PRAZO_NATAL.longo}</p>}
           <button class="btn btn--block" type="submit" id="add-btn"><Icon name="bag" /> Adicionar à sacola</button>
-          <p class="meta nota">Frete, combo e {CONDICOES.descontoPrimeiraCompra}% off de primeira compra são calculados na sacola. Você fecha tudo numa mensagem só no WhatsApp.</p>
+          <p class="meta nota">Combo, cupom e frete são calculados na sacola. Dá pra pagar no site ou fechar numa mensagem só no WhatsApp.</p>
         </form>
       )}
 
       <ul class="infos meta">
-        <li>■ {CONDICOES.descontoPrimeiraCompra}% de desconto na primeira compra</li>
         <li>■ Pix ou cartão de crédito · até {CONDICOES.parcelasSemJuros}x sem juros acima de {brl(CONDICOES.parcelamentoCorte)}</li>
         <li>■ Produção em até {CONDICOES.prazoDiasUteis} dias úteis</li>
         <li>■ Entrega no Rio ou envio pelos Correios</li>

@@ -18,6 +18,8 @@ const opcoesDe = (p: (typeof b.produtos)[number]) =>
     nome: m.nome,
     grade: m.grade,
     preco: FAIXA_PRECO[m.id] ? PRECO_PROPRIA[FAIXA_PRECO[m.id]!].unidade : null,
+    // Foto dessa modelagem, quando existir. Cai na foto geral da peça se não tiver.
+    fotos: p.fotos?.[m.id] ?? { frente: p.imagemFrente ?? p.imagem, costas: p.imagem },
   }));
 
 const produtos = b.produtos.map((p) => ({ p, opcoes: opcoesDe(p) }));
@@ -58,22 +60,20 @@ const jsonld = produtos.map(({ p, opcoes }) => ({
   <section class="wrap pecas">
     {produtos.map(({ p, opcoes }) => (
       <article class="peca" id={p.id}>
-        <div class="peca__fotos">
+        <div class="peca__fotos" data-fotos={p.id}>
           <div class="peca__img hud">
-            <img src={p.imagem} alt={p.alt} width="900" height="1125" loading="lazy" data-principal />
+            <img src={opcoes[0].fotos.costas} alt={p.alt} width="900" height="1125" data-principal />
           </div>
-          {p.imagemFrente && (
-            <div class="peca__miniaturas" data-galeria>
-              <button type="button" class="mini is-on" data-src={p.imagem} data-alt={p.alt} aria-label="Ver as costas">
-                <img src={p.imagem} alt="" width="900" height="1125" loading="lazy" />
-                <span class="meta">Costas</span>
-              </button>
-              <button type="button" class="mini" data-src={p.imagemFrente} data-alt={p.altFrente ?? p.alt} aria-label="Ver a frente">
-                <img src={p.imagemFrente} alt="" width="900" height="1125" loading="lazy" />
-                <span class="meta">Frente</span>
-              </button>
-            </div>
-          )}
+          <div class="peca__miniaturas" data-galeria>
+            <button type="button" class="mini is-on" data-lado="costas" aria-label="Ver as costas">
+              <img src={opcoes[0].fotos.costas} alt="" width="900" height="1125" loading="lazy" />
+              <span class="meta">Costas</span>
+            </button>
+            <button type="button" class="mini" data-lado="frente" aria-label="Ver a frente">
+              <img src={opcoes[0].fotos.frente} alt="" width="900" height="1125" loading="lazy" />
+              <span class="meta">Frente</span>
+            </button>
+          </div>
         </div>
         <div class="peca__info">
           <h2>{p.nome}</h2>
@@ -120,7 +120,7 @@ const jsonld = produtos.map(({ p, opcoes }) => ({
                 </div>
               </fieldset>
               <button class="btn btn--block" type="submit"><Icon name="bag" /> Adicionar à sacola</button>
-              <p class="meta nota">Preço fechado: merch de banda não entra no combo nem no desconto de primeira compra. O frete é calculado na sacola.</p>
+              <p class="meta nota">Preço fechado: merch de banda não entra no combo nem em cupom. O frete é calculado na sacola.</p>
             </form>
           )}
           <ul class="infos meta">
@@ -157,7 +157,7 @@ const jsonld = produtos.map(({ p, opcoes }) => ({
 
 <script>
   import { adicionarItem, fmt } from '../../lib/sacola';
-  type Op = { id: string; nome: string; grade: string[]; preco: number | null };
+  type Op = { id: string; nome: string; grade: string[]; preco: number | null; fotos: { frente: string; costas: string } };
 
   const aviso = document.getElementById('aviso') as HTMLDialogElement;
 
@@ -180,6 +180,27 @@ const jsonld = produtos.map(({ p, opcoes }) => ({
       precoEl.textContent = q > 1 ? `${fmt(op.preco * q)} (${q} peças)` : fmt(op.preco);
     }
 
+    // ---- Fotos: trocam junto com a modelagem, e entre frente e costas ----
+    const caixaFotos = form.closest('.peca')!.querySelector('[data-fotos]') as HTMLElement;
+    const principal = caixaFotos.querySelector('[data-principal]') as HTMLImageElement;
+    const minis = [...caixaFotos.querySelectorAll<HTMLButtonElement>('.mini')];
+    let lado: 'frente' | 'costas' = 'costas';
+
+    function pintarFotos() {
+      const f = atual().fotos;
+      principal.src = f[lado];
+      principal.alt = `${form.dataset.bandaNome} · ${atual().nome}, ${lado === 'costas' ? 'costas' : 'frente'}`;
+      minis.forEach((bt) => {
+        const l = bt.dataset.lado as 'frente' | 'costas';
+        (bt.querySelector('img') as HTMLImageElement).src = f[l];
+        bt.classList.toggle('is-on', l === lado);
+      });
+    }
+    minis.forEach((bt) => bt.addEventListener('click', () => {
+      lado = bt.dataset.lado as 'frente' | 'costas';
+      pintarFotos();
+    }));
+
     function render() {
       const op = atual();
       const sel = tamanho();
@@ -188,6 +209,7 @@ const jsonld = produtos.map(({ p, opcoes }) => ({
       ).join('');
       marcar();
       atualizarPreco();
+      pintarFotos();
     }
 
     form.addEventListener('change', (ev) => {
@@ -216,7 +238,7 @@ const jsonld = produtos.map(({ p, opcoes }) => ({
       adicionarItem({
         id: form.dataset.id!,
         nome: form.dataset.nome!,
-        imagem: form.dataset.imagem!,
+        imagem: op.fotos.costas,
         mod: op.id,
         modNome: op.nome,
         tam,
@@ -235,17 +257,6 @@ const jsonld = produtos.map(({ p, opcoes }) => ({
     });
 
     render();
-  });
-
-  document.querySelectorAll<HTMLElement>('[data-galeria]').forEach((g) => {
-    const alvo = g.parentElement!.querySelector('[data-principal]') as HTMLImageElement;
-    g.querySelectorAll<HTMLButtonElement>('.mini').forEach((bt) => {
-      bt.addEventListener('click', () => {
-        alvo.src = bt.dataset.src!;
-        alvo.alt = bt.dataset.alt!;
-        g.querySelectorAll('.mini').forEach((o) => o.classList.toggle('is-on', o === bt));
-      });
-    });
   });
 
   document.getElementById('aviso-fechar')!.addEventListener('click', () => aviso.close());

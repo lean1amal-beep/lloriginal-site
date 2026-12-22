@@ -14,8 +14,8 @@ const faq = [
     r: `Pix, débito, crédito e crédito parcelado, pelo Mercado Pago. Até ${brl(CONDICOES.parcelamentoCorte)}, o parcelamento tem juros do cartão. Acima de ${brl(CONDICOES.parcelamentoCorte)}, sai em ${CONDICOES.parcelasSemJuros}x sem juros.`,
   },
   {
-    p: 'Tem desconto na primeira compra?',
-    r: `Tem: ${CONDICOES.descontoPrimeiraCompra}% de desconto na sua primeira compra de estampas LL, e acumula com o combo de 2 peças. Na página da estampa, marque "É minha primeira compra" antes de enviar a mensagem. Não vale para camisas personalizadas.`,
+    p: 'Tem cupom de desconto?',
+    r: 'Tem, mas é por código. Se você recebeu um cupom de alguém que já comprou, ou de uma campanha nossa, digite o código no campo "Cupom" da sacola antes de pagar. O desconto aparece no resumo na hora. Cupom vale nas estampas LL, acumula com o combo de 2 peças e não vale em merch de banda nem em camisa personalizada.'
   },
   {
     p: 'Precisa pagar sinal?',
@@ -35,7 +35,7 @@ const faq = [
   },
 ];
 ---
-<Base titulo="Como comprar: pagamento, entrega e trocas" descricao={`${CONDICOES.descontoPrimeiraCompra}% off na primeira compra, pagamento por Pix ou cartão, produção em até ${CONDICOES.prazoDiasUteis} dias úteis, entrega no Rio ou Correios. Política de trocas da LL Original.`}>
+<Base titulo="Como comprar: pagamento, entrega e trocas" descricao={`Pagamento por Pix ou cartão, produção em até ${CONDICOES.prazoDiasUteis} dias úteis, entrega no Rio ou Correios. Política de trocas da LL Original.`}>
   <section class="wrap topo-pag">
     <p class="meta label">Como comprar</p>
     <h1>Sem carrinho.<br />Direto com quem faz.</h1>
@@ -45,7 +45,6 @@ const faq = [
   <section class="section">
     <div class="wrap">
       <div class="resumo">
-        <div class="hud"><span class="meta">1ª compra</span><strong>{CONDICOES.descontoPrimeiraCompra}% off</strong></div>
         <div class="hud"><span class="meta">Acima de {brl(CONDICOES.parcelamentoCorte)}</span><strong>{CONDICOES.parcelasSemJuros}x sem juros</strong></div>
         <div class="hud"><span class="meta">Produção</span><strong>até {CONDICOES.prazoDiasUteis} dias úteis</strong></div>
         <div class="hud"><span class="meta">Troca (estampa LL)</span><strong>{CONDICOES.trocaDias} dias</strong></div>

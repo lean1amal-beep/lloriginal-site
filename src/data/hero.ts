@@ -62,7 +62,7 @@ export const CAMPANHA: Hero | null = {
   focoMobile: '50% 20%',
   etiqueta: 'Natal LL',
   titulo: 'O presente perfeito pra quem ama música.',
-  apoio: `Leve 2 Básicas por R$\u00a0${P.basica.combo2} ou 2 Oversized por R$\u00a0${P.oversized.combo2}. Primeira compra tem ${CONDICOES.descontoPrimeiraCompra}% off.`,
+  apoio: `Leve 2 Básicas por R$\u00a0${P.basica.combo2} ou 2 Oversized por R$\u00a0${P.oversized.combo2}. Pagamento no site, no Pix ou no cartão.`,
   principal: { rotulo: 'Ver estampas', href: '/estampas/' },
   secundario: { rotulo: 'Faça sua camisa', href: '/faca-sua-camisa/#orcamento' },
 };

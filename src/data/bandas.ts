@@ -14,7 +14,7 @@
  * lista, nem sitemap). É o estado de quem ainda não mandou foto.
  *
  * PREÇO: merch usa a tabela normal da LL (PRECO_PROPRIA, em config.ts), mas com
- * preço FECHADO: não entra no combo de 2 peças nem nos 10% da primeira compra.
+ * preço FECHADO: não entra no combo de 2 peças nem em cupom de desconto.
  * Então aqui você não cadastra preço nenhum, só quais modelagens a peça tem.
  */
 import { MODELAGENS, type Modelagem } from './modelagens';
@@ -32,6 +32,11 @@ export type ProdutoBanda = {
   /** Segunda foto, normalmente a frente. Opcional. */
   imagemFrente?: string;
   altFrente?: string;
+  /**
+   * Fotos por modelagem. Quando a pessoa troca de modelagem na página, a foto
+   * troca junto. A modelagem que não estiver aqui usa `imagem` e `imagemFrente`.
+   */
+  fotos?: Partial<Record<ModelagemId, { frente: string; costas: string }>>;
   /** Quais modelagens essa peça tem. A primeira é a que aparece marcada. */
   modelagens: ModelagemId[];
   esgotado?: boolean;
@@ -57,10 +62,15 @@ export const BANDAS: Banda[] = [
         nome: 'Camisa oficial Trust',
         descricao:
           'Preta estonada, com o símbolo da banda no peito e o grafite grande nas costas. Estampa em DTF.',
-        imagem: '/merch/trust/costas.webp',
-        alt: 'Costas da camisa preta da Trust, com o nome da banda em grafite branco e coroas',
-        imagemFrente: '/merch/trust/frente.webp',
-        altFrente: 'Frente da camisa preta da Trust, com o símbolo da banda bordado no peito',
+        imagem: '/merch/trust/oversized-costas.webp',
+        alt: 'Costas da camisa preta estonada da Trust, com o nome da banda em grafite branco e coroas',
+        imagemFrente: '/merch/trust/oversized-frente.webp',
+        altFrente: 'Frente da camisa preta estonada da Trust, com o símbolo da banda no peito',
+        fotos: {
+          oversized: { frente: '/merch/trust/oversized-frente.webp', costas: '/merch/trust/oversized-costas.webp' },
+          basica: { frente: '/merch/trust/basica-frente.webp', costas: '/merch/trust/basica-costas.webp' },
+          babylook: { frente: '/merch/trust/babylook-frente.webp', costas: '/merch/trust/babylook-costas.webp' },
+        },
         modelagens: GRADE,
       },
     ],
