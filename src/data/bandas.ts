@@ -37,6 +37,12 @@ export type ProdutoBanda = {
    * troca junto. A modelagem que não estiver aqui usa `imagem` e `imagemFrente`.
    */
   fotos?: Partial<Record<ModelagemId, { frente: string; costas: string }>>;
+  /**
+   * Por qual lado a página abre. 'frente' é o padrão e é o certo quando a foto
+   * tem modelo. Ponha 'costas' enquanto a banda só tiver mockup de camisa
+   * solta, senão a página abre numa peça quase lisa e some no fundo preto.
+   */
+  abrirPor?: 'frente' | 'costas';
   /** Quais modelagens essa peça tem. A primeira é a que aparece marcada. */
   modelagens: ModelagemId[];
   esgotado?: boolean;
@@ -89,6 +95,7 @@ export const BANDAS: Banda[] = [
         alt: 'Costas da camisa preta da Angst, com a pintura colorida do anjo e frase em letra gótica',
         imagemFrente: '/merch/angst/frente.webp',
         altFrente: 'Frente da camisa preta da Angst, com o logo branco da banda no peito',
+        abrirPor: 'costas', // mockup sem modelo: a frente é quase lisa
         modelagens: GRADE,
       },
     ],
@@ -107,6 +114,7 @@ export const BANDAS: Banda[] = [
         alt: 'Costas da camisa preta da Spell Garden, com o bode e o nome da banda em branco',
         imagemFrente: '/merch/spell-garden/frente.webp',
         altFrente: 'Frente da camisa preta da Spell Garden, com o nome da banda no peito',
+        abrirPor: 'costas', // mockup sem modelo: a frente é quase lisa
         modelagens: GRADE,
       },
     ],

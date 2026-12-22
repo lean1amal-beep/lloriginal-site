@@ -60,21 +60,22 @@ const jsonld = produtos.map(({ p, opcoes }) => ({
   <section class="wrap pecas">
     {produtos.map(({ p, opcoes }) => (
       <article class="peca" id={p.id}>
-        <div class="peca__fotos" data-fotos={p.id}>
-          <div class="peca__img hud">
-            <img src={opcoes[0].fotos.costas} alt={p.alt} width="900" height="1125" data-principal />
-          </div>
-          <div class="peca__miniaturas" data-galeria>
-            <button type="button" class="mini is-on" data-lado="costas" aria-label="Ver as costas">
-              <img src={opcoes[0].fotos.costas} alt="" width="900" height="1125" loading="lazy" />
-              <span class="meta">Costas</span>
-            </button>
-            <button type="button" class="mini" data-lado="frente" aria-label="Ver a frente">
-              <img src={opcoes[0].fotos.frente} alt="" width="900" height="1125" loading="lazy" />
-              <span class="meta">Frente</span>
-            </button>
-          </div>
-        </div>
+        {/* Abre na frente. Passar o mouse mostra as costas; no celular, um toque
+            vira a foto e fica virada. As duas ficam carregadas pra não piscar. */}
+        <button
+          type="button"
+          class="peca__img hud"
+          data-fotos={p.id}
+          data-abre={p.abrirPor ?? 'frente'}
+          aria-pressed={p.abrirPor === 'costas' ? 'true' : 'false'}
+          aria-label={`${p.nome}: ver ${p.abrirPor === 'costas' ? 'a frente' : 'as costas'}`}
+        >
+          <span class="peca__faces">
+            <img class="face" src={opcoes[0].fotos.frente} alt={p.altFrente ?? p.alt} width="900" height="1125" data-face="frente" />
+            <img class="face face--verso" src={opcoes[0].fotos.costas} alt="" width="900" height="1125" data-face="costas" />
+          </span>
+          <span class="peca__dica meta" data-dica>{p.abrirPor === 'costas' ? 'Ver a frente' : 'Ver as costas'}</span>
+        </button>
         <div class="peca__info">
           <h2>{p.nome}</h2>
           <p class="peca__preco" data-preco>{brl(opcoes[0]?.preco ?? menor)}</p>
@@ -180,26 +181,32 @@ const jsonld = produtos.map(({ p, opcoes }) => ({
       precoEl.textContent = q > 1 ? `${fmt(op.preco * q)} (${q} peças)` : fmt(op.preco);
     }
 
-    // ---- Fotos: trocam junto com a modelagem, e entre frente e costas ----
-    const caixaFotos = form.closest('.peca')!.querySelector('[data-fotos]') as HTMLElement;
-    const principal = caixaFotos.querySelector('[data-principal]') as HTMLImageElement;
-    const minis = [...caixaFotos.querySelectorAll<HTMLButtonElement>('.mini')];
-    let lado: 'frente' | 'costas' = 'costas';
+    // ---- Foto: abre na frente, vira pras costas no mouse ou no toque ----
+    const caixaFotos = form.closest('.peca')!.querySelector('[data-fotos]') as HTMLButtonElement;
+    const frenteImg = caixaFotos.querySelector('[data-face=frente]') as HTMLImageElement;
+    const costasImg = caixaFotos.querySelector('[data-face=costas]') as HTMLImageElement;
+    const dica = caixaFotos.querySelector('[data-dica]') as HTMLElement;
 
     function pintarFotos() {
-      const f = atual().fotos;
-      principal.src = f[lado];
-      principal.alt = `${form.dataset.bandaNome} · ${atual().nome}, ${lado === 'costas' ? 'costas' : 'frente'}`;
-      minis.forEach((bt) => {
-        const l = bt.dataset.lado as 'frente' | 'costas';
-        (bt.querySelector('img') as HTMLImageElement).src = f[l];
-        bt.classList.toggle('is-on', l === lado);
-      });
+      const op = atual();
+      const quem = `${form.dataset.bandaNome} · ${op.nome}`;
+      frenteImg.src = op.fotos.frente;
+      frenteImg.alt = `${quem}, frente`;
+      costasImg.src = op.fotos.costas;
+      costasImg.alt = `${quem}, costas`;
     }
-    minis.forEach((bt) => bt.addEventListener('click', () => {
-      lado = bt.dataset.lado as 'frente' | 'costas';
-      pintarFotos();
-    }));
+
+    // aria-pressed = "está mostrando as costas". A peça que abre pelas costas
+    // começa com ele ligado, e aí o clique leva pra frente.
+    function virar(mostrandoCostas: boolean) {
+      caixaFotos.setAttribute('aria-pressed', String(mostrandoCostas));
+      caixaFotos.setAttribute('aria-label', `${form.dataset.nome}: ver a ${mostrandoCostas ? 'frente' : 'costas'}`);
+      dica.textContent = mostrandoCostas ? 'Ver a frente' : 'Ver as costas';
+    }
+
+    caixaFotos.addEventListener('click', () => {
+      virar(caixaFotos.getAttribute('aria-pressed') !== 'true');
+    });
 
     function render() {
       const op = atual();
@@ -238,6 +245,8 @@ const jsonld = produtos.map(({ p, opcoes }) => ({
       adicionarItem({
         id: form.dataset.id!,
         nome: form.dataset.nome!,
+        // Na sacola vai a foto das costas: no tamanho de miniatura, é a arte
+        // que faz a pessoa reconhecer a peça, não a frente quase lisa.
         imagem: op.fotos.costas,
         mod: op.id,
         modNome: op.nome,
@@ -270,14 +279,22 @@ const jsonld = produtos.map(({ p, opcoes }) => ({
   .pecas { display: grid; gap: 72px; padding-block: 8px 80px; }
   .peca { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(24px, 5vw, 64px); align-items: start; scroll-margin-top: 90px; }
   @media (max-width: 860px) { .peca { grid-template-columns: 1fr; gap: 20px; } .migalha { padding-block: 14px 0; } .pecas { gap: 56px; } }
-  .peca__fotos { display: grid; gap: 10px; }
-  .peca__img { border: 1px solid var(--line-2); padding: 10px; }
-  .peca__img img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; background: #111; display: block; }
-  .peca__miniaturas { display: flex; gap: 10px; }
-  .mini { flex: 0 0 92px; display: grid; gap: 6px; padding: 6px; background: none; border: 1px solid var(--line); color: var(--muted); cursor: pointer; text-align: center; }
-  .mini img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; background: #111; display: block; }
-  .mini:hover { border-color: var(--line-2); color: var(--fg); }
-  .mini.is-on { border-color: var(--fg); color: var(--fg); }
+  .peca__img {
+    display: block; width: 100%; border: 1px solid var(--line-2); padding: 10px;
+    background: none; color: inherit; cursor: pointer; text-align: left;
+  }
+  .peca__faces { display: block; position: relative; }
+  .face { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; background: #111; display: block; }
+  .face--verso { position: absolute; inset: 0; opacity: 0; transition: opacity .25s ease; }
+  @media (hover: hover) {
+    .peca__img[data-abre='frente']:hover .face--verso { opacity: 1; }
+    .peca__img[data-abre='costas']:hover .face--verso { opacity: 0; }
+  }
+  .peca__img[data-abre='frente'][aria-pressed='true'] .face--verso { opacity: 1; }
+  .peca__img[data-abre='costas'] .face--verso { opacity: 1; }
+  .peca__img[data-abre='costas'][aria-pressed='false'] .face--verso { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .face--verso { transition: none; } }
+  .peca__dica { display: block; padding: 12px 2px 2px; }
   .peca__info { display: flex; flex-direction: column; gap: 18px; }
   .peca__info h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
   .peca__preco { font: 500 clamp(1.3rem, 2.2vw, 1.7rem)/1 var(--mono); }
