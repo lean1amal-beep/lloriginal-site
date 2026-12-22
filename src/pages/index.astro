@@ -3,8 +3,6 @@ import Base from '../layouts/Base.astro';
 import ProductCard from '../components/ProductCard.astro';
 import Icon from '../components/Icon.astro';
 import { ESTAMPAS } from '../data/estampas';
-import { PORTFOLIO } from '../data/portfolio';
-import Portfolio from '../components/Portfolio.astro';
 import { CONDICOES, PRECO_PROPRIA, brl } from '../config';
 import { HERO, CAMPANHA } from '../data/hero';
 import { waLink, MSG } from '../lib/whatsapp';
@@ -93,22 +91,6 @@ const passos = [
     </a>
   </section>
 
-  <!-- TRABALHOS + FEEDBACKS -->
-  {PORTFOLIO.some((t) => t.destaque) && (
-    <section class="section">
-      <div class="wrap">
-        <div class="sec-head">
-          <div>
-            <p class="meta label">Portfólio</p>
-            <h2>Um pouco do nosso trabalho.</h2>
-            <p class="lead port-lead">Merch personalizado e camisas feitas sob medida para sua necessidade.</p>
-          </div>
-          <a class="btn btn--ghost" href="/faca-sua-camisa/#orcamento">Faça a sua <Icon name="arrow" /></a>
-        </div>
-        <Portfolio itens={PORTFOLIO.filter((t) => t.destaque)} carrossel />
-      </div>
-    </section>
-  )}
 
   <!-- CHAMADA FINAL -->
   <section class="section final">
