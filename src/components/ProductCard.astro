@@ -4,7 +4,8 @@ import { PRECO_PROPRIA, brl } from '../config';
 
 interface Props { e: Estampa; lazy?: boolean }
 const { e, lazy = true } = Astro.props;
-const preco = e.linha === 'macacao' ? brl(e.preco!) : `a partir de ${brl(PRECO_PROPRIA.basica.unidade)}`;
+const preco = e.linha === 'macacao' ? brl(e.preco!) : brl(PRECO_PROPRIA.basica.unidade);
+const desde = e.linha !== 'macacao';
 const tags = [...e.generos, ...e.temas, ...e.publicos].join(' ');
 ---
 <a class="card" href={`/estampas/${e.id}/`} data-tags={tags}>
@@ -16,6 +17,6 @@ const tags = [...e.generos, ...e.temas, ...e.publicos].join(' ');
   </div>
   <div class="card__body">
     <span class="card__name">{e.nome}</span>
-    <span class="card__price">{preco}</span>
+    <span class="card__price">{desde && <small>a partir de </small>}{preco}</span>
   </div>
 </a>
