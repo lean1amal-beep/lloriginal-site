@@ -52,19 +52,11 @@ export const HERO_PADRAO: Hero = {
   credito: 'Foto: @_erikamarcondi',
 };
 
-/** Natal 2026. Arte feita no Kittl (biblioteca LL ORIGINAL). Depois do Natal: `CAMPANHA = null`. */
-export const CAMPANHA: Hero | null = {
-  desktop: '/hero/natal-desktop.webp',
-  mobile: '/hero/natal-mobile.webp',
-  alt: 'Camiseta marrom com estampa Technics dobrada dentro de uma caixa de presente preta com fita vermelha',
-  modo: 'cheia',
-  focoDesktop: '70% 50%',
-  focoMobile: '50% 20%',
-  etiqueta: 'Natal LL',
-  titulo: 'O presente perfeito pra quem ama música.',
-  apoio: `Leve 2 Básicas por R$\u00a0${P.basica.combo2} ou 2 Oversized por R$\u00a0${P.oversized.combo2}. Pagamento no site, no Pix ou no cartão.`,
-  principal: { rotulo: 'Ver estampas', href: '/estampas/' },
-  secundario: { rotulo: 'Faça sua camisa', href: '/faca-sua-camisa/#orcamento' },
-};
+/**
+ * Campanha da vez. `null` = hero padrão (HERO_PADRAO acima).
+ * A de Natal 2026 saiu em 22/12: com 10 dias úteis de produção, não dava mais
+ * pra prometer presente a tempo. O bloco inteiro está no histórico do git.
+ */
+export const CAMPANHA: Hero | null = null;
 
 export const HERO: Hero = CAMPANHA ?? HERO_PADRAO;

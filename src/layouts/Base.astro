@@ -20,11 +20,12 @@ const canonical = new URL(Astro.url.pathname, SITE.url).href;
 const ogImg = new URL(imagem, SITE.url).href;
 const path = Astro.url.pathname;
 
+// `cat: true` não vira link: vira o menu suspenso de categorias, que já leva
+// pra /estampas/ no botão "ver todas" lá dentro.
 const nav = [
   { href: '/faca-sua-camisa/#orcamento', rotulo: 'Faça sua camisa' },
-  { href: '/estampas/', rotulo: 'Estampas LL' },
+  { href: '/estampas/', rotulo: 'Categorias', cat: true },
   { href: '/merch/', rotulo: 'Merchs Oficiais' },
-  { href: '/medidas/', rotulo: 'Medidas' },
   { href: '/como-comprar/', rotulo: 'Como comprar' },
   { href: '/sobre/', rotulo: 'Sobre' },
 ];
@@ -94,10 +95,10 @@ const ano = new Date().getFullYear();
         <nav class="topo__nav" id="menu" aria-label="Principal">
           {nav.map((i) => (
             <Fragment>
-              <a href={i.href} aria-current={path.startsWith(i.href.split('#')[0]) ? 'page' : undefined}>{i.rotulo}</a>
-              {i.href === '/estampas/' && (
+              {!i.cat && <a href={i.href} aria-current={path.startsWith(i.href.split('#')[0]) ? 'page' : undefined}>{i.rotulo}</a>}
+              {i.cat && (
                 <details class="cat">
-                  <summary aria-current={emCategoria ? 'page' : undefined}>Categorias <span class="cat__seta" aria-hidden="true">▾</span></summary>
+                  <summary aria-current={emCategoria || path.startsWith('/estampas/') ? 'page' : undefined}>{i.rotulo} <span class="cat__seta" aria-hidden="true">▾</span></summary>
                   <div class="cat__painel">
                     <div class="wrap cat__grid">
                       {categorias.map((g) => (

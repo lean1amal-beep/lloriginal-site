@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Medidas from '../components/Medidas.astro';
 import Icon from '../components/Icon.astro';
 import { FAIXAS_ENCOMENDA, CONDICOES, SITE, brl } from '../config';
 import { modelagensAtivas } from '../data/modelagens';
@@ -132,7 +133,7 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
           </div>
         </li>
       </ol>
-      <p class="aviso meta">■ Peça personalizada é exclusiva e não pode ser revendida. Por isso não tem troca por tamanho ou arrependimento, só em caso de defeito de produção. Confira a <a href="/medidas/">tabela de medidas</a> antes de fechar. <a href="/como-comprar/#trocas">Política completa</a>.</p>
+      <p class="aviso meta">■ Peça personalizada é exclusiva e não pode ser revendida. Por isso não tem troca por tamanho ou arrependimento, só em caso de defeito de produção. Confira a <a href="#medidas" data-abre-medidas>tabela de medidas</a> antes de fechar. <a href="/como-comprar/#trocas">Política completa</a>.</p>
     </div>
   </section>
 
@@ -156,6 +157,11 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
       </div>
     </div>
   </section>
+
+  <section class="wrap">
+    <Medidas />
+  </section>
+
 </Base>
 
 <script>

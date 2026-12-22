@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
+import Medidas from '../../components/Medidas.astro';
 import { bandasAtivas, modelagensDoProduto, type Banda } from '../../data/bandas';
 import { PRECO_PROPRIA, FAIXA_PRECO, CONDICOES, SITE, brl } from '../../config';
 import { waLink } from '../../lib/whatsapp';
@@ -23,6 +24,8 @@ const opcoesDe = (p: (typeof b.produtos)[number]) =>
   }));
 
 const produtos = b.produtos.map((p) => ({ p, opcoes: opcoesDe(p) }));
+/** Todas as modelagens que aparecem nessa página, sem repetir. */
+const modsDaPagina = [...new Set(b.produtos.flatMap((p) => modelagensDoProduto(p)))];
 const menor = Math.min(...produtos.flatMap(({ opcoes }) => opcoes.map((o) => o.preco ?? Infinity)));
 
 const jsonld = produtos.map(({ p, opcoes }) => ({
@@ -108,7 +111,7 @@ const jsonld = produtos.map(({ p, opcoes }) => ({
                 </div>
               </fieldset>
               <fieldset>
-                <legend class="meta">Tamanho · <a href="/medidas/" target="_blank">ver medidas</a></legend>
+                <legend class="meta">Tamanho · <a href="#medidas" data-abre-medidas>ver medidas</a></legend>
                 <div class="chips" data-tamanhos></div>
                 <p class="erro-tam" role="alert" data-erro hidden>Escolha o tamanho antes de adicionar.</p>
               </fieldset>
@@ -133,6 +136,10 @@ const jsonld = produtos.map(({ p, opcoes }) => ({
         </div>
       </article>
     ))}
+  </section>
+
+  <section class="wrap">
+    <Medidas modelagens={modsDaPagina} />
   </section>
 
   <section class="section">

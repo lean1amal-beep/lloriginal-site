@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import Icon from '../../components/Icon.astro';
+import Medidas from '../../components/Medidas.astro';
 import { ESTAMPAS, type Estampa } from '../../data/estampas';
 import { modelagensAtivas } from '../../data/modelagens';
 import { tagPorSlug } from '../../data/taxonomia';
@@ -89,7 +90,7 @@ const jsonld = {
             </div>
           </fieldset>
           <fieldset>
-            <legend class="meta">Tamanho · <a href="/medidas/" target="_blank">ver medidas</a></legend>
+            <legend class="meta">Tamanho · <a href="#medidas" data-abre-medidas>ver medidas</a></legend>
             <div class="chips" id="tamanhos"></div>
             <p class="erro-tam" id="erro-tam" role="alert" hidden>Escolha o tamanho antes de adicionar.</p>
           </fieldset>
@@ -123,6 +124,8 @@ const jsonld = {
       )}
     </div>
   </section>
+
+  {!ehMacacao && <section class="wrap"><Medidas modelagens={modelagensAtivas} /></section>}
 
   {!ehMacacao && (
     <>
