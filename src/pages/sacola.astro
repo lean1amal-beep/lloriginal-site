@@ -259,9 +259,23 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
   const pagarBtn = $('pagar') as HTMLButtonElement;
   const erroPag = $('erro-pag');
 
+  /**
+   * Mostra o motivo de o pagamento não ter seguido, e ROLA ATÉ ELE.
+   * Sem o scroll, quem clicava na barra fixa do rodapé não via nada acontecer:
+   * o recado era escrito lá em cima, do lado do botão que estava fora da tela.
+   */
   function avisoPag(txt: string) {
     erroPag.textContent = txt;
     erroPag.hidden = !txt;
+    if (txt) erroPag.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
+  /** Tira da sacola o que não existe mais no catálogo e recomeça. */
+  function limparSumidos() {
+    salvarSacola([]);
+    itens = [];
+    render();
+    avisoPag('A sacola tinha peça que saiu do catálogo. Esvaziei pra você escolher de novo.');
   }
 
   pagarBtn.addEventListener('click', async () => {
@@ -287,7 +301,10 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
     avisoPag('');
     pagarBtn.disabled = true;
     const rotulo = pagarBtn.textContent;
+    const rotuloBarra = barraBtn.textContent;
     pagarBtn.textContent = 'Abrindo o pagamento…';
+    barraBtn.textContent = 'Abrindo…';
+    barraBtn.disabled = true;
     try {
       const resp = await fetch('/api/checkout', {
         method: 'POST',
@@ -302,6 +319,8 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
       });
       const d = (await resp.json()) as { url?: string; pedido?: string; erro?: string };
       if (!resp.ok || !d.url) {
+        // Sacola velha, guardada antes de a peça sair do ar: não adianta repetir.
+        if (d.erro?.includes('saiu do catálogo')) { limparSumidos(); return; }
         avisoPag(d.erro || 'Não deu pra abrir o pagamento agora. Tenta pelo WhatsApp.');
         return;
       }
@@ -312,6 +331,8 @@ import { CONDICOES, SITE, PRAZO_NATAL, brl } from '../config';
     } finally {
       pagarBtn.disabled = false;
       pagarBtn.textContent = rotulo;
+      barraBtn.disabled = false;
+      barraBtn.textContent = rotuloBarra;
     }
   });
 

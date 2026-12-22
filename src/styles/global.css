@@ -121,6 +121,22 @@ p { margin: 0; text-wrap: pretty; }
 .card__name { font-weight: 500; font-size: 1.05rem; }
 .card__price { font-family: var(--mono); font-size: 14px; color: var(--muted); }
 
+/* ---------- Aviso "adicionado à sacola" (dialog) ----------
+   Fica aqui, e não na página, porque mais de uma página usa esse mesmo aviso.
+   Quando estava só na página da estampa, a de merch herdava o estilo padrão do
+   navegador e o ícone de check esticava até preencher a janela inteira. */
+.aviso { border: 1px solid var(--line-2); background: var(--bg); color: var(--fg); padding: 24px; width: min(440px, calc(100% - 32px)); }
+.aviso::backdrop { background: rgba(0, 0, 0, .7); }
+.aviso__tit { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 600; margin: 0 0 10px; }
+.aviso__tit svg { width: 22px; height: 22px; flex: none; }
+.aviso__item { color: var(--muted); margin: 0 0 14px; }
+.aviso__dica { text-transform: none; letter-spacing: .02em; font-size: 13px; color: var(--fg); border: 1px solid var(--line-2); padding: 10px 12px; margin: 0 0 18px; }
+.aviso__botoes { display: grid; gap: 10px; }
+.aviso__botoes .btn { justify-content: center; }
+@media (max-width: 560px) {
+  .aviso { margin: auto auto 0; width: 100%; max-width: none; border-width: 1px 0 0; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+}
+
 /* ---------- Tabelas ---------- */
 .table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 14px; }
 .table th, .table td { text-align: left; padding: 14px 12px; border-bottom: 1px solid var(--line); }
