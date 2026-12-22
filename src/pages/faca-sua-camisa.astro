@@ -12,7 +12,7 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
 ---
 <Base
   titulo="Faça sua camisa: camisa personalizada e merch pra banda"
-  descricao={`Camisa personalizada e merch pra banda no Rio de Janeiro. A partir de 1 peça, ${brl(FAIXAS_ENCOMENDA.at(-1)!.basica)} por peça em pedidos de 10+. Estampa em DTF, produção em até ${CONDICOES.prazoDiasUteis} dias úteis.`}
+  descricao={`Camisa personalizada e merch pra banda no Rio de Janeiro. A partir de 1 peça, ${brl(FAIXAS_ENCOMENDA.at(-1)!.basica)} por peça em pedidos de ${FAIXAS_ENCOMENDA.at(-1)!.min}+. Estampa em DTF, produção em até ${CONDICOES.prazoDiasUteis} dias úteis.`}
 >
   <section class="wrap topo-pag">
     <p class="meta label">[01] Encomenda personalizada</p>
@@ -30,7 +30,7 @@ const faixasJson = JSON.stringify(FAIXAS_ENCOMENDA.map((f) => ({ ...f, max: Numb
       <div>
         <p class="meta label">Preço por peça</p>
         <h2>Quanto mais peças,<br />menor o preço.</h2>
-        <p class="lead" style="margin-top:20px">O preço de 10 peças ou mais vale também pra banda que revende o merch nos próprios shows.</p>
+        <p class="lead" style="margin-top:20px">Essa tabela vale também pra banda que compra o lote e revende nos próprios shows.</p>
       </div>
       <div>
         <div class="table-wrap hud precos">
