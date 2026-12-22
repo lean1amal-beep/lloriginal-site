@@ -23,12 +23,16 @@ const passos = [
 <Base>
   <!-- HERO: espaço de campanha, configurado em src/data/hero.ts -->
   <section class={`hero hero--${HERO.modo}`} data-hero>
-    <picture class="hero__media">
-      <source media="(max-width: 760px)" srcset={HERO.mobile} />
-      <img src={HERO.desktop} alt={HERO.alt} fetchpriority="high" loading="eager" decoding="async"
-        style={`--foco-d:${HERO.focoDesktop ?? '50% 50%'};--foco-m:${HERO.focoMobile ?? '50% 50%'}`} />
-    </picture>
-    <div class="hero__veu" aria-hidden="true"></div>
+    {HERO.desktop && (
+      <>
+        <picture class="hero__media">
+          <source media="(max-width: 760px)" srcset={HERO.mobile} />
+          <img src={HERO.desktop} alt={HERO.alt} fetchpriority="high" loading="eager" decoding="async"
+            style={`--foco-d:${HERO.focoDesktop ?? '50% 50%'};--foco-m:${HERO.focoMobile ?? '50% 50%'}`} />
+        </picture>
+        <div class="hero__veu" aria-hidden="true"></div>
+      </>
+    )}
     <div class="wrap hero__in">
       <div class="hero__txt">
         {HERO.etiqueta && <p class="meta label">{HERO.etiqueta}</p>}
@@ -176,6 +180,13 @@ const passos = [
   .hero__botoes .btn--ghost { background: rgba(0,0,0,.35); }
   .hero__prazo { margin-top: 18px; color: #fff; text-transform: none; letter-spacing: .02em; font-size: 13px; }
   .hero__credito { position: absolute; right: 16px; top: 14px; font-size: 10px; color: rgba(255,255,255,.55); }
+  /* HERO sem foto: faixa preta com o detalhe de grade da identidade.
+     Vem depois da regra base pra vencer o min-height dela. */
+  .hero--limpa { min-height: 0; align-items: stretch; background:
+    repeating-linear-gradient(90deg, transparent 0 63px, rgba(255,255,255,.045) 63px 64px),
+    repeating-linear-gradient(0deg, transparent 0 63px, rgba(255,255,255,.045) 63px 64px); }
+  .hero--limpa .hero__in { padding-block: clamp(40px, 4.5vw, 64px); }
+  .hero--limpa .hero__txt { gap: 20px; }
   @media (max-width: 760px) {
     /* Hero curto: a primeira estampa tem que aparecer sem rolar uma tela inteira. */
     .hero { align-items: flex-end; min-height: min(62svh, 460px); }
@@ -190,6 +201,8 @@ const passos = [
     .hero__botoes { width: 100%; display: grid; grid-template-columns: 1fr; gap: 10px; }
     .hero__botoes .btn { justify-content: center; }
     .hero__credito { top: 10px; right: 12px; }
+    .hero--limpa { min-height: 0; }
+    .hero--limpa .hero__in { padding-block: 36px 40px; }
   }
 
 

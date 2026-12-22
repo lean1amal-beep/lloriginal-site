@@ -21,10 +21,11 @@ const P = PRECO_PROPRIA;
 
 export type Botao = { rotulo: string; href: string };
 export type Hero = {
-  desktop: string;
-  mobile: string;
-  alt: string;
-  modo: 'cheia' | 'direita';
+  /** Sem desktop/mobile a hero fica só no texto, sobre o preto. */
+  desktop?: string;
+  mobile?: string;
+  alt?: string;
+  modo: 'cheia' | 'direita' | 'limpa';
   focoDesktop?: string;
   focoMobile?: string;
   /** Textinho acima do título (ex.: "Natal LL"). Opcional. */
@@ -39,17 +40,13 @@ export type Hero = {
 };
 
 export const HERO_PADRAO: Hero = {
-  desktop: '/portfolio/spell-garden-palco.webp',
-  mobile: '/portfolio/spell-garden-palco.webp',
-  alt: 'Baixista no palco, sob luzes vermelhas, vestindo a camisa da banda feita pela LL',
-  modo: 'direita',
-  focoDesktop: '45% 30%',
-  focoMobile: '42% 30%',
+  // Sem foto: só o texto sobre o preto. Pra voltar a ter arte, preencha
+  // desktop/mobile e troque o modo pra 'direita' ou 'cheia'.
+  modo: 'limpa',
   titulo: 'Camiseta pra quem ama a música.',
   apoio: 'Estampas prontas ou personalizadas, do jeito que você imaginou.',
   principal: { rotulo: 'Faça sua camisa', href: '/faca-sua-camisa/#orcamento' },
   secundario: { rotulo: 'Ver estampas', href: '/estampas/' },
-  credito: 'Foto: @_erikamarcondi',
 };
 
 /**
