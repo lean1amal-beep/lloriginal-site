@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import Icon from '../../components/Icon.astro';
 import Medidas from '../../components/Medidas.astro';
-import { ESTAMPAS, fotoModelo, type Estampa } from '../../data/estampas';
+import { ESTAMPAS, fotoModelo, mockup, type Estampa } from '../../data/estampas';
 import { modelagensAtivas } from '../../data/modelagens';
 import { tagPorSlug } from '../../data/taxonomia';
 import { PRECO_PROPRIA, FAIXA_PRECO, CONDICOES, SITE, PRAZO_NATAL, brl } from '../../config';
@@ -33,6 +33,7 @@ const opcoes = modelagensAtivas.map((m) => ({
   combo: FAIXA_PRECO[m.id] ? PRECO_PROPRIA[FAIXA_PRECO[m.id]!].combo2 : null,
   faixa: FAIXA_PRECO[m.id] ?? null,
   foto: fotoModelo(e, m.id),
+  mockup: mockup(e, m.id),
 }));
 const padrao = e.fotoModelagem ?? 'basica';
 const MODELAGEM_FOTO = e.fotoModelagem === 'oversized' ? 'Oversized' : 'Básica';
@@ -69,13 +70,13 @@ const jsonld = {
       ) : (
         <>
           {/* Abre no mockup. Passar o mouse (ou tocar) mostra a camisa no corpo;
-              escolher a modelagem troca a pessoa pela daquela modelagem. */}
+              escolher a modelagem troca o mockup e a pessoa pelos daquela modelagem. */}
           <button type="button" class="vira" id="vira" aria-pressed="false" aria-label={`${e.nome}: ver no corpo`}>
-            <img src={e.imagem} alt={`${e.nome}: camiseta ${e.cor} da LL Original`} width="1000" height="1000" />
+            <img id="mockup" src={mockup(e, padrao)} alt={`${e.nome}: camiseta ${e.cor} da LL Original`} width="1000" height="1000" />
             <img class="vira__corpo" id="corpo" src={fotoModelo(e, padrao)} alt="" width="1200" height="1200" loading="lazy" decoding="async" />
             <span class="vira__dica meta" id="vira-dica">Ver no corpo</span>
           </button>
-          <span class="meta produto__foto" id="foto-legenda" data-cor={e.cor} data-mockup={MODELAGEM_FOTO}>Na foto: {MODELAGEM_FOTO} · {e.cor}</span>
+          <span class="meta produto__foto" id="foto-legenda" data-cor={e.cor}>Na foto: {MODELAGEM_FOTO} · {e.cor}</span>
         </>
       )}
     </div>
@@ -91,7 +92,7 @@ const jsonld = {
           <a class="btn btn--block" href={waLink(msgMacacao)} target="_blank" rel="noopener"><Icon name="whatsapp" /> Encomendar no WhatsApp</a>
         </>
       ) : (
-        <form id="compra" novalidate data-id={e.id} data-nome={e.nome} data-imagem={e.imagem} data-opcoes={JSON.stringify(opcoes)}>
+        <form id="compra" novalidate data-id={e.id} data-nome={e.nome} data-imagem={mockup(e, padrao)} data-opcoes={JSON.stringify(opcoes)}>
           <fieldset>
             <legend class="meta">Modelagem</legend>
             <div class="chips">
@@ -172,7 +173,7 @@ const jsonld = {
 
 <script>
   import { adicionarItem, resumir, fmt, NOME_FAIXA } from '../../lib/sacola';
-  type Op = { id: string; nome: string; grade: string[]; preco: number | null; combo: number | null; faixa: string | null; foto: string };
+  type Op = { id: string; nome: string; grade: string[]; preco: number | null; combo: number | null; faixa: string | null; foto: string; mockup: string };
   const form = document.getElementById('compra') as HTMLFormElement | null;
   if (form) {
     const ops = JSON.parse(form.dataset.opcoes!) as Op[];
@@ -221,13 +222,15 @@ const jsonld = {
       vira.setAttribute('aria-pressed', String(sim));
       vira.setAttribute('aria-label', `${form!.dataset.nome}: ver ${sim ? 'só a estampa' : 'no corpo'}`);
       document.getElementById('vira-dica')!.textContent = sim ? 'Ver só a estampa' : 'Ver no corpo';
-      legenda.textContent = `Na foto: ${sim ? atual().nome : legenda.dataset.mockup} · ${legenda.dataset.cor}`;
+      legenda.textContent = `Na foto: ${atual().nome} · ${legenda.dataset.cor}`;
     }
     function trocarModelagem() {
       const op = atual();
+      (document.getElementById('mockup') as HTMLImageElement).src = op.mockup;
+      form!.dataset.imagem = op.mockup;
       corpo.src = op.foto;
       corpo.alt = `${form!.dataset.nome} no corpo, modelagem ${op.nome}`;
-      mostrarCorpo(true);
+      mostrarCorpo(vira.getAttribute('aria-pressed') === 'true'); // mantém a vista que a pessoa escolheu
     }
     vira.addEventListener('click', () => mostrarCorpo(vira.getAttribute('aria-pressed') !== 'true'));
 

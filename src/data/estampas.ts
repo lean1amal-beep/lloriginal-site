@@ -34,6 +34,13 @@ export type Estampa = {
 
 const img = (id: string) => `/produtos/${id}.webp`;
 
+/**
+ * Mockup só da camisa, no corte de cada modelagem. A oversized é a própria
+ * `imagem` da estampa; as outras ficam em /mockups/<estampa>-<modelagem>.webp.
+ */
+export const mockup = (e: Estampa, modelagem: string) =>
+  e.linha === 'macacao' || modelagem === 'oversized' ? e.imagem : `/mockups/${e.id}-${modelagem}.webp`;
+
 /** Foto da camisa no corpo, uma por modelagem: /modelos/<estampa>-<modelagem>.webp (só camisas). */
 export const fotoModelo = (e: Estampa, modelagem: string) => `/modelos/${e.id}-${modelagem}.webp`;
 
