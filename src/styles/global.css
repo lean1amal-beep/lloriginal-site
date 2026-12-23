@@ -113,6 +113,8 @@ p { margin: 0; text-wrap: pretty; }
 .card__img { aspect-ratio: 1; background: #e9e9e9; overflow: hidden; position: relative; }
 .card__img img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
 .card:hover .card__img img { transform: scale(1.04); }
+.card__img .card__corpo { position: absolute; inset: 0; opacity: 0; transition: opacity .25s, transform .4s ease; }
+.card:hover .card__corpo.is-pronta { opacity: 1; }
 .card__tag {
   position: absolute; top: 10px; left: 10px; background: var(--bg); color: var(--fg);
   font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; padding: 6px 8px;

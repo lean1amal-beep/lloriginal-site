@@ -1,5 +1,5 @@
 ---
-import type { Estampa } from '../data/estampas';
+import { fotoModelo, type Estampa } from '../data/estampas';
 import { PRECO_PROPRIA, brl } from '../config';
 
 interface Props { e: Estampa; lazy?: boolean }
@@ -12,6 +12,7 @@ const tags = [...e.generos, ...e.temas, ...e.publicos].join(' ');
   <div class="card__img">
     <img src={e.imagem} alt={`${e.nome}: camiseta ${e.cor} da LL Original`} width="600" height="600"
       loading={lazy ? 'lazy' : 'eager'} decoding="async" />
+    {e.linha === 'estampa' && <img class="card__corpo" data-corpo={fotoModelo(e, e.fotoModelagem ?? 'basica')} alt="" width="600" height="600" />}
     {e.novidade && <span class="card__tag">Novo</span>}
     {e.linha === 'macacao' && <span class="card__tag">Sob encomenda</span>}
   </div>
@@ -20,3 +21,15 @@ const tags = [...e.generos, ...e.temas, ...e.publicos].join(' ');
     <span class="card__price">{desde && <small>a partir de </small>}{preco}</span>
   </div>
 </a>
+
+<script>
+  // Só baixa a foto no corpo quando o mouse passa: no celular não gasta dados.
+  if (matchMedia('(hover: hover)').matches) {
+    document.querySelectorAll<HTMLImageElement>('img[data-corpo]').forEach((img) => {
+      img.closest('.card')!.addEventListener('pointerenter', () => {
+        img.addEventListener('load', () => img.classList.add('is-pronta'), { once: true });
+        img.src = img.dataset.corpo!;
+      }, { once: true });
+    });
+  }
+</script>

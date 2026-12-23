@@ -34,6 +34,9 @@ export type Estampa = {
 
 const img = (id: string) => `/produtos/${id}.webp`;
 
+/** Foto da camisa no corpo, uma por modelagem: /modelos/<estampa>-<modelagem>.webp (só camisas). */
+export const fotoModelo = (e: Estampa, modelagem: string) => `/modelos/${e.id}-${modelagem}.webp`;
+
 export const ESTAMPAS: Estampa[] = [
   {
     id: 'camisa-technics',
