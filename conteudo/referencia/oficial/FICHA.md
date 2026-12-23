@@ -8,8 +8,13 @@ com recortes do próprio vídeo, sem redesenhar.
 - `rosto-original.jpg`: rosto ampliado, tirado do clipe
 - `estampa-angel.jpg`: arte real da camisa
 - `baixo.jpg`: o baixo dele (creme, 5 cordas, escudo branco oval)
-- `model-sheet-corpo.png`: apoio só para o corpo de frente, que não aparece no
-  clipe. Foi gerado por IA: o rosto e a calça não são referência
+- `tpose-oficial-ps2.png`: corpo inteiro em T-pose (frente, lado direito, lado
+  esquerdo e costas), com acabamento PS2
+- `tpose-oficial.png`: a mesma, sem o acabamento
+
+Na T-pose, as cabeças vêm do clipe e a estampa é a arte real. O corpo da cintura
+para baixo de frente e as botas foram completados por IA, porque não aparecem no
+clipe.
 
 ## Regras
 1. Todo take parte da folha oficial, nunca de um quadro já gerado.
