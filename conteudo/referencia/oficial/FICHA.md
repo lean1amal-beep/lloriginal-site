@@ -1,21 +1,20 @@
 # Personagem oficial da LL
 
-Aprovado em 23/12/2026. O personagem vem do clipe do churrasco ("É o rock").
+É o personagem do clipe do churrasco ("É o rock"), idêntico. A folha foi montada
+com recortes do próprio vídeo, sem redesenhar.
 
-- `model-sheet-corpo.png`: corpo em 4 vistas
-- `rosto-original.jpg`: rosto tirado do clipe. É a referência principal do rosto
-- `model-sheet-rosto.png`: apoio para ângulos e expressões (orelha e sobrancelha
-  saíram maiores que no original)
+- `sheet-oficial-ps2.png`: folha oficial, com acabamento PS2
+- `sheet-oficial.png`: a mesma, sem o acabamento
+- `rosto-original.jpg`: rosto ampliado, tirado do clipe
 - `estampa-angel.jpg`: arte real da camisa
 - `baixo.jpg`: o baixo dele (creme, 5 cordas, escudo branco oval)
-- `personagem-ps2-bar.png`: como ele fica em estética PS2
+- `model-sheet-corpo.png`: apoio só para o corpo de frente, que não aparece no
+  clipe. Foi gerado por IA: o rosto e a calça não são referência
 
 ## Regras
-1. Todo take parte destas folhas, nunca de um quadro já gerado.
-2. O PS2 entra só na textura e na luz. O formato do rosto não muda.
-   Rosto largo, queixo redondo, cabelo baixo, sobrancelha fina, orelha pequena e
-   um brinco só, na orelha esquerda dele.
-3. Cavanhaque só no queixo, sem bigode e sem risco até o lábio.
-4. Corrente no quadril direito dele, bandana no bolso de trás esquerdo.
-5. A estampa é a Angel: bonequinho de traço branco, com asas e guitarra de dois
-   braços. Não é caveira realista e não tem auréola.
+1. Todo take parte da folha oficial, nunca de um quadro já gerado.
+2. Rosto largo, queixo redondo, cabelo baixo, sobrancelha fina, orelha pequena.
+3. Cavanhaque só no queixo, sem bigode.
+4. Lado esquerdo dele: brinco (um só), anel de caveira e bandana no bolso de trás.
+   Lado direito dele: corrente.
+5. Calça cargo preta larga e camisa preta oversized com a Angel.
