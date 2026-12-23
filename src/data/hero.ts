@@ -41,7 +41,7 @@ export type Hero = {
 
 export const HERO_PADRAO: Hero = {
   // Pessoa e cenário feitos com IA; a estampa é a arte real da Technics.
-  // Pra voltar a ficar sem foto: tire desktop/mobile/alt/credito e use modo 'limpa'.
+  // Pra voltar a ficar sem foto: tire desktop/mobile/alt e use modo 'limpa'.
   desktop: '/hero/technics-desktop.webp',
   mobile: '/hero/technics-mobile.webp',
   alt: 'Homem numa loja de discos usando a camiseta Technics oversized marrom da LL',
@@ -52,7 +52,6 @@ export const HERO_PADRAO: Hero = {
   apoio: 'Estampas prontas ou personalizadas, do jeito que você imaginou.',
   principal: { rotulo: 'Ver a Technics', href: '/estampas/camisa-technics/' },
   secundario: { rotulo: 'Todas as estampas', href: '/estampas/' },
-  credito: 'Imagem criada com IA',
 };
 
 /**
