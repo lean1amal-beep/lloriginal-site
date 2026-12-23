@@ -12,9 +12,9 @@ com recortes do próprio vídeo, sem redesenhar.
   esquerdo e costas), com acabamento PS2
 - `tpose-oficial.png`: a mesma, sem o acabamento
 
-Na T-pose, as cabeças vêm do clipe e a estampa é a arte real. O corpo da cintura
-para baixo de frente e as botas foram completados por IA, porque não aparecem no
-clipe.
+A T-pose foi gerada por IA a partir da folha oficial, com a estampa real e os
+acessórios corrigidos à mão. Ela vale para corpo, pose e roupa. Para o rosto, a
+referência continua sendo a `sheet-oficial`.
 
 ## Regras
 1. Todo take parte da folha oficial, nunca de um quadro já gerado.
