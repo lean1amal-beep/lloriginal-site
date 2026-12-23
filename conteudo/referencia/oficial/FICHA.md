@@ -25,3 +25,15 @@ referência continua sendo a `sheet-oficial`.
 4. Lado esquerdo dele: brinco (um só), anel de caveira e bandana no bolso de trás.
    Lado direito dele: corrente.
 5. Calça cargo preta larga e camisa preta oversized com a Angel.
+
+## Vídeo do bar: como gerar cada take
+
+- Canva, modelo H3 Max, vertical, 768p, até 15 s por take.
+- Câmera sempre travada. Personagem quase parado, uma coisa mexe por vez.
+- Cortes de 1 a 4 segundos, com closes.
+- Visual facetado: usar `guia-porta.png` e `guia-palco.png` como referência do
+  personagem. Não usar os closes do rosto no vídeo: puxam pro realista.
+- Mídias no Canva: porta `MAHeha0zxRc`, palco `MAHehSctA8Q`, contratante
+  `MAHehXmlA34`, bar inteiro `MAHehZQCRRg`, bar destruído `MAHehSMteiA`,
+  baixo `MAHehI9ICLs`.
+- Filtro de PS2 na força 1.
