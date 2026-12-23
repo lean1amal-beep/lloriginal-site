@@ -37,6 +37,8 @@ export type ProdutoBanda = {
    * troca junto. A modelagem que não estiver aqui usa `imagem` e `imagemFrente`.
    */
   fotos?: Partial<Record<ModelagemId, { frente: string; costas: string }>>;
+  /** Fotos com modelo, por modelagem. Aparecem embaixo do mockup. Opcional. */
+  noCorpo?: Partial<Record<ModelagemId, { frente: string; costas: string }>>;
   /**
    * Por qual lado a página abre. 'frente' é o padrão e é o certo quando a foto
    * tem modelo. Ponha 'costas' enquanto a banda só tiver mockup de camisa
@@ -57,6 +59,13 @@ export type Banda = {
 
 const GRADE: ModelagemId[] = ['oversized', 'basica', 'babylook'];
 
+/** Mockup no cabide, padrão da loja: /merch/<slug>/mockup-<modelagem>-<lado>.webp */
+const mockups = (slug: string): ProdutoBanda['fotos'] =>
+  Object.fromEntries(GRADE.map((m) => [m, {
+    frente: `/merch/${slug}/mockup-${m}-frente.webp`,
+    costas: `/merch/${slug}/mockup-${m}-costas.webp`,
+  }]));
+
 export const BANDAS: Banda[] = [
   {
     slug: 'trust',
@@ -68,11 +77,12 @@ export const BANDAS: Banda[] = [
         nome: 'Camisa oficial Trust',
         descricao:
           'Preta estonada, com o símbolo da banda no peito e o grafite grande nas costas. Estampa em DTF.',
-        imagem: '/merch/trust/oversized-costas.webp',
+        imagem: '/merch/trust/mockup-oversized-costas.webp',
         alt: 'Costas da camisa preta estonada da Trust, com o nome da banda em grafite branco e coroas',
-        imagemFrente: '/merch/trust/oversized-frente.webp',
+        imagemFrente: '/merch/trust/mockup-oversized-frente.webp',
         altFrente: 'Frente da camisa preta estonada da Trust, com o símbolo da banda no peito',
-        fotos: {
+        fotos: mockups('trust'),
+        noCorpo: {
           oversized: { frente: '/merch/trust/oversized-frente.webp', costas: '/merch/trust/oversized-costas.webp' },
           basica: { frente: '/merch/trust/basica-frente.webp', costas: '/merch/trust/basica-costas.webp' },
           babylook: { frente: '/merch/trust/babylook-frente.webp', costas: '/merch/trust/babylook-costas.webp' },
@@ -91,9 +101,10 @@ export const BANDAS: Banda[] = [
         nome: 'Camisa oficial Angst',
         descricao:
           'Preta, com o logo da banda no peito e a pintura do anjo grande nas costas. Estampa em DTF.',
-        imagem: '/merch/angst/costas.webp',
+        fotos: mockups('angst'),
+        imagem: '/merch/angst/mockup-oversized-costas.webp',
         alt: 'Costas da camisa preta da Angst, com a pintura colorida do anjo e frase em letra gótica',
-        imagemFrente: '/merch/angst/frente.webp',
+        imagemFrente: '/merch/angst/mockup-oversized-frente.webp',
         altFrente: 'Frente da camisa preta da Angst, com o logo branco da banda no peito',
         modelagens: GRADE,
       },
@@ -109,9 +120,10 @@ export const BANDAS: Banda[] = [
         nome: 'Camisa oficial Spell Garden',
         descricao:
           'Preta, com o nome da banda no peito e o bode grande nas costas. Estampa em DTF.',
-        imagem: '/merch/spell-garden/costas.webp',
+        fotos: mockups('spell-garden'),
+        imagem: '/merch/spell-garden/mockup-oversized-costas.webp',
         alt: 'Costas da camisa preta da Spell Garden, com o bode e o nome da banda em branco',
-        imagemFrente: '/merch/spell-garden/frente.webp',
+        imagemFrente: '/merch/spell-garden/mockup-oversized-frente.webp',
         altFrente: 'Frente da camisa preta da Spell Garden, com o nome da banda no peito',
         modelagens: GRADE,
       },

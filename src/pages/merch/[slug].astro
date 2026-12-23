@@ -21,6 +21,7 @@ const opcoesDe = (p: (typeof b.produtos)[number]) =>
     preco: FAIXA_PRECO[m.id] ? PRECO_PROPRIA[FAIXA_PRECO[m.id]!].unidade : null,
     // Foto dessa modelagem, quando existir. Cai na foto geral da peça se não tiver.
     fotos: p.fotos?.[m.id] ?? { frente: p.imagemFrente ?? p.imagem, costas: p.imagem },
+    noCorpo: p.noCorpo?.[m.id] ?? null,
   }));
 
 const produtos = b.produtos.map((p) => ({ p, opcoes: opcoesDe(p) }));
@@ -65,6 +66,7 @@ const jsonld = produtos.map(({ p, opcoes }) => ({
       <article class="peca" id={p.id}>
         {/* Abre na frente. Passar o mouse mostra as costas; no celular, um toque
             vira a foto e fica virada. As duas ficam carregadas pra não piscar. */}
+        <div class="peca__col">
         <button
           type="button"
           class="peca__img hud"
@@ -79,6 +81,13 @@ const jsonld = produtos.map(({ p, opcoes }) => ({
           </span>
           <span class="peca__dica meta" data-dica>{p.abrirPor === 'costas' ? 'Ver a frente' : 'Ver as costas'}</span>
         </button>
+        {opcoes[0].noCorpo && (
+          <div class="corpo" data-corpo>
+            <img src={opcoes[0].noCorpo.frente} alt={`${b.nome}: camisa no corpo, frente`} width="900" height="1125" loading="lazy" decoding="async" />
+            <img src={opcoes[0].noCorpo.costas} alt={`${b.nome}: camisa no corpo, costas`} width="900" height="1125" loading="lazy" decoding="async" />
+          </div>
+        )}
+        </div>
         <div class="peca__info">
           <h2>{p.nome}</h2>
           <p class="peca__preco" data-preco>{brl(opcoes[0]?.preco ?? menor)}</p>
@@ -165,7 +174,7 @@ const jsonld = produtos.map(({ p, opcoes }) => ({
 
 <script>
   import { adicionarItem, fmt } from '../../lib/sacola';
-  type Op = { id: string; nome: string; grade: string[]; preco: number | null; fotos: { frente: string; costas: string } };
+  type Op = { id: string; nome: string; grade: string[]; preco: number | null; fotos: { frente: string; costas: string }; noCorpo: { frente: string; costas: string } | null };
 
   const aviso = document.getElementById('aviso') as HTMLDialogElement;
 
@@ -201,6 +210,15 @@ const jsonld = produtos.map(({ p, opcoes }) => ({
       frenteImg.alt = `${quem}, frente`;
       costasImg.src = op.fotos.costas;
       costasImg.alt = `${quem}, costas`;
+      const corpo = form.closest('.peca')!.querySelector<HTMLElement>('[data-corpo]');
+      if (corpo) {
+        corpo.hidden = !op.noCorpo;
+        if (op.noCorpo) {
+          const [f, c] = corpo.querySelectorAll('img');
+          f.src = op.noCorpo.frente;
+          c.src = op.noCorpo.costas;
+        }
+      }
     }
 
     // aria-pressed = "está mostrando as costas". A peça que abre pelas costas
@@ -280,6 +298,9 @@ const jsonld = produtos.map(({ p, opcoes }) => ({
 </script>
 
 <style>
+  .corpo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .corpo[hidden] { display: none; }
+  .corpo img { width: 100%; height: auto; display: block; }
   .migalha { padding-block: 28px 0; }
   .migalha a { color: var(--muted); text-decoration: none; }
   .migalha a:hover { color: var(--fg); }
