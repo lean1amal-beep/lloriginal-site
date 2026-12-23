@@ -10,6 +10,8 @@ com recortes do próprio vídeo, sem redesenhar.
 - `baixo.jpg`: o baixo dele (creme, 5 cordas, escudo branco oval)
 - `tpose-oficial-ps2.png`: corpo inteiro em T-pose (frente, lado direito, lado
   esquerdo e costas), com acabamento PS2
+- `cena-bar-ps2.png` e `cena-bar.png`: ele no bar destruído, com o baixo real de 5
+  cordas. Primeiro quadro do take 6
 - `tpose-oficial.png`: a mesma, sem o acabamento
 
 A T-pose foi gerada por IA a partir da folha oficial, com a estampa real e os
