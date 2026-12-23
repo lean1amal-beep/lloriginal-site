@@ -187,6 +187,12 @@ const passos = [
     .hero__botoes { width: 100%; display: grid; grid-template-columns: 1fr; gap: 10px; }
     .hero__botoes .btn { justify-content: center; }
     .hero__credito { top: 10px; right: 12px; }
+    /* foto no topo, texto embaixo: a estampa fica visível no celular */
+    .hero--cheia { min-height: 0; }
+    .hero--cheia .hero__media { bottom: auto; height: 262px; }
+    .hero--cheia .hero__veu { bottom: auto; height: 263px; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 84%, #000 100%); }
+    .hero--cheia .hero__in { padding-block: 268px 28px; }
+    .hero--cheia .lead, .hero--cheia .btn--ghost { display: none; }
     .hero--limpa { min-height: 0; }
     .hero--limpa .hero__in { padding-block: 36px 40px; }
   }

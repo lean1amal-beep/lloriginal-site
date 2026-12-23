@@ -7,7 +7,7 @@
  * Pra colocar uma campanha (ex.: Natal):
  *   1. Suba as duas artes em public/hero/:
  *      - desktop: deitada (16:9, mínimo 1920px de largura), com o lado ESQUERDO livre pro texto;
- *      - mobile: em pé (9:16, mínimo 1080px de largura), com a parte de BAIXO livre pro texto.
+ *      - mobile: 3:2 deitada (1080x726). No modo 'cheia' ela fica no topo, com título e um botão embaixo.
  *   2. Preencha CAMPANHA abaixo (copie o HERO_PADRAO e troque o que precisar).
  *   3. Pra voltar ao normal, deixe `CAMPANHA = null`.
  *
@@ -40,13 +40,19 @@ export type Hero = {
 };
 
 export const HERO_PADRAO: Hero = {
-  // Sem foto: só o texto sobre o preto. Pra voltar a ter arte, preencha
-  // desktop/mobile e troque o modo pra 'direita' ou 'cheia'.
-  modo: 'limpa',
+  // Pessoa e cenário feitos com IA; a estampa é a arte real da Technics.
+  // Pra voltar a ficar sem foto: tire desktop/mobile/alt/credito e use modo 'limpa'.
+  desktop: '/hero/technics-desktop.webp',
+  mobile: '/hero/technics-mobile.webp',
+  alt: 'Homem numa loja de discos usando a camiseta Technics oversized marrom da LL',
+  modo: 'cheia',
+  focoDesktop: '70% 12%',
+  focoMobile: '50% 0%',
   titulo: 'Camiseta pra quem ama a música.',
   apoio: 'Estampas prontas ou personalizadas, do jeito que você imaginou.',
-  principal: { rotulo: 'Faça sua camisa', href: '/faca-sua-camisa/#orcamento' },
-  secundario: { rotulo: 'Ver estampas', href: '/estampas/' },
+  principal: { rotulo: 'Ver a Technics', href: '/estampas/camisa-technics/' },
+  secundario: { rotulo: 'Todas as estampas', href: '/estampas/' },
+  credito: 'Imagem criada com IA',
 };
 
 /**
