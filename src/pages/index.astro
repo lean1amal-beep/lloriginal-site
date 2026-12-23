@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import ProductCard from '../components/ProductCard.astro';
 import Icon from '../components/Icon.astro';
-import BandasGrid from '../components/BandasGrid.astro';
+import MerchBanner from '../components/MerchBanner.astro';
 import { ESTAMPAS } from '../data/estampas';
 import { CONDICOES, brl } from '../config';
 import { HERO, CAMPANHA } from '../data/hero';
@@ -53,6 +53,9 @@ const passos = [
     {HERO.credito && <span class="hero__credito meta">{HERO.credito}</span>}
   </section>
 
+  <!-- MERCH DAS BANDAS: banner próprio, no topo -->
+  <MerchBanner />
+
   <!-- DESTAQUES -->
   <section class="section">
     <div class="wrap">
@@ -82,20 +85,6 @@ const passos = [
 
 
   <!-- PERSONALIZADA: um botão só, que abre a conversa no WhatsApp -->
-  <!-- MERCH DAS BANDAS -->
-  <section class="section merch-home">
-    <div class="wrap">
-      <div class="sec-head">
-        <div>
-          <h2>Merchs Oficiais.</h2>
-          <p class="lead merch-home__lead">A camisa oficial das bandas, feita pela LL.</p>
-        </div>
-        <a class="btn btn--ghost" href="/merch/">Ver todas as bandas <Icon name="arrow" /></a>
-      </div>
-      <BandasGrid nivel={3} />
-    </div>
-  </section>
-
   <section class="wrap pers">
     <a class="pers__btn" href={waLink(MSG.orcamento)} target="_blank" rel="noopener">
       <span>
@@ -109,6 +98,25 @@ const passos = [
 
 
 </Base>
+
+<script>
+  // Parallax do hero: a foto desce mais devagar que a página.
+  // Desligado pra quem pediu menos movimento no aparelho.
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const foto = hero?.querySelector<HTMLElement>('.hero__media img');
+  if (hero && foto && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let pedido = false;
+    const mover = () => {
+      pedido = false;
+      const y = Math.min(Math.max(scrollY, 0), hero.offsetTop + hero.offsetHeight);
+      foto.style.transform = `translate3d(0, ${(y * 0.35).toFixed(1)}px, 0)`;
+    };
+    addEventListener('scroll', () => {
+      if (!pedido) { pedido = true; requestAnimationFrame(mover); }
+    }, { passive: true });
+    mover();
+  }
+</script>
 
 <style>
   /* PERSONALIZADA (faixa curta) */
@@ -151,7 +159,8 @@ const passos = [
   .hero { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center;
     min-height: 440px; border-bottom: 1px solid var(--line); }
   .hero__media, .hero__veu { position: absolute; inset: 0; z-index: -1; }
-  .hero__media img { width: 100%; height: 100%; object-fit: cover; object-position: var(--foco-d); }
+  .hero__media { overflow: hidden; }
+  .hero__media img { will-change: transform; width: 100%; height: 100%; object-fit: cover; object-position: var(--foco-d); }
   .hero--direita .hero__media { left: 38%; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 35%); mask-image: linear-gradient(90deg, transparent 0%, #000 35%); }
   .hero__veu { background: linear-gradient(90deg, #000 0%, #000 38%, rgba(0,0,0,.8) 52%, rgba(0,0,0,.25) 74%, rgba(0,0,0,.08) 100%); }
   .hero--cheia .hero__veu { background: linear-gradient(90deg, rgba(0,0,0,.88) 0%, rgba(0,0,0,.6) 40%, rgba(0,0,0,0) 70%); }
@@ -164,7 +173,6 @@ const passos = [
   .hero__botoes .btn--ghost { background: rgba(0,0,0,.35); }
   .hero__prazo { margin-top: 18px; color: #fff; text-transform: none; letter-spacing: .02em; font-size: 13px; }
   .hero__credito { position: absolute; right: 16px; top: 14px; font-size: 10px; color: rgba(255,255,255,.55); }
-  .merch-home__lead { margin-top: 6px; }
 
   /* HERO sem foto: faixa preta com o detalhe de grade da identidade.
      Vem depois da regra base pra vencer o min-height dela. */

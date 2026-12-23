@@ -1,0 +1,54 @@
+---
+/**
+ * Banner de merch da home, logo abaixo do hero.
+ * As fotos das bandas têm a mesma parede, então encostadas viram uma arara só.
+ * Banda nova entra sozinha: basta estar ativa em src/data/bandas.ts.
+ */
+import Icon from './Icon.astro';
+import { bandasAtivas } from '../data/bandas';
+const bandas = bandasAtivas.slice(0, 4);
+---
+{bandas.length > 0 && (
+  <section class="mb" aria-labelledby="mb-titulo">
+    <div class="wrap mb__topo">
+      <div>
+        <h2 id="mb-titulo">Merchs Oficiais.</h2>
+        <p class="lead">A camisa oficial da banda, feita pela LL.</p>
+      </div>
+      <a class="btn mb__pc" href="/merch/">Ver as bandas <Icon name="arrow" /></a>
+    </div>
+    <div class="mb__arara" style={`--n:${bandas.length}`}>
+      {bandas.map((b) => (
+        <a href={`/merch/${b.slug}/`}>
+          <img src={b.produtos[0].imagem} alt={b.produtos[0].alt} width="1000" height="1250" loading="lazy" decoding="async" />
+          <h3>{b.nome}</h3>
+        </a>
+      ))}
+    </div>
+    <div class="wrap mb__cel"><a class="btn" href="/merch/">Ver as bandas <Icon name="arrow" /></a></div>
+  </section>
+)}
+
+<style>
+  .mb { border-bottom: 1px solid var(--line); padding-top: clamp(40px, 5vw, 72px); }
+  .mb__topo { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 20px; margin-bottom: clamp(24px, 3vw, 40px); }
+  .mb__topo h2 { font-size: clamp(2.2rem, 5.6vw, 4.4rem); line-height: 1; }
+  .mb__topo .lead { margin-top: 12px; }
+  .mb__cel { display: none; }
+  .mb__arara { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); background: #040907; overflow: hidden; }
+  .mb__arara a { position: relative; display: block; overflow: hidden; color: inherit; text-decoration: none; aspect-ratio: 4 / 5; max-height: 640px; width: 100%; }
+  .mb__arara img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; display: block; transition: transform .5s ease; }
+  .mb__arara a::after { content: ''; position: absolute; inset: 60% 0 0; background: linear-gradient(180deg, transparent, rgba(0,0,0,.85)); }
+  .mb__arara h3 { position: absolute; left: 0; right: 0; bottom: clamp(12px, 2vw, 26px); z-index: 1; text-align: center; font-size: clamp(.95rem, 2.2vw, 1.7rem); }
+  .mb__arara a:hover img { transform: scale(1.04); }
+  .mb__arara a:focus-visible { outline: 2px solid var(--fg); outline-offset: -4px; }
+  @media (max-width: 620px) {
+    .mb__pc { display: none; }
+    .mb__cel { display: block; padding-block: 20px 28px; }
+    .mb__cel .btn { width: 100%; justify-content: center; }
+    /* Coluna estreita: aproxima a foto pra estampa continuar legível. */
+    .mb__arara a { aspect-ratio: 3 / 5; }
+    .mb__arara img { object-position: 50% 30%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .mb__arara img { transition: none; } .mb__arara a:hover img { transform: none; } }
+</style>
