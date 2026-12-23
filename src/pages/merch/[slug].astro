@@ -11,6 +11,8 @@ export function getStaticPaths() {
 }
 const { b } = Astro.props as { b: Banda };
 const url = `${SITE.url}/merch/${b.slug}/`;
+const sobre = b.sobre;
+const outras = bandasAtivas.filter((o) => o.slug !== b.slug).slice(0, 3);
 
 /** Merch usa a tabela da LL, mas com preço fechado: sem combo e sem faixa. */
 const opcoesDe = (p: (typeof b.produtos)[number]) =>
@@ -56,9 +58,25 @@ const jsonld = produtos.map(({ p, opcoes }) => ({
     <a href="/merch/">Merchs Oficiais</a> / <span>{b.nome}</span>
   </nav>
 
-  <section class="wrap topo-pag">
-    <p class="meta label">Merch oficial</p>
-    <h1>{b.nome}</h1>
+  <section class:list={['wrap', 'topo-pag', 'banda', { 'banda--foto': sobre?.foto }]}>
+    <div class="banda__txt">
+      <p class="meta label">Merch oficial</p>
+      <h1>{b.nome}</h1>
+      {sobre?.linha && <p class="banda__linha meta">{sobre.linha}</p>}
+      {sobre?.texto && <p class="lead">{sobre.texto}</p>}
+      {(sobre?.instagram || sobre?.spotify) && (
+        <div class="chips">
+          {sobre.instagram && <a class="chip" href={sobre.instagram} target="_blank" rel="noopener">Instagram</a>}
+          {sobre.spotify && <a class="chip" href={sobre.spotify} target="_blank" rel="noopener">Ouvir no Spotify</a>}
+        </div>
+      )}
+    </div>
+    {sobre?.foto && (
+      <figure class="banda__foto">
+        <img src={sobre.foto.src} alt={sobre.foto.alt} style={`object-position:${sobre.foto.foco ?? '50% 30%'}`} fetchpriority="high" decoding="async" />
+        {sobre.foto.credito && <figcaption class="meta">{sobre.foto.credito}</figcaption>}
+      </figure>
+    )}
   </section>
 
   <section class="wrap pecas">
@@ -150,6 +168,22 @@ const jsonld = produtos.map(({ p, opcoes }) => ({
   <section class="wrap">
     <Medidas modelagens={modsDaPagina} />
   </section>
+
+  {outras.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <h2 class="outras__tit">Outras bandas.</h2>
+        <div class="outras">
+          {outras.map((o) => (
+            <a href={`/merch/${o.slug}/`}>
+              <img src={o.produtos[0].imagem} alt={o.produtos[0].alt} width="1000" height="1250" loading="lazy" decoding="async" />
+              <h3>{o.nome}</h3>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
 
   <section class="section">
     <div class="wrap fim">
@@ -298,6 +332,25 @@ const jsonld = produtos.map(({ p, opcoes }) => ({
 </script>
 
 <style>
+  .banda { padding-block: 20px 40px; }
+  @media (max-width: 860px) { .banda { padding-block: 14px 26px; } }
+  .banda__txt { display: grid; gap: 14px; justify-items: start; }
+  .banda__txt .label, .banda__linha { margin: 0; }
+  .banda--foto { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 5vw, 64px); align-items: center; }
+  .banda__foto { margin: 0; }
+  .banda__foto img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+  .banda__foto figcaption { padding-top: 8px; font-size: 11px; text-transform: none; }
+  @media (max-width: 860px) {
+    .banda--foto { grid-template-columns: 1fr; gap: 20px; }
+    .banda__foto { order: -1; }
+    .banda__foto img { aspect-ratio: 16 / 10; }
+  }
+  .outras__tit { margin-bottom: 28px; }
+  .outras { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; max-width: 760px; }
+  .outras a { border: 1px solid var(--line-2); color: inherit; text-decoration: none; }
+  .outras a:hover { border-color: var(--fg); }
+  .outras img { width: 100%; height: auto; display: block; }
+  .outras h3 { padding: 14px; font-size: 1.1rem; }
   .corpo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
   .corpo[hidden] { display: none; }
   .corpo img { width: 100%; height: auto; display: block; }

@@ -54,6 +54,19 @@ export type Banda = {
   slug: string;
   nome: string;
   ativa: boolean;
+  /**
+   * Apresentação da banda, no topo da página dela. Tudo opcional: o que não
+   * estiver preenchido não aparece. Só entra texto aprovado pelo Leandro.
+   */
+  sobre?: {
+    /** Uma linha: estilo e cidade. */
+    linha?: string;
+    /** Duas ou três frases curtas. */
+    texto?: string;
+    foto?: { src: string; alt: string; foco?: string; credito?: string };
+    instagram?: string;
+    spotify?: string;
+  };
   produtos: ProdutoBanda[];
 };
 
